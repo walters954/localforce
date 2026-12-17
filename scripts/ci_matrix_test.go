@@ -98,7 +98,7 @@ func TestCIMatrixRunsEveryPackageOnce(t *testing.T) {
 			remainingRun = step.Run
 		}
 	}
-	match := regexp.MustCompile(`grep -Ev '/internal/\(([a-z|]+)\)\$'`).FindStringSubmatch(remainingRun)
+	match := regexp.MustCompile(`grep -Ev '/internal/\(([a-z/|]+)\)\$'`).FindStringSubmatch(remainingRun)
 	if match == nil {
 		t.Fatalf("remaining step does not exclude the sharded packages with grep -Ev '/internal/(...)$':\n%s", remainingRun)
 	}

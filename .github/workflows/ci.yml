@@ -38,14 +38,14 @@ jobs:
       - name: Run sample locally and compare with oracle fixture
         run: scripts/oracle/local-check.sh --bin bin/localforce
 
-  # Every Go package runs in exactly one row below. The six large packages are
+  # Every Go package runs in exactly one row below. The seven large packages are
   # split into shards with scripts/ci-shard-test.sh; "remaining" runs every
   # other package. scripts/ci_matrix_test.go checks that the rows cover
   # `go list ./...` with no package missing or run twice.
   go-test:
     name: go test ${{ matrix.name }}
     runs-on: ubuntu-24.04
-    timeout-minutes: 120
+    timeout-minutes: 130
     strategy:
       fail-fast: false
       matrix:
@@ -82,6 +82,14 @@ jobs:
           - { name: "visualforce 3/4", package: ./internal/visualforce, shard: 3, shards: 4, browser: true }
           - { name: "server 0/2", package: ./internal/server, shard: 0, shards: 2, browser: true }
           - { name: "server 1/2", package: ./internal/server, shard: 1, shards: 2, browser: true }
+          - { name: "lwc/compile 0/8", package: ./internal/lwc/compile, shard: 0, shards: 8, browser: true }
+          - { name: "lwc/compile 1/8", package: ./internal/lwc/compile, shard: 1, shards: 8, browser: true }
+          - { name: "lwc/compile 2/8", package: ./internal/lwc/compile, shard: 2, shards: 8, browser: true }
+          - { name: "lwc/compile 3/8", package: ./internal/lwc/compile, shard: 3, shards: 8, browser: true }
+          - { name: "lwc/compile 4/8", package: ./internal/lwc/compile, shard: 4, shards: 8, browser: true }
+          - { name: "lwc/compile 5/8", package: ./internal/lwc/compile, shard: 5, shards: 8, browser: true }
+          - { name: "lwc/compile 6/8", package: ./internal/lwc/compile, shard: 6, shards: 8, browser: true }
+          - { name: "lwc/compile 7/8", package: ./internal/lwc/compile, shard: 7, shards: 8, browser: true }
           - { name: "remaining", package: remaining, browser: true }
     env:
       CGO_ENABLED: "1"
@@ -89,7 +97,7 @@ jobs:
       GOMEMLIMIT: 12GiB
       # Below the job timeout, so a stuck test fails with Go's goroutine dump
       # instead of the runner killing the job silently.
-      GO_TEST_TIMEOUT: 80m
+      GO_TEST_TIMEOUT: 100m
       # Native diagnostic fixtures are plain text.
       NO_COLOR: "1"
       GLADE_LWC_PLAYWRIGHT_MODULE: ${{ github.workspace }}/lwcruntime/node_modules/playwright
@@ -124,6 +132,6 @@ jobs:
       - name: go test (remaining packages)
         if: matrix.package == 'remaining'
         run: |
-          mapfile -t packages < <(go list ./... | grep -Ev '/internal/(apextest|vm|gladecli|sema|visualforce|server)$')
+          mapfile -t packages < <(go list ./... | grep -Ev '/internal/(apextest|vm|gladecli|sema|visualforce|server|lwc/compile)$')
           printf '%s\n' "${packages[@]}"
           go test -count=1 -timeout="$GO_TEST_TIMEOUT" "${packages[@]}"
