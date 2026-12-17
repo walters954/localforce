@@ -10,6 +10,9 @@ import (
 // flowGlobalDecisionCriterion handles captured direct global equality operands.
 // Both flat and ordered Flow graphs must use the same running-user context.
 func (e *Engine) flowGlobalDecisionCriterion(item storage.WorkflowCriteriaItem) (bool, bool, bool) {
+	if matched, supported, handled := e.flowRunningUserFieldCriterion(item); handled {
+		return matched, supported, true
+	}
 	if !strings.EqualFold(strings.TrimSpace(item.Operation), "equals") {
 		return false, false, false
 	}
@@ -49,6 +52,60 @@ func (e *Engine) flowGlobalDecisionCriterion(item storage.WorkflowCriteriaItem) 
 		return matched, supported, true
 	}
 	return false, false, false
+}
+
+// flowRunningUserFieldCriterion reads $User.<field> and
+// $User.<relationship>...<field> from the running user's stored User record:
+// the engine's user, which the VM sets to the System.runAs user. $User.Id
+// keeps its own handling. A Text or Picklist field, or a parent path through
+// the shared relationship reader, compares with EqualTo, NotEqualTo or IsNull
+// against a literal; a blank field or empty lookup is null. Other operators
+// and resource operands stay unhandled. A field User does not define is
+// unsupported.
+func (e *Engine) flowRunningUserFieldCriterion(item storage.WorkflowCriteriaItem) (bool, bool, bool) {
+	const prefix = "$User."
+	reference := strings.TrimSpace(item.Field)
+	if e.Org == nil || len(reference) <= len(prefix) || !strings.EqualFold(reference[:len(prefix)], prefix) {
+		return false, false, false
+	}
+	path := reference[len(prefix):]
+	if strings.EqualFold(path, "Id") || !flowDecisionRelationshipOperator(item.Operation) || flowCriteriaResourceReference(item) != "" {
+		return false, false, false
+	}
+	value, ok := e.flowRunningUserValue(path)
+	if !ok {
+		return false, false, true
+	}
+	matched, supported := evaluateFlowValueCriteria(value, item)
+	return matched, supported, true
+}
+
+func (e *Engine) flowRunningUserValue(path string) (storage.Value, bool) {
+	userName, ok := storage.ResolveObjectName(*e.Org, "User")
+	if !ok {
+		return storage.Value{}, false
+	}
+	users := e.Org.Objects[userName]
+	_, user, found := storage.LookupRecordByID(users.Records, e.systemUserID())
+	if !found {
+		return storage.Value{}, false
+	}
+	if strings.Contains(path, ".") {
+		return e.flowRefsRelationshipValue(path, user, users.Definition)
+	}
+	name, ok := storage.ResolveFieldName(users.Definition, formulaSourceNamespace(e.Org.Namespace, users.Definition), path)
+	if !ok || !flowRefsTextField(users.Definition.Fields[name]) {
+		return storage.Value{}, false
+	}
+	stored, present := formulaRecordField(user, name)
+	if !present || stored.Kind == storage.ValueNull {
+		return storage.NullValue(), true
+	}
+	value := formulaStorageValueForDefinition(stored, users.Definition.Fields[name])
+	if value.kind == formulaNull {
+		return storage.NullValue(), true
+	}
+	return storage.StringValue(value.asString()), true
 }
 
 // flowAfterCreateProfileRecordCriterion covers $Profile.Name equality and
