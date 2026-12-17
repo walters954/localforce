@@ -66,8 +66,9 @@ git diff examples/oracle-sample/oracle/expected.json
 
 [`.github/workflows/ci.yml`](.github/workflows/ci.yml) runs local checks only:
 it builds the runtime, runs the oracle comparison for the sample, runs the
-oracle script unit tests, and runs a set of core Go packages. CI has no
-Salesforce access.
+oracle script unit tests, and runs `go test` for every Go package. The large
+packages run in shards (`scripts/ci-shard-test.sh PACKAGE INDEX COUNT`
+reproduces one locally). CI has no Salesforce access.
 
 ## License
 
