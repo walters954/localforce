@@ -82,6 +82,14 @@ Changes from Glade made in this repository:
   replaced by TestWorkflowsUseReadOnlyCheckout for this repository's
   workflows. go_toolchain_test.go and workflow_supply_chain_test.go now check
   this repository's workflows instead of Glade's.
+- Restored testdata/local-tests/connectapi-service-fixtures/.glade/
+  responses.json and services.yml (unchanged from Glade; Glade tracks them
+  under a gitignored path and the initial import dropped them).
+- Adapted tests to this repository's layout: scripts/ci_shard_balance_test.go
+  reads shard counts from this repository's ci.yml; in internal/playground,
+  TestCase339ReviewDigitalOceanIngressClientQuotas and
+  TestCase339ReviewHealthProbeDoesNotCreateSessions no longer read Glade's
+  removed .do/app.yaml and keep their behavior checks.
 
 Apart from the changes listed above, files are unchanged from Glade.
 
