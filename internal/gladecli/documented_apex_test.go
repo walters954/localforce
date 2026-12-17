@@ -156,7 +156,7 @@ func runDocumentedHeapCalibration(t *testing.T, source string) {
 
 func runDocumentedRefinementTest(t *testing.T, markdown string) {
 	t.Helper()
-	command := regexp.MustCompile("(?m)^localforce test --project \\. --class RefinementServiceTest --method [^\\n]+$")
+	command := regexp.MustCompile("(?m)^glade test --project \\. --class RefinementServiceTest --method [^\\n]+$")
 	matches := command.FindAllString(markdown, -1)
 	if len(matches) != 1 {
 		t.Fatalf("expected one Refinement Service method command, found %d", len(matches))

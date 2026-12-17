@@ -1146,9 +1146,9 @@ func runPrintedBackupCommand(t *testing.T, rejection string) []byte {
 	if err != nil {
 		t.Fatal(err)
 	}
-	// A temporary directory can contain the PATH list separator. Bind glade
+	// A temporary directory can contain the PATH list separator. Bind localforce
 	// in the shell itself so the printed command still receives its exact argv.
-	stub := "glade() { " + gladeCLITestBinaryEnv + "=1 " + shellQuoteArg(executable) + " \"$@\"; }\n"
+	stub := "localforce() { " + gladeCLITestBinaryEnv + "=1 " + shellQuoteArg(executable) + " \"$@\"; }\n"
 	cmd := exec.Command("sh", "-c", stub+command)
 	cmd.Dir = t.TempDir()
 	if out, err := cmd.CombinedOutput(); err != nil {

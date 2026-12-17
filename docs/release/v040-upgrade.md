@@ -18,7 +18,7 @@ The release baseline is v0.3.19. The local data upgrade has been checked from v0
    For a source installation, run these commands from the v0.4.0 checkout.
 
    ```sh
-   CGO_ENABLED=1 go build -ldflags '-X github.com/glade-sh/glade/internal/gladecli.Version=v0.4.0' -o bin/glade ./cmd/glade
+   CGO_ENABLED=1 go build -ldflags '-X github.com/glade-sh/glade/internal/gladecli.Version=v0.4.0' -o bin/glade ./cmd/localforce
    export PATH="$PWD/bin:$PATH"
    glade version
    npm ci --prefix third_party/lwc

@@ -26,7 +26,7 @@ func TestReadProgressEventsReportsInvalidJSON(t *testing.T) {
 }
 
 func TestReadProgressOutputKeepsEventsAndPlainStderr(t *testing.T) {
-	output, err := ReadProgressOutput(strings.NewReader("{\"kind\":\"phase_start\",\"phase\":\"db seed\",\"label\":\"Opening fixture\"}\nglade: open fixture.json: no such file or directory\n{\"kind\":\"done\",\"label\":\"db seed failed\",\"ok\":false,\"exitCode\":1}\n"))
+	output, err := ReadProgressOutput(strings.NewReader("{\"kind\":\"phase_start\",\"phase\":\"db seed\",\"label\":\"Opening fixture\"}\nlocalforce: open fixture.json: no such file or directory\n{\"kind\":\"done\",\"label\":\"db seed failed\",\"ok\":false,\"exitCode\":1}\n"))
 	if err != nil {
 		t.Fatal(err)
 	}

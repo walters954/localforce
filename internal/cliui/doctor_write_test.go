@@ -46,7 +46,7 @@ func TestWriteDoctorReadyWithEverySection(t *testing.T) {
 		"Apex default", "62.0", "Config", "glade.yml", "Namespace", "ns",
 		"Local data", "dev .glade/dev.db (3 objects, 12 records)",
 		"Test time zone", "UTC", "Test locale", "Test language", "Test currency", "USD", "Test clock start", "2026-01-01T00:00:00Z",
-		"Runtime", "glade 1.2.3 · go1.x · linux/amd64", "Salesforce", "no org connection",
+		"Runtime", "localforce 1.2.3 · go1.x · linux/amd64", "Salesforce", "no org connection",
 		"Org setup the project uses but glade.yml does not declare:", "  Chatter: used", "Add to glade.yml:",
 		"Ready.", "Advisory:", "  upgrade soon", "Next:", "  localforce test",
 	} {

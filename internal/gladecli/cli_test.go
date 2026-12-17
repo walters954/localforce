@@ -2674,7 +2674,7 @@ func TestRunEditorDoctorVSCodeReportsPaths(t *testing.T) {
 	out := stdout.String()
 	for _, want := range []string{
 		"editor: code (/usr/local/bin/code)",
-		"localforce: " + gladePath,
+		"glade: " + gladePath,
 	} {
 		if !strings.Contains(out, want) {
 			t.Fatalf("stdout missing %q:\n%s", want, out)
