@@ -2476,8 +2476,8 @@ func TestRunCompletionBash(t *testing.T) {
 	}
 	got := stdout.String()
 	for _, want := range []string{
-		"_glade_completion",
-		"complete -F _glade_completion glade",
+		"_localforce_completion",
+		"complete -F _localforce_completion localforce",
 		"version update doctor toolchain config init parse inspect schema refactor check exec",
 		"--project",
 		"--class",
@@ -2505,7 +2505,7 @@ func TestRunCompletionFish(t *testing.T) {
 	}
 	got := stdout.String()
 	for _, want := range []string{
-		"complete -c glade",
+		"complete -c localforce",
 		"-a 'test'",
 		"-l project",
 		"-l class",
