@@ -6,31 +6,115 @@ import (
 	"github.com/glade-sh/glade/internal/storage"
 )
 
-// Relationship text values include Text and Picklist fields reached through
-// one or two parent relationships. Validate the entire schema path
-// before reading records; a missing valid parent is null, an unknown path is
-// unsupported. Formula fields and deeper paths keep their existing behavior.
+// flowRefsMaxRelationshipHops bounds a Flow relationship path at the 10
+// relationship levels Salesforce allows for a cross-object reference.
+const flowRefsMaxRelationshipHops = 10
+
+// Relationship text values include Text and Picklist fields reached through a
+// chain of parent relationships. Validate the entire schema path before
+// reading records; an unknown path is unsupported. Each hop reads the stored
+// parent by the lookup's Id, and a null or missing parent at any hop makes the
+// reference null (one- and two-hop rows in flow_relpath_decisions, API 62.0
+// and 67.0, extended to every hop). A polymorphic lookup follows the stored
+// parent's own object; when that object has no next relationship or terminal
+// field the reference is null. Formula fields keep their existing behavior.
 func (e *Engine) flowRefsRelationshipValue(reference string, record storage.Record, definition storage.ObjectDefinition) (storage.Value, bool) {
 	parts := strings.Split(strings.TrimSpace(reference), ".")
-	if e == nil || e.Org == nil || len(parts) < 2 || len(parts) > 3 {
+	if e == nil || e.Org == nil || len(parts) < 2 || len(parts) > flowRefsMaxRelationshipHops+1 {
 		return storage.Value{}, false
 	}
-	lookup, ok := relationshipLookupField(definition, e.Org.Namespace, parts[0])
+	if !e.flowRefsTextPath(definition, parts) {
+		return storage.Value{}, false
+	}
+	current, currentDefinition := record, definition
+	for _, relationship := range parts[:len(parts)-1] {
+		parent, parentDefinition, found := e.flowRefsParentRecord(current, currentDefinition, relationship)
+		if !found {
+			return storage.NullValue(), true
+		}
+		current, currentDefinition = parent, parentDefinition
+	}
+	namespace := formulaSourceNamespace(e.Org.Namespace, currentDefinition)
+	name, ok := storage.ResolveFieldName(currentDefinition, namespace, parts[len(parts)-1])
 	if !ok {
+		return storage.NullValue(), true
+	}
+	field := currentDefinition.Fields[name]
+	if !flowRefsTextField(field) {
 		return storage.Value{}, false
 	}
-	field, _, ok := formulaRelationshipFieldDefinition(*e.Org, lookup, parts[1:], e.Org.Namespace)
-	if !ok || (field.Type != storage.FieldString && field.Type != storage.FieldPicklist) || strings.TrimSpace(field.Formula) != "" {
-		return storage.Value{}, false
-	}
-	value, ok := formulaRelationshipFieldValue(e.Org, definition, record, reference, e.Org.Namespace, nil, e.systemUserID(), e.PermissionUserFields, e.systemUserID())
-	if !ok {
-		return storage.Value{}, false
+	var value formulaValue
+	if stored, present := formulaRecordField(current, name); present && stored.Kind != storage.ValueNull {
+		value = formulaStorageValueForDefinition(stored, field)
+	} else if strings.TrimSpace(field.DefaultValue) != "" && !present {
+		defaulted, ok := defaultValueForRecordFieldWithOptions(e.Org, currentDefinition, current, field, FormulaEvaluationOptions{UserID: e.systemUserID(), PermissionUserFields: e.PermissionUserFields, SetupUserID: e.systemUserID()})
+		if !ok {
+			return storage.NullValue(), true
+		}
+		value = formulaStorageValueForDefinition(defaulted, field)
+	} else {
+		value = formulaFieldValueForDefinition(current, name, field)
 	}
 	if value.kind == formulaNull {
 		return storage.NullValue(), true
 	}
 	return storage.StringValue(value.asString()), true
+}
+
+func flowRefsTextField(field storage.Field) bool {
+	return (field.Type == storage.FieldString || field.Type == storage.FieldPicklist) && strings.TrimSpace(field.Formula) == ""
+}
+
+// flowRefsTextPath reports whether some object each lookup may reference
+// defines the rest of the path, ending in a Text or Picklist field.
+func (e *Engine) flowRefsTextPath(definition storage.ObjectDefinition, parts []string) bool {
+	lookup, ok := relationshipLookupField(definition, formulaSourceNamespace(e.Org.Namespace, definition), parts[0])
+	if !ok {
+		return false
+	}
+	for _, target := range lookup.ReferenceTo {
+		objectName, ok := storage.ResolveObjectName(*e.Org, target)
+		if !ok {
+			continue
+		}
+		targetDefinition := e.Org.Objects[objectName].Definition
+		if len(parts) == 2 {
+			if name, ok := storage.ResolveFieldName(targetDefinition, formulaSourceNamespace(e.Org.Namespace, targetDefinition), parts[1]); ok && flowRefsTextField(targetDefinition.Fields[name]) {
+				return true
+			}
+			continue
+		}
+		if e.flowRefsTextPath(targetDefinition, parts[1:]) {
+			return true
+		}
+	}
+	return false
+}
+
+// flowRefsParentRecord reads the stored parent one relationship above record.
+// found is false for an empty lookup, an Id with no stored record, or a
+// polymorphic parent whose object has no such relationship.
+func (e *Engine) flowRefsParentRecord(record storage.Record, definition storage.ObjectDefinition, relationship string) (storage.Record, storage.ObjectDefinition, bool) {
+	namespace := formulaSourceNamespace(e.Org.Namespace, definition)
+	lookup, ok := relationshipLookupField(definition, namespace, relationship)
+	if !ok {
+		return storage.Record{}, storage.ObjectDefinition{}, false
+	}
+	value, present := formulaRecordField(record, lookup.APIName)
+	if !present && !record.HasExplicitNull(lookup.APIName) {
+		// An owner the insert defaulted lives in the record's system fields.
+		if value, present = sourceRecordFieldValue(record, lookup.APIName); !present {
+			value, present = existingSystemFieldValue(record, lookup.APIName)
+		}
+	}
+	if present && value.Kind != storage.ValueNull {
+		if id := idFromStorageValue(value); id != "" {
+			if parent, parentDefinition, ok := formulaParentRecord(*e.Org, lookup, id); ok {
+				return parent, parentDefinition, true
+			}
+		}
+	}
+	return formulaParentRelationshipRecord(*e.Org, record, lookup, relationship, namespace)
 }
 
 func (e *Engine) flowRefsDecisionRelationshipValue(reference string, source storage.Record, definition storage.ObjectDefinition, frame *flowFrame) (storage.Value, bool) {
