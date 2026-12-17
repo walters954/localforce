@@ -2,6 +2,15 @@
 
 ## Unreleased
 
+### Fixes
+
+- Record-triggered Flow decisions read `$Record` parent paths through any
+  number of lookups, up to 10, such as `$Record.Account.Owner.Profile.Name`.
+  An empty lookup at any hop reads as null, and a polymorphic `Owner` follows
+  the stored record's own object. A parent path that ends in a lookup field
+  answers `IsNull`. These decisions used to fail the save with "unsupported
+  criteria" or take the default outcome.
+
 <a name="v043"></a>
 
 ## v0.4.3 - 2026-12-15
