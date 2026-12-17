@@ -1,0 +1,24 @@
+<svg width="1200" height="630" viewBox="0 0 1200 630" fill="none" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="Glade. Test Apex locally. Open source, macOS and Linux.">
+  <defs>
+    <linearGradient id="headline" x1="74" y1="378" x2="404" y2="446" gradientUnits="userSpaceOnUse">
+      <stop stop-color="#85dbff"/><stop offset="1" stop-color="#b18eff"/>
+    </linearGradient>
+    <radialGradient id="halo">
+      <stop stop-color="#20366d"/><stop offset=".55" stop-color="#111d40"/><stop offset="1" stop-color="#070b16"/>
+    </radialGradient>
+  </defs>
+  <rect width="1200" height="630" fill="#070b16"/>
+  <ellipse cx="870" cy="310" rx="490" ry="420" fill="url(#halo)"/>
+  <image href="logo-mark-topo.svg" x="69" y="60" width="72" height="72"/>
+  <g font-family="Inter, Arial, sans-serif" font-weight="600">
+    <text x="155" y="112" font-size="44" letter-spacing="-2" fill="#f2f6ff">glade<tspan fill="#a2afff">.sh</tspan></text>
+    <text x="72" y="318" font-size="104" letter-spacing="-5" fill="#f2f6ff">Test Apex</text>
+    <text x="72" y="424" font-size="104" letter-spacing="-5" fill="url(#headline)">locally.</text>
+    <text x="78" y="555" font-size="26" font-weight="400" fill="#b0bdd4">Open source · macOS and Linux</text>
+  </g>
+  <image href="local-trace.png" x="563" y="73" width="756" height="448"/>
+  <g font-family="IBM Plex Mono, monospace" font-size="20">
+    <text x="682" y="553" fill="#bbcbe4">CaseServiceTest</text>
+    <text x="944" y="553" fill="#83e3c6">1 passed locally</text>
+  </g>
+</svg>

@@ -1,0 +1,45 @@
+{
+  "apiVersions": [
+    "62.0",
+    "67.0",
+    "68.0"
+  ],
+  "routes": [
+    "anonymous",
+    "istest"
+  ],
+  "rowIDs": [
+    "EN01",
+    "EN02",
+    "EN03",
+    "EN04",
+    "EN05",
+    "EN06",
+    "EN07",
+    "EN08",
+    "EN09",
+    "EC01",
+    "EC02",
+    "EC03"
+  ],
+  "shapeCount": 12,
+  "nativeObservationCount": 72,
+  "carriedObservationCount": 0,
+  "files": {
+    "sources/MeadowEventTypeProbe.cls": "dd4cb8a18ae3d4fcf9dc73116f2e22a36bc852459c7ad538ca91ed5295534b96",
+    "sources/MeadowEventTypeProbeTest.cls": "8a4822c6c0f58870f743d442efb1ebb442b2387b13be8f88a57580d4b749bbf1",
+    "sources/anonymous.apex": "0867f70840a5d8906f8c232d4bd7bbc62db7f23272204a3b9c150e2d3b246c71",
+    "native/api62/anonymous/org.tsv": "43218c949d70ed0f4506233dc2b2886ea29119057fd5a6695c8acc2b8793ea93",
+    "native/api62/anonymous/RUN-FACTS.txt": "f2a4ae943b3d639d3d88de0acff36597284dba22b7ea9ea536c89ea013f9ff05",
+    "native/api62/istest/org.tsv": "099946121cba802b9e8b1338def7847ec79fdd5b0c140f3b7406d4234116bfd3",
+    "native/api62/istest/RUN-FACTS.txt": "42d406f5d5dd7eb8f18a667b84f09c95a18d8ed3a82a5475ce5611c802004ac7",
+    "native/api67/anonymous/org.tsv": "43218c949d70ed0f4506233dc2b2886ea29119057fd5a6695c8acc2b8793ea93",
+    "native/api67/anonymous/RUN-FACTS.txt": "c7a4489022d38d93f87a4c275ee50af47ac71463ff37d24a8dc719cb0057691f",
+    "native/api67/istest/org.tsv": "099946121cba802b9e8b1338def7847ec79fdd5b0c140f3b7406d4234116bfd3",
+    "native/api67/istest/RUN-FACTS.txt": "6e025d91137f09328a9377510cf292452bff7db871655fe11dfe289c9cbf98e4",
+    "native/api68/anonymous/org.tsv": "43218c949d70ed0f4506233dc2b2886ea29119057fd5a6695c8acc2b8793ea93",
+    "native/api68/anonymous/RUN-FACTS.txt": "b800e19ebac4f95463c12a77f6c65c73f6597b7eac01016c935cc05192d559bf",
+    "native/api68/istest/org.tsv": "099946121cba802b9e8b1338def7847ec79fdd5b0c140f3b7406d4234116bfd3",
+    "native/api68/istest/RUN-FACTS.txt": "2bb19ecf8d9fbb4844eb61ef4f5401b54568f6b33a7fe539f4dd694dde8b07e2"
+  }
+}

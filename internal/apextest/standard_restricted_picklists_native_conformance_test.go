@@ -1,0 +1,146 @@
+package apextest
+
+import (
+	"encoding/json"
+	"errors"
+	"os"
+	"path/filepath"
+	"reflect"
+	"strings"
+	"testing"
+
+	"github.com/glade-sh/glade/internal/sema"
+	"github.com/glade-sh/glade/internal/vm"
+)
+
+func TestStandardRestrictedPicklistsNativeConformance(t *testing.T) {
+	runRestrictedPicklistNativeConformance(t, "testdata/conformance/standard_restricted_picklists", "RestrictedPicklistProbeTest", 38, func(*testing.T, string, map[string]any, map[string]any) {})
+}
+
+func TestStandardRestrictedPicklistLocaleNativeConformance(t *testing.T) {
+	// locale-boundary/org.tsv:2-5, API 62/67, anonymous and @IsTest.
+	runRestrictedPicklistNativeConformance(t, "testdata/conformance/standard_restricted_picklists/locale-boundary", "LocaleRestrictionProbeTest", 38, func(t *testing.T, api string, got, want map[string]any) {
+		// Org-specific describe sizes are not part of this DML comparison.
+		delete(got, "totalEntryCount")
+		delete(want, "totalEntryCount")
+	})
+}
+
+// locale-routes/org.tsv:2-5 covers API 62/67 and both execution routes.
+func TestStandardRestrictedPicklistLocaleRoutesNativeConformance(t *testing.T) {
+	runRestrictedPicklistNativeConformance(t, "testdata/conformance/standard_restricted_picklists/locale-routes", "LocaleRoutesProbeTest", 38, func(*testing.T, string, map[string]any, map[string]any) {})
+}
+
+// locale-diagnostics-{1,2}/org.tsv:2-5 record exact diagnostics for all
+// captured rejected values across statement and Database DML routes.
+func TestStandardRestrictedPicklistLocaleDiagnosticsNativeConformance(t *testing.T) {
+	for _, fixture := range []string{"locale-diagnostics-1", "locale-diagnostics-2"} {
+		t.Run(fixture, func(t *testing.T) {
+			runRestrictedPicklistNativeConformance(t, "testdata/conformance/standard_restricted_picklists/"+fixture, "LocaleRoutesProbeTest", 4, func(*testing.T, string, map[string]any, map[string]any) {})
+		})
+	}
+}
+
+func runRestrictedPicklistNativeConformance(t *testing.T, fixture, testClass string, observations int, normalize func(*testing.T, string, map[string]any, map[string]any)) {
+	t.Helper()
+	table, err := os.ReadFile(filepath.Join(fixture, "org.tsv"))
+	if err != nil {
+		t.Fatal(err)
+	}
+	rows := strings.Split(strings.TrimSpace(string(table)), "\n")
+	if len(rows) != observations+1 || rows[0] != "source_api\troute\tobservation" {
+		t.Fatal("incomplete native matrix")
+	}
+	for _, line := range rows[1:] {
+		row := strings.SplitN(line, "\t", 3)
+		if len(row) != 3 {
+			t.Fatal("invalid native row")
+		}
+		api, route := row[0], row[1]
+		t.Run(api+"/"+route, func(t *testing.T) {
+			root := t.TempDir()
+			project := filepath.Join(fixture, "project")
+			err := filepath.WalkDir(project, func(path string, entry os.DirEntry, err error) error {
+				if err != nil || entry.IsDir() {
+					return err
+				}
+				body, err := os.ReadFile(path)
+				if err != nil {
+					return err
+				}
+				rel, err := filepath.Rel(project, path)
+				if err != nil {
+					return err
+				}
+				writeFile(t, filepath.Join(root, rel), strings.ReplaceAll(string(body), "62.0", api))
+				return nil
+			})
+			if err != nil {
+				t.Fatal(err)
+			}
+			index := loadTestIndex(t, root)
+			if analysis := sema.Analyze(index); index.HasErrors() || analysis.HasErrors() {
+				t.Fatalf("native compiled; Glade: %v %v", index.Diagnostics, analysis.Diagnostics)
+			}
+			check := func(t *testing.T, message string) {
+				t.Helper()
+				_, payload, ok := strings.Cut(message, "OBS|")
+				var got, want map[string]any
+				if !ok || json.Unmarshal([]byte(payload), &got) != nil || json.Unmarshal([]byte(row[2]), &want) != nil {
+					t.Fatalf("invalid observation: %s", message)
+				}
+				normalize(t, api, got, want)
+				if !reflect.DeepEqual(got, want) {
+					t.Fatalf("native=%s; Glade=%s", row[2], payload)
+				}
+			}
+			if route == "anonymous" {
+				body, err := os.ReadFile(filepath.Join(fixture, "anonymous.apex"))
+				if err != nil {
+					t.Fatal(err)
+				}
+				program, err := vm.CompileAnonymousWithOptions(string(body), vm.CompileOptions{APIVersion: api})
+				if err != nil {
+					t.Fatal(err)
+				}
+				org := orgFromIndex(index)
+				org.APIVersion = api
+				runner := newConformanceRunner(t, index, conformanceRunnerOptions{Org: &org, LinkProject: true})
+				for _, state := range []string{"cold", "warm"} {
+					t.Run(state, func(t *testing.T) {
+						_, err := runner.newMachine().Execute(program)
+						var fault *vm.RuntimeError
+						if !errors.As(err, &fault) || !strings.HasSuffix(fault.Type, "AssertException") {
+							t.Fatalf("missing observation: %v", err)
+						}
+						check(t, fault.ExceptionMessage())
+					})
+				}
+			} else if route == "isTest" {
+				for _, state := range []string{"cold", "warm"} {
+					t.Run(state, func(t *testing.T) {
+						result := Run(index, Options{SelectedClasses: []string{testClass}, SelectedMethod: "observe", Parallelism: 1})
+						if len(result.Suites) != 1 || len(result.Suites[0].Cases) != 1 {
+							t.Fatalf("expected one observation: %+v", result.Summary())
+						}
+						problem := result.Suites[0].Cases[0].Problem
+						if problem == nil || !strings.HasSuffix(problem.Type, "AssertException") {
+							t.Fatalf("missing observation: %+v", problem)
+						}
+						check(t, problem.Message)
+					})
+				}
+			} else {
+				t.Fatal("unknown route: " + route)
+			}
+		})
+	}
+}
+
+func TestStandardRestrictedPicklistBroadSampleNativeConformance(t *testing.T) {
+	runRestrictedPicklistNativeConformance(t, "testdata/conformance/standard_restricted_picklists/broad-sample", "StandardPicklistSampleTest", 38, func(*testing.T, string, map[string]any, map[string]any) {})
+}
+
+func TestStandardRestrictedPicklistProjectValueSetsNativeConformance(t *testing.T) {
+	runRestrictedPicklistNativeConformance(t, "testdata/conformance/standard_restricted_picklists/project-valuesets", "ProjectValueSetProbeTest", 38, func(*testing.T, string, map[string]any, map[string]any) {})
+}

@@ -1,0 +1,56 @@
+name: CI
+
+# Local checks only. CI has no Salesforce access and never runs
+# scripts/oracle/run-oracle.sh; it compares against committed fixtures.
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: ci-${{ github.event.pull_request.number || github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  oracle-sample:
+    name: Sample Apex test matches oracle
+    runs-on: ubuntu-24.04
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: actions/setup-go@v5
+        with:
+          go-version-file: go.mod
+          cache: true
+      - name: Oracle script unit tests
+        run: python3 -m unittest -v scripts/oracle/test_oracle.py
+      - name: Build localforce runtime
+        env:
+          CGO_ENABLED: "1"
+        run: go build -o bin/localforce ./cmd/glade
+      - name: Run sample locally and compare with oracle fixture
+        run: scripts/oracle/local-check.sh --bin bin/localforce
+
+  go-core:
+    name: Core runtime Go tests
+    runs-on: ubuntu-24.04
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: actions/setup-go@v5
+        with:
+          go-version-file: go.mod
+          cache: true
+      - name: go test (parser, SOQL, DML, test report)
+        env:
+          CGO_ENABLED: "1"
+        run: go test ./internal/apexast ./internal/soql ./internal/dml ./internal/testreport

@@ -1,0 +1,145 @@
+/* Arial scaled to Inter's metrics. Text set in it before Inter loads wraps at
+   the same places, so the page does not move when the web font arrives. */
+@font-face {
+  font-family: 'Inter Fallback';
+  src: local('Arial');
+  size-adjust: 107.06%;
+  ascent-override: 90.49%;
+  descent-override: 22.56%;
+  line-gap-override: 0%;
+}
+
+/* Shared semantic color source; bridges VitePress and retained workbench consumers. */
+:root {
+  color-scheme: light;
+  --glade-canvas: #fafbff;
+  --glade-rail: #f1f5fc;
+  --glade-surface: #ffffff;
+  --glade-elevated: #eaf0fc;
+  --glade-border: #d9e1ef;
+  --glade-control: #728198;
+  --glade-text: #101e38;
+  --glade-muted: #435574;
+  --glade-subtle: #59677c;
+  --glade-link: #344fc0;
+  --glade-action: #4256c9;
+  --glade-action-hover: #3447ad;
+  --glade-action-text: #ffffff;
+  --glade-active: #e4ecff;
+  --glade-accent: #166b80;
+  --glade-focus: #364bc2;
+  --glade-success: #216b4c;
+  --glade-success-bg: #eaf5ed;
+  --glade-warning: #805b18;
+  --glade-warning-bg: #faf1df;
+  --glade-error: #a33048;
+  --glade-error-bg: #faeaf0;
+  --glade-code: #f2f5fa;
+  /* Lightest effective colour behind text on the hero terminal and intro. The
+     browser contrast test reads this; tests/theme.test.mjs pins its value. */
+  --glade-hero-floor: #232e51;
+  --glade-keyword: #6d3bad;
+  --glade-string: #286339;
+  --glade-number: #89581a;
+}
+html.dark, .glade-home {
+  color-scheme: dark;
+  --glade-canvas: #0a1120;
+  --glade-rail: #0d1628;
+  --glade-surface: #111b2d;
+  --glade-elevated: #152239;
+  --glade-border: #26354e;
+  --glade-control: #68788e;
+  --glade-text: #f0f6ff;
+  --glade-muted: #b6c5df;
+  --glade-subtle: #91a0b5;
+  --glade-link: #a9c1ff;
+  --glade-action: #4256c9;
+  --glade-action-hover: #3447ad;
+  --glade-action-text: #ffffff;
+  --glade-active: #1b2c50;
+  --glade-accent: #76d8e6;
+  --glade-focus: #76d8e6;
+  --glade-success: #83d8b0;
+  --glade-success-bg: #142c26;
+  --glade-warning: #ebc489;
+  --glade-warning-bg: #30271c;
+  --glade-error: #f59ba7;
+  --glade-error-bg: #33202a;
+  --glade-code: #0d1520;
+  --glade-keyword: #c0a7fa;
+  --glade-string: #aad6b0;
+  --glade-number: #e3c68e;
+}
+
+:root, html.dark {
+  --vp-nav-height: 68px;
+  --vp-sidebar-width: 248px;
+  --vp-layout-max-width: 1440px;
+  --glade-reading-width: 72ch;
+  --vp-font-family-base: 'Inter Variable', Inter, 'Inter Fallback', ui-sans-serif, system-ui, sans-serif;
+  --vp-font-family-mono: 'IBM Plex Mono', 'SFMono-Regular', Consolas, monospace;
+  --glade-font-sans: var(--vp-font-family-base);
+  --glade-font-mono: var(--vp-font-family-mono);
+  --bg: var(--glade-canvas);
+  --bg-soft: var(--glade-rail);
+  --surface: var(--glade-surface);
+  --surface-raised: var(--glade-elevated);
+  --surface-active: var(--glade-active);
+  --surface-inset: var(--glade-code);
+  --terminal: var(--glade-code);
+  --line: var(--glade-border);
+  --line-strong: var(--glade-control);
+  --line-soft: var(--glade-border);
+  --text: var(--glade-text);
+  --text-muted: var(--glade-muted);
+  --text-subtle: var(--glade-subtle);
+  --text-soft: var(--glade-subtle);
+  --text-inverse: var(--glade-action-text);
+  --glade: var(--glade-link);
+  --glade-strong: var(--glade-link);
+  --glade-line: var(--glade-control);
+  --success: var(--glade-success);
+  --success-text: var(--glade-success);
+  --warning: var(--glade-warning);
+  --warning-text: var(--glade-warning);
+  --danger: var(--glade-error);
+  --danger-text: var(--glade-error);
+  --info: var(--glade-accent);
+  --focus: var(--glade-focus);
+  --glade-nav-bg: var(--glade-canvas);
+  --glade-surface-solid: var(--glade-surface);
+  --glade-surface-soft: var(--glade-rail);
+  --glade-surface-pressed: var(--glade-active);
+  --glade-code-bg: var(--glade-code);
+  --glade-code-header: var(--glade-rail);
+  --glade-code-border: var(--glade-border);
+  --glade-code-text: var(--glade-text);
+  --glade-code-muted: var(--glade-muted);
+  --glade-code-line: var(--glade-subtle);
+  --glade-syntax-keyword: var(--glade-keyword);
+  --glade-syntax-string: var(--glade-string);
+  --glade-syntax-number: var(--glade-number);
+  --glade-syntax-type: var(--glade-accent);
+  --glade-accent-soft: var(--glade-active);
+  --glade-action-bg: var(--glade-action);
+  --glade-button-primary-bg: var(--glade-action);
+  --glade-button-primary-text: var(--glade-action-text);
+  --glade-status-supported: var(--glade-success);
+  --glade-status-limited: var(--glade-warning);
+  --glade-status-salesforce: var(--glade-accent);
+  --glade-status-error: var(--glade-error);
+  --glade-shadow: none;
+  --glade-shadow-soft: none;
+  --glade-contour-opacity: 0;
+  --vp-c-brand-1: var(--glade-link);
+  --vp-c-brand-2: var(--glade-link);
+  --vp-c-brand-3: var(--glade-action);
+  --vp-c-brand-soft: var(--glade-active);
+  --vp-button-brand-bg: var(--glade-action);
+  --vp-button-brand-border: var(--glade-action);
+  --vp-button-brand-hover-bg: var(--glade-action-hover);
+  --vp-button-brand-hover-border: var(--glade-action-hover);
+  --vp-button-brand-text: var(--glade-action-text);
+  --vp-button-brand-hover-text: var(--glade-action-text);
+}

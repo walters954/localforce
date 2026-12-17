@@ -1,0 +1,19 @@
+{
+  "namespace": "pkgx",
+  "version": "1.0",
+  "builtAt": "2026-05-20T00:00:00Z",
+  "apexTypes": [
+    {
+      "kind": "class",
+      "name": "TrailPackageService",
+      "namespace": "pkgx",
+      "sourceRoot": "artifact",
+      "version": "1.0",
+      "dependency": true,
+      "modifiers": [
+        "global"
+      ]
+    }
+  ],
+  "sourceHash": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+}

@@ -1,0 +1,159 @@
+{
+  "Account": [
+    {
+      "apiName": "Tier",
+      "label": "Einstein Account Tier",
+      "type": "STRING",
+      "displayType": "STRING",
+      "length": 2,
+      "nillable": true,
+      "accessible": false,
+      "createable": false,
+      "updateable": false,
+      "permissionable": false,
+      "filterable": true,
+      "sortable": true,
+      "groupable": true
+    }
+  ],
+  "CalendarView": [
+    {
+      "apiName": "PublisherId",
+      "type": "REFERENCE",
+      "displayType": "REFERENCE",
+      "relationshipName": "Publisher",
+      "referenceTo": [
+        "Calendar",
+        "ListView",
+        "User"
+      ]
+    }
+  ],
+  "Contract": [
+    {
+      "apiName": "Pricebook2Id",
+      "type": "REFERENCE",
+      "displayType": "REFERENCE",
+      "length": 18,
+      "relationshipName": "Pricebook2",
+      "referenceTo": [
+        "Pricebook2"
+      ],
+      "nillable": true,
+      "createable": true,
+      "updateable": true,
+      "defaultedOnCreate": false
+    }
+  ],
+  "DevopsRequestInfo": [
+    {
+      "apiName": "ParentRequestInfoId",
+      "type": "REFERENCE",
+      "displayType": "REFERENCE",
+      "length": 18,
+      "relationshipName": "ParentRequestInfo",
+      "referenceTo": [
+        "DevopsRequestInfo"
+      ],
+      "nillable": true,
+      "createable": true,
+      "updateable": true,
+      "defaultedOnCreate": false
+    }
+  ],
+  "MessagingChannel": [
+    {
+      "apiName": "FallbackQueueId",
+      "type": "REFERENCE",
+      "displayType": "REFERENCE",
+      "relationshipName": "FallbackQueue",
+      "referenceTo": [
+        "Group"
+      ]
+    },
+    {
+      "apiName": "SessionHandlerId",
+      "type": "REFERENCE",
+      "displayType": "REFERENCE",
+      "relationshipName": "SessionHandler",
+      "referenceTo": [
+        "Group",
+        "User"
+      ]
+    }
+  ],
+  "MessagingEndUser": [
+    {
+      "apiName": "LeadId",
+      "type": "REFERENCE",
+      "displayType": "REFERENCE",
+      "relationshipName": "Lead",
+      "referenceTo": [
+        "Lead"
+      ]
+    }
+  ],
+  "MessagingSession": [
+    {
+      "apiName": "LeadId",
+      "type": "REFERENCE",
+      "displayType": "REFERENCE",
+      "length": 18,
+      "relationshipName": "Lead",
+      "referenceTo": [
+        "Lead"
+      ],
+      "nillable": true,
+      "createable": true,
+      "updateable": true,
+      "defaultedOnCreate": false
+    }
+  ],
+  "OutboundEngmtContentRsrc": [
+    {
+      "apiName": "ResourceReferenceRecordId",
+      "type": "REFERENCE",
+      "displayType": "REFERENCE",
+      "relationshipName": "ResourceReferenceRecord",
+      "referenceTo": [
+        "Campaign"
+      ]
+    },
+    {
+      "apiName": "TargetReferenceRecordId",
+      "type": "REFERENCE",
+      "displayType": "REFERENCE",
+      "relationshipName": "TargetReferenceRecord",
+      "referenceTo": [
+        "Campaign"
+      ]
+    }
+  ],
+  "ServiceResource": [
+    {
+      "apiName": "PayGroupId",
+      "type": "REFERENCE",
+      "displayType": "REFERENCE",
+      "relationshipName": "PayGroup",
+      "referenceTo": [
+        "PayGroup"
+      ]
+    }
+  ],
+  "WorkDemographic": [
+    {
+      "apiName": "HistoricalWorkloadId",
+      "type": "REFERENCE",
+      "displayType": "REFERENCE",
+      "length": 18,
+      "relationshipName": "HistoricalWorkload",
+      "referenceTo": [
+        "Workload"
+      ],
+      "nillable": true,
+      "createable": true,
+      "updateable": false,
+      "defaultedOnCreate": false
+    }
+  ]
+}

@@ -1,0 +1,34 @@
+{
+  "schemaVersion": 1,
+  "source": "salesforce",
+  "capturedAt": "2026-12-17",
+  "testClass": "AccountTierServiceTest",
+  "org": "scratch:Developer",
+  "sourceApiVersion": "62.0",
+  "sfCli": "@salesforce/cli/2.159.7",
+  "tests": [
+    {
+      "className": "AccountTierServiceTest",
+      "methodName": "classifiesRevenueBands",
+      "outcome": "pass"
+    },
+    {
+      "className": "AccountTierServiceTest",
+      "methodName": "knownFailureIsReportedTheSameWay",
+      "outcome": "fail",
+      "exceptionType": "System.AssertException",
+      "message": "Assertion Failed: small revenue is not enterprise: Expected: Enterprise, Actual: SMB",
+      "line": 50
+    },
+    {
+      "className": "AccountTierServiceTest",
+      "methodName": "rejectsNegativeRevenue",
+      "outcome": "pass"
+    },
+    {
+      "className": "AccountTierServiceTest",
+      "methodName": "triggerStampsTierOnBulkInsertAndUpdate",
+      "outcome": "pass"
+    }
+  ]
+}

@@ -1,0 +1,214 @@
+package apextest
+
+import (
+	"context"
+	"errors"
+	"fmt"
+	"io"
+	"os"
+	"reflect"
+	"runtime"
+	"runtime/debug"
+	"sync"
+	"sync/atomic"
+	"unicode/utf8"
+
+	"github.com/glade-sh/glade/internal/typesys"
+	"github.com/glade-sh/glade/internal/visualforce"
+)
+
+// errRuntimeAbandoned ends a runtime build started beside the semantic gate
+// when the gate fails or reports a compile error. The build stops before page
+// registration and stores nothing.
+var errRuntimeAbandoned = errors.New("runtime build abandoned")
+
+// errRuntimeBuildIncomplete reports a build goroutine that exited without a
+// result or a panic (runtime.Goexit).
+var errRuntimeBuildIncomplete = errors.New("runtime build beside the semantic gate exited without a result")
+
+// Package tests attach hooks to a single run before starting it. The build
+// snapshots the callbacks so concurrent runs have independent observers.
+type runtimeBuildHooks struct {
+	start func()
+	stage func(string)
+	log   io.Writer
+}
+
+// runtimeBesideGateEnv opts in to the build beside the semantic gate. The
+// build is off by default in v0.3.14: runs use the sequential runtime build
+// (the v0.3.13 path) unless this is exactly "1".
+const runtimeBesideGateEnv = "GLADE_EXPERIMENTAL_BESIDE_GATE"
+
+// testOnlyRuntimeBesideGateEnabled lets package tests opt in without the
+// environment. Nothing outside _test.go files sets it.
+var testOnlyRuntimeBesideGateEnabled atomic.Bool
+
+func runtimeBesideGateEnabled() bool {
+	return testOnlyRuntimeBesideGateEnabled.Load() || os.Getenv(runtimeBesideGateEnv) == "1"
+}
+
+// runtimeBesideGateBuildIDs numbers builds for the panic log line.
+var runtimeBesideGateBuildIDs atomic.Uint64
+
+// runtimeBesideGate is a project runtime build started before the semantic
+// gate finishes. The run owns the build until all its workers have joined.
+type runtimeBesideGate struct {
+	once   sync.Once
+	hint   chan runtimeGateHint
+	done   chan struct{}
+	cancel context.CancelFunc
+	result runtimeBesideGateResult // read only after done closes
+}
+
+type runtimeGateHint struct {
+	compilation *visualforce.ControllerCompilation
+	ok          bool
+}
+
+type runtimeBesideGateResult struct {
+	key        runtimeCacheKey
+	runtime    runtimeExecutionView
+	err        error
+	retry      bool
+	discardErr error
+}
+
+// runtimeBuildPanic is a panic recovered on the build goroutine, with the
+// original value and the stack captured at recover time.
+type runtimeBuildPanic struct {
+	build uint64
+	value any
+	stack []byte
+}
+
+// A sequential build re-panics on its owner goroutine. Include the worker
+// stack in the Go panic diagnostic, where the owner stack cannot show it.
+func (p *runtimeBuildPanic) Error() string {
+	return fmt.Sprintf("runtime build worker panicked: %v\n%s", p.value, p.stack)
+}
+
+const (
+	runtimeBuildPanicValueLimit = 256
+	runtimeBuildPanicStackLimit = 8 << 10
+)
+
+// Only the Go runtime's own error types may supply text for the log. A
+// user-defined Error or String method can itself panic or print source.
+func logRuntimeBuildPanic(out io.Writer, p *runtimeBuildPanic, abandoned bool) {
+	state := "accepted; the run falls back to the sequential build"
+	if abandoned {
+		state = "abandoned"
+	}
+	value := "<not shown>"
+	if err, ok := p.value.(error); ok && reflect.TypeOf(err).PkgPath() == "runtime" {
+		value = truncateRuntimeBuildPanicText(err.Error(), runtimeBuildPanicValueLimit)
+	}
+	stack := truncateRuntimeBuildPanicText(string(p.stack), runtimeBuildPanicStackLimit)
+	kind := "panicked"
+	if p.value == errRuntimeBuildIncomplete {
+		kind = "exited without a result"
+	}
+	typeName := truncateRuntimeBuildPanicText(fmt.Sprintf("%T", p.value), 256)
+	_, _ = fmt.Fprintf(out, "glade: runtime build %d beside the semantic gate %s (%s): type=%s value=%q stack=%q\n", p.build, kind, state, typeName, value, stack)
+}
+
+func truncateRuntimeBuildPanicText(text string, limit int) string {
+	if len(text) <= limit {
+		return text
+	}
+	cut := limit
+	for cut > 0 && !utf8.RuneStart(text[cut]) {
+		cut--
+	}
+	return text[:cut] + "...(truncated)"
+}
+
+// runtimeBesideGateBuilds counts builds still running beside a gate,
+// abandoned ones included; WaitForRuntimeCacheWork drains them.
+var runtimeBesideGateBuilds sync.WaitGroup
+
+// startRuntimeBesideGate starts the build when another processor can take
+// it. Perf-counter runs stay sequential so their phase timings keep their
+// meaning.
+func startRuntimeBesideGate(ctx context.Context, index typesys.Index, opts Options, sources *sourceCache, generation runtimeGeneration, runState *runExecution) *runtimeBesideGate {
+	// The Visualforce controller fallback has its own workers. Index errors
+	// already feed the gate, so let it report them before building a runtime.
+	if !runtimeBesideGateEnabled() || runState.counters.enabled || runtime.GOMAXPROCS(0) < 2 || generation.metadata.hasVisualforcePages || index.HasErrors() {
+		return nil
+	}
+	ctx, cancel := context.WithCancel(ctx)
+	early := &runtimeBesideGate{hint: make(chan runtimeGateHint, 1), done: make(chan struct{}), cancel: cancel}
+	var received runtimeGateHint
+	var receive sync.Once
+	generation.awaitControllerCompilation = func() (*visualforce.ControllerCompilation, bool) {
+		receive.Do(func() { received = <-early.hint })
+		return received.compilation, received.ok
+	}
+	var hooks runtimeBuildHooks
+	if opts.testBuildHooks != nil {
+		hooks = *opts.testBuildHooks
+	}
+	work := &runtimeBuildWork{ctx: ctx, stage: hooks.stage}
+	// Only runtime assembly consults work. The semantic gate shares the
+	// captured inputs; it owns its own cancellation and never consults work.
+	sources.build = work
+	var out io.Writer = os.Stderr
+	if hooks.log != nil {
+		out = hooks.log
+	}
+	id := runtimeBesideGateBuildIDs.Add(1)
+	runtimeBesideGateBuilds.Add(1)
+	go func() {
+		defer runtimeBesideGateBuilds.Done()
+		defer close(early.done)
+		defer cancel()
+		defer func() { sources.build = nil }()
+		completed := false
+		defer func() {
+			if completed {
+				return
+			}
+			recovered := recover()
+			if _, stopped := recovered.(runtimeBuildCanceled); stopped {
+				early.result.err = ctx.Err()
+				return
+			}
+			_, accepted := generation.awaitControllerCompilation()
+			failure, worker := recovered.(*runtimeBuildPanic)
+			if !worker {
+				failure = &runtimeBuildPanic{value: recovered, stack: debug.Stack()}
+			}
+			if recovered == nil {
+				failure.value = errRuntimeBuildIncomplete
+			}
+			failure.build = id
+			logRuntimeBuildPanic(out, failure, !accepted)
+			early.result.retry = true
+			resetFailedRuntimePlatform()
+			InvalidateRuntimeCaches()
+			early.result.discardErr = work.discardErr
+		}()
+		if hooks.start != nil {
+			hooks.start()
+		}
+		early.result.key, early.result.runtime, early.result.err = runtimeFromIndexWithPreparedGenerationProjected(index, opts.SourceDigests, sources, &generation, runtimeExecutionProjection, runState.diskCacheEnabled)
+		completed = true
+	}()
+	return early
+}
+
+func (e *runtimeBesideGate) decide(hint runtimeGateHint) runtimeBesideGateResult {
+	if e == nil {
+		return runtimeBesideGateResult{}
+	}
+	e.once.Do(func() {
+		if !hint.ok {
+			e.cancel()
+		}
+		e.hint <- hint
+	})
+	<-e.done
+	return e.result
+}
+
+func (e *runtimeBesideGate) abandon() runtimeBesideGateResult { return e.decide(runtimeGateHint{}) }

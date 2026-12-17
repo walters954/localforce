@@ -1,0 +1,18 @@
+{
+  "name": "glade-lwcruntime",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "build": "node esbuild.config.mjs",
+    "test": "npm run build && (cd .. && CGO_ENABLED=1 go build -o bin/glade ./cmd/glade) && GLADE_LWCRUNTIME_TEST_BINARY=bin/glade node --test --test-concurrency=${GLADE_LWCRUNTIME_TEST_CONCURRENCY:-2} test/*.test.mjs test/support/browser-session.test.mjs"
+  },
+  "devDependencies": {
+    "@salesforce-ux/design-system": "^2.30.4",
+    "@salesforce-ux/design-system-2": "^2.0.2",
+    "esbuild": "^0.28.1",
+    "playwright": "^1.60.0"
+  },
+  "overrides": {
+    "source-map-js": "1.2.4"
+  }
+}

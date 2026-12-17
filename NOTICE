@@ -1,0 +1,36 @@
+localforce
+Copyright 2026 Warren Walters
+
+This product is derived from Glade (https://github.com/glade-sh/glade),
+licensed under the Apache License, Version 2.0. It was created from the Glade
+source tree at commit 78ba4003e46da1ed4a6df0d448e00a9c72678327 (after Glade
+v0.4.3), without Glade's git history.
+
+Changes from Glade made in this repository:
+- Added: README.md (new), NOTICE (this file, which retains Glade's NOTICE
+  below), docs/ARCHITECTURE.md (new localforce direction document),
+  docs/LICENSE_CHECK.md, docs/decisions/, docs/research/, examples/oracle-sample/,
+  scripts/oracle/, .github/workflows/ci.yml.
+- Moved: Glade's README.md to docs/GLADE_README.md (relative links adjusted,
+  header note added) and Glade's docs/ARCHITECTURE.md to
+  docs/GLADE_ARCHITECTURE.md (unchanged).
+- Modified: AGENTS.md and docs/README.md (architecture links), .gitignore
+  (oracle run output).
+- Removed: Glade's .github/ (workflows, release and CI configuration) and .do/
+  (Glade site hosting configuration).
+
+All other files are unchanged from Glade.
+
+------------------------------------------------------------------------
+NOTICE file from Glade, retained as required by Apache License 2.0, 4(d):
+------------------------------------------------------------------------
+
+Glade
+Copyright 2026 Matt Simonis
+
+internal/stablemath
+Contains modified copies of source files from the Go standard library "math"
+package. Copyright 2009 The Go Authors, used under the BSD 3-Clause license
+in internal/stablemath/LICENSE. Some files also carry the FreeBSD/Sun
+Microsystems and Cephes notices of their origin; those notices are kept in the
+file headers.

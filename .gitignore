@@ -1,0 +1,45 @@
+.DS_Store
+/bin/
+/dist/
+/glade
+/coverage.out
+.glade/
+/.superpowers/
+/.kilo/
+node_modules/
+/example-projects
+/probes/sfdx/.sf/
+/probes/sfdx/.sfdx/
+/probes/output/
+/tmp/
+/.gocache/
+/kilo.jsonc
+.wrangler
+
+# Compiled Go test binaries (go test -c output)
+*.test
+
+# Ad-hoc compat run result dumps
+/test-results/
+
+# Local CI and release-check evidence
+/ci-artifacts/
+
+# Generated Salesforce local tool caches
+**/testdata/**/.glade/
+**/testdata/**/.sf/
+internal/debuglog/testdata/project/.sfdx/
+internal/debuglog/testdata/project/.vscode/
+internal/debuglog/testdata/project/.glade/
+contrib/vscode-glade/dist/
+contrib/vscode-glade/out/
+.worktrees/
+.tmp_count/
+/scripts/ci-artifacts/
+
+# Python bytecode
+__pycache__/
+*.pyc
+
+# localforce oracle raw sf output (contains org-specific identifiers)
+.oracle-runs/

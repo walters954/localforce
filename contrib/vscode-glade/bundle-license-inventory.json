@@ -1,0 +1,15 @@
+{
+  "lockSHA256": "e92d6876aa06fd5b5b8cd10a9e16a01549ce72d6a151c1bb29e738986e5c7eb0",
+  "packages": [
+    "node_modules/@isaacs/nonrecursive-glob-match",
+    "node_modules/balanced-match",
+    "node_modules/brace-expansion",
+    "node_modules/minimatch",
+    "node_modules/semver",
+    "node_modules/vscode-jsonrpc",
+    "node_modules/vscode-languageclient",
+    "node_modules/vscode-languageserver-protocol",
+    "node_modules/vscode-languageserver-textdocument",
+    "node_modules/vscode-languageserver-types"
+  ]
+}

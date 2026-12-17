@@ -1,0 +1,482 @@
+package dml
+
+import (
+	"strings"
+
+	"github.com/glade-sh/glade/internal/storage"
+)
+
+func (e *Engine) validateDeleteReferences(objectName string, id storage.ID, ctx *deleteContext) error {
+	account := strings.EqualFold(objectName, "Account")
+	if account {
+		if err := e.validateAccountDeleteChildren(id); err != nil {
+			return err
+		}
+	}
+	relations := e.restrictedDeleteRelations(objectName, ctx)
+	for _, relation := range relations {
+		if account && strings.EqualFold(relation.childObject, "Case") && strings.EqualFold(relation.field, "AccountId") {
+			// validateAccountDeleteChildren holds the native Case rule.
+			continue
+		}
+		childrenByParent := e.referenceIndexForRelation(relation, ctx)
+		for _, childID := range childrenByParent[deleteRelationIndexKey(relation, id)] {
+			childObject := e.Org.Objects[relation.childObject]
+			childRecord, ok := childObject.Records[childID]
+			if !ok || childRecord.System.IsDeleted {
+				continue
+			}
+			if account && accountDeleteCascades(relation.childObject, relation.field, childRecord) {
+				continue
+			}
+			if e.ownsDeleteReference(objectName, id, childRecord, relation.field) {
+				return dmlErrorf("DELETE_FAILED", []string{relation.field}, "dml: cannot delete %s %s because %s records reference it", objectName, id, relation.childObject)
+			}
+		}
+	}
+	return nil
+}
+
+// A logged EmailMessage owns its Task through the ActivityId on the message.
+func (e *Engine) linkedEmailTask(message storage.Record) storage.ID {
+	if message.Object != "EmailMessage" {
+		return ""
+	}
+	tasks := e.Org.Objects["Task"]
+	if hasActiveBeforeDeleteFlow(tasks.Definition) {
+		return ""
+	}
+	id, task, found := storage.LookupRecordByID(tasks.Records, idFromStorageValue(message.Fields["ActivityId"]))
+	if !found || task.System.IsDeleted || task.Fields["TaskSubtype"].String != "Email" {
+		return ""
+	}
+	return id
+}
+
+func (e *Engine) cascadeDeleteChildren(objectName string, id storage.ID, seen map[string]bool, ctx *deleteContext) error {
+	relations := e.cascadeDeleteRelations(objectName, ctx)
+	for _, relation := range relations {
+		childrenByParent := e.referenceIndexForRelation(relation, ctx)
+		for _, childID := range childrenByParent[deleteRelationIndexKey(relation, id)] {
+			childObject := e.Org.Objects[relation.childObject]
+			childRecord, ok := childObject.Records[childID]
+			if !ok || childRecord.System.IsDeleted {
+				continue
+			}
+			if e.ownsDeleteReference(objectName, id, childRecord, relation.field) {
+				if err := e.deleteRecord(relation.childObject, childID, seen, ctx, &cascadeDeleteParent{object: objectName, id: id}); err != nil {
+					return err
+				}
+			}
+		}
+	}
+	return nil
+}
+
+func (e *Engine) restoreCascadeDeletedChildren(objectName string, id storage.ID, seen map[string]bool) {
+	key := objectName + ":" + string(id)
+	if seen[key] {
+		return
+	}
+	seen[key] = true
+	relations := e.cascadeDeleteRelations(objectName, nil)
+	emailActivity := deleteRelation{childObject: "Task"}
+	if objectName == "EmailMessage" {
+		relations = append(relations, emailActivity)
+	}
+	for _, relation := range relations {
+		childObject := e.Org.Objects[relation.childObject]
+		candidates := childObject.Records
+		linkedActivity := objectName == "EmailMessage" && relation == emailActivity
+		if linkedActivity {
+			// ActivityId is on the parent. Only its linked Task is a candidate.
+			activity := idFromStorageValue(e.Org.Objects[objectName].Records[id].Fields["ActivityId"])
+			taskID, task, ok := storage.LookupRecordByID(candidates, activity)
+			if !ok || task.System.CascadeDeletedByID != id {
+				continue
+			}
+			candidates = map[storage.ID]storage.Record{taskID: task}
+		}
+		changed := false
+		for childID, child := range candidates {
+			if !child.System.IsDeleted || child.System.RecycleBinEmptied || !strings.EqualFold(child.System.CascadeDeletedByObject, objectName) || !storage.IDsEqual(child.System.CascadeDeletedByID, id) {
+				continue
+			}
+			if !linkedActivity {
+				value, ok := child.GetField(relation.field)
+				if !ok || !storage.IDsEqual(idFromStorageValue(value), id) {
+					continue
+				}
+			}
+			if e.childHasDeletedCascadeMaster(childObject, child) {
+				continue
+			}
+			if _, cloned := storage.EnsureMutableObjectRecords(e.Org, relation.childObject); cloned {
+				childObject = e.Org.Objects[relation.childObject]
+				child = childObject.Records[childID]
+			}
+			if e.IsolationJournal != nil {
+				e.IsolationJournal.RecordUpdate(relation.childObject, childID, child)
+			}
+			before := child.Clone()
+			child.System.IsDeleted = false
+			child.System.RecycleBinEmptied = false
+			child.System.CascadeDeletedByObject = ""
+			child.System.CascadeDeletedByID = ""
+			stamp := e.systemTimestamp()
+			child.System.LastModifiedDate = stamp
+			child.System.SystemModstamp = stamp
+			child.System.LastModifiedByID = e.systemUserID()
+			childObject.PutRecord(childID, child)
+			e.Org.Objects[relation.childObject] = childObject
+			e.addUniqueIndexRecord(relation.childObject, childObject.Definition, child)
+			e.recalculateSummaryFieldsForChildren(relation.childObject, before, child)
+			changed = true
+			e.restoreCascadeDeletedChildren(relation.childObject, childID, seen)
+		}
+		if changed {
+			childObject.Indexes = nil
+			e.Org.Objects[relation.childObject] = childObject
+		}
+	}
+}
+
+// childHasDeletedCascadeMaster prevents a cascade-deleted junction child from
+// being restored while any cascade-owning parent it still references is deleted.
+// The relation that initiated this restore is included; by this point it is active.
+func (e *Engine) childHasDeletedCascadeMaster(childObject storage.ObjectState, child storage.Record) bool {
+	for _, relation := range childObject.Definition.Relations {
+		if !relation.CascadeDelete {
+			continue
+		}
+		value, ok := child.GetField(relation.Field)
+		if !ok {
+			continue
+		}
+		parentID := idFromStorageValue(value)
+		if parentID == "" {
+			continue
+		}
+		for _, parentObjectName := range relation.ParentObjects {
+			parentObjectName, ok := storage.ResolveObjectName(*e.Org, parentObjectName)
+			if !ok {
+				continue
+			}
+			parentObject := e.Org.Objects[parentObjectName]
+			_, parent, ok := storage.LookupRecordByID(parentObject.Records, parentID)
+			if ok && parent.System.IsDeleted {
+				return true
+			}
+		}
+	}
+	return false
+}
+
+func (e *Engine) buildDeleteContext() *deleteContext {
+	if e == nil || e.Org == nil {
+		return nil
+	}
+	ctx := &deleteContext{
+		restrictedByParent: make(map[string][]deleteRelation),
+		cascadeByParent:    make(map[string][]deleteRelation),
+		setNullByParent:    make(map[string][]deleteRelation),
+		referenceIndex:     make(map[deleteRelation]map[storage.ID][]storage.ID),
+	}
+	for childObjectName, childObject := range e.Org.Objects {
+		for _, relation := range childObject.Definition.Relations {
+			if !relation.RestrictedDelete && !relation.CascadeDelete && !relation.SetNullOnDelete {
+				continue
+			}
+			rel := deleteRelation{childObject: childObjectName, field: relation.Field, setNull: relation.SetNullOnDelete}
+			ctx.referenceIndex[rel] = e.referenceIndexForRelation(rel, nil)
+			for _, parentObject := range relation.ParentObjects {
+				if relation.RestrictedDelete {
+					ctx.restrictedByParent[parentObject] = append(ctx.restrictedByParent[parentObject], rel)
+				}
+				if relation.CascadeDelete {
+					ctx.cascadeByParent[parentObject] = append(ctx.cascadeByParent[parentObject], rel)
+				}
+				if relation.SetNullOnDelete {
+					if canonical, ok := storage.ResolveObjectName(*e.Org, parentObject); ok {
+						ctx.setNullByParent[canonical] = append(ctx.setNullByParent[canonical], rel)
+					}
+				}
+			}
+		}
+	}
+	return ctx
+}
+
+func (e *Engine) restrictedDeleteRelations(objectName string, ctx *deleteContext) []deleteRelation {
+	if ctx != nil {
+		if relations, ok := ctx.restrictedByParent[objectName]; ok {
+			return relations
+		}
+		return nil
+	}
+	out := make([]deleteRelation, 0)
+	for childObjectName, childObject := range e.Org.Objects {
+		for _, relation := range childObject.Definition.Relations {
+			if relation.RestrictedDelete && containsString(relation.ParentObjects, objectName) {
+				out = append(out, deleteRelation{childObject: childObjectName, field: relation.Field})
+			}
+		}
+	}
+	return out
+}
+
+func (e *Engine) cascadeDeleteRelations(objectName string, ctx *deleteContext) []deleteRelation {
+	if ctx != nil {
+		if relations, ok := ctx.cascadeByParent[objectName]; ok {
+			return relations
+		}
+		return nil
+	}
+	out := make([]deleteRelation, 0)
+	for childObjectName, childObject := range e.Org.Objects {
+		for _, relation := range childObject.Definition.Relations {
+			if relation.CascadeDelete && containsString(relation.ParentObjects, objectName) {
+				out = append(out, deleteRelation{childObject: childObjectName, field: relation.Field})
+			}
+		}
+	}
+	return out
+}
+
+func (e *Engine) referenceIndexForRelation(relation deleteRelation, ctx *deleteContext) map[storage.ID][]storage.ID {
+	if ctx != nil {
+		return ctx.referenceIndex[relation]
+	}
+	index := make(map[storage.ID][]storage.ID)
+	for childID, child := range e.Org.Objects[relation.childObject].Records {
+		if child.System.IsDeleted {
+			continue
+		}
+		value, ok := child.GetField(relation.field)
+		if !ok {
+			continue
+		}
+		parentID := idFromStorageValue(value)
+		if parentID == "" {
+			continue
+		}
+		key := deleteRelationIndexKey(relation, parentID)
+		index[key] = append(index[key], childID)
+	}
+	return index
+}
+
+func deleteRelationIndexKey(relation deleteRelation, id storage.ID) storage.ID {
+	if relation.setNull {
+		return deleteReferenceID(id)
+	}
+	return storage.ID(storage.ID18(string(id)))
+}
+
+func (e *Engine) ownsDeleteReference(objectName string, parentID storage.ID, child storage.Record, field string) bool {
+	value, _ := child.GetField(field)
+	referenceID := idFromStorageValue(value)
+	if referenceID == parentID {
+		return true
+	}
+	if storage.ID18(string(referenceID)) != storage.ID18(string(parentID)) {
+		return false
+	}
+	// An existing exact key names its own imported parent.
+	_, exact := e.Org.Objects[objectName].Records[referenceID]
+	return !exact
+}
+
+func (e *Engine) applyBeforeDeleteFlowsWithReferences(objectName string, record storage.Record, ctx *deleteContext) error {
+	if ctx == nil {
+		return e.applyBeforeDeleteFlows(objectName, record)
+	}
+	// Ordinary delete and set-null writes only remove candidates, which the
+	// readers already recheck. Flow can also add or move them.
+	before := make(map[string]storage.RecordsToken)
+	for relation := range ctx.referenceIndex {
+		if _, captured := before[relation.childObject]; !captured {
+			before[relation.childObject], _ = e.Org.Objects[relation.childObject].RecordsToken()
+		}
+	}
+	if err := e.applyBeforeDeleteFlows(objectName, record); err != nil {
+		return err
+	}
+	for relation := range ctx.referenceIndex {
+		token, versioned := e.Org.Objects[relation.childObject].RecordsToken()
+		if versioned && token == before[relation.childObject] {
+			continue
+		}
+		ctx.referenceIndex[relation] = e.referenceIndexForRelation(relation, nil)
+		ctx.referenceRefreshes++
+	}
+	return nil
+}
+
+func upsertExternalID(definition storage.ObjectDefinition, namespace string, record storage.Record, externalIDField string, allowIDLookup bool) (string, storage.Value, bool, error) {
+	if externalIDField != "" {
+		fieldName := externalIDField
+		if canonical, ok := storage.ResolveFieldName(definition, namespace, fieldName); ok {
+			fieldName = canonical
+		}
+		field, ok := definition.Fields[fieldName]
+		if !ok {
+			return "", storage.Value{}, false, dmlErrorf("INVALID_FIELD", []string{externalIDField}, "dml: unknown external id field %s.%s", record.Object, externalIDField)
+		}
+		if !field.ExternalID && !(allowIDLookup && field.IDLookup) && !(strings.EqualFold(fieldName, "Name") && storage.IsCustomSettingDefinition(definition)) {
+			return "", storage.Value{}, false, dmlErrorf("INVALID_FIELD", []string{fieldName}, "dml: field %s.%s is not an external id", record.Object, fieldName)
+		}
+		value, ok := record.Fields[fieldName]
+		if !ok || value.Kind == storage.ValueNull {
+			return fieldName, storage.Value{}, false, dmlErrorf("MISSING_ARGUMENT", []string{fieldName}, "dml: external id field %s.%s is missing", record.Object, fieldName)
+		}
+		return fieldName, value, true, nil
+	}
+	return "", storage.Value{}, false, nil
+}
+
+func idFromStorageValue(value storage.Value) storage.ID {
+	switch value.Kind {
+	case storage.ValueID:
+		return value.ID
+	case storage.ValueString:
+		return storage.ID(value.String)
+	default:
+		return ""
+	}
+}
+
+// SetNull is a relationship side effect, not a child DML update. Apply it before
+// the VM dispatches the parent's after-delete triggers, without mutating any
+// previously queried Apex record values.
+func (e *Engine) clearDeletedParentReferences(objectName string, id storage.ID, ctx *deleteContext) {
+	if ctx == nil {
+		ctx = e.buildDeleteContext()
+	}
+	for _, relation := range ctx.setNullByParent[objectName] {
+		index := e.referenceIndexForRelation(relation, ctx)
+		for _, childID := range index[deleteReferenceID(id)] {
+			childObject := e.Org.Objects[relation.childObject]
+			child, ok := childObject.Records[childID]
+			if !ok || child.System.IsDeleted {
+				continue
+			}
+			value, present := child.GetField(relation.field)
+			if !present || !storage.IDsEqual(idFromStorageValue(value), id) {
+				continue
+			}
+			// A spelling that is another stored record's exact ID names that record.
+			if reference := idFromStorageValue(value); reference != id {
+				if _, other := e.Org.Objects[objectName].Records[reference]; other {
+					continue
+				}
+			}
+			storage.EnsureMutableObjectRecords(e.Org, relation.childObject)
+			childObject = e.Org.Objects[relation.childObject]
+			child = childObject.Records[childID]
+			if e.IsolationJournal != nil {
+				e.IsolationJournal.RecordUpdate(relation.childObject, childID, child)
+			}
+			updated := child.Clone()
+			field := relation.field
+			if canonical, ok := storage.ResolveFieldName(childObject.Definition, e.Org.Namespace, field); ok {
+				field = canonical
+			}
+			if updated.ClearedReferences == nil {
+				updated.ClearedReferences = make(map[string]storage.ClearedReference)
+			}
+			for name := range updated.ClearedReferences {
+				if strings.EqualFold(name, field) {
+					delete(updated.ClearedReferences, name)
+				}
+			}
+			e.rememberClearedLookup(&updated, childObject.Definition, field, id)
+			updated.ClearedReferences[field] = storage.ClearedReference{ParentObject: objectName, ParentID: idFromStorageValue(value)}
+			deleteCaseInsensitiveFieldAlias(childObject.Definition, e.Org.Namespace, updated.Fields, field)
+			delete(updated.Fields, field)
+			deleteExplicitNull(updated.ExplicitNulls, field)
+			if updated.ExplicitNulls == nil {
+				updated.ExplicitNulls = make(map[string]bool)
+			}
+			updated.ExplicitNulls[field] = true
+			e.removeUniqueIndexRecord(relation.childObject, childObject.Definition, child)
+			childObject.PutRecord(childID, updated)
+			// Parent DML does not rebuild this indirectly changed child object.
+			// Drop its candidate indexes so queries scan the updated records.
+			childObject.Indexes = nil
+			e.Org.Objects[relation.childObject] = childObject
+			e.addUniqueIndexRecord(relation.childObject, childObject.Definition, updated)
+		}
+	}
+}
+
+// Undeleting a parent restores the optional lookups its deletion cleared,
+// including children updated sparsely or explicitly assigned null meanwhile.
+func (e *Engine) restoreDeletedParentReferences(objectName string, id storage.ID) {
+	var relations []deleteRelation
+	for childName, child := range e.Org.Objects {
+		for _, relation := range child.Definition.Relations {
+			if !relation.SetNullOnDelete {
+				continue
+			}
+			for _, parentName := range relation.ParentObjects {
+				if parent, ok := storage.ResolveObjectName(*e.Org, parentName); ok && parent == objectName {
+					relations = append(relations, deleteRelation{childObject: childName, field: relation.Field})
+					break
+				}
+			}
+		}
+	}
+	for _, relation := range relations {
+		childObject := e.Org.Objects[relation.childObject]
+		field := relation.field
+		if canonical, ok := storage.ResolveFieldName(childObject.Definition, e.Org.Namespace, field); ok {
+			field = canonical
+		}
+		for childID, child := range childObject.Records {
+			if child.System.IsDeleted {
+				continue
+			}
+			provenanceField := ""
+			var reference storage.ClearedReference
+			for name, saved := range child.ClearedReferences {
+				if strings.EqualFold(name, field) && strings.EqualFold(saved.ParentObject, objectName) && storage.IDsEqual(saved.ParentID, id) {
+					provenanceField, reference = name, saved
+					break
+				}
+			}
+			if provenanceField == "" {
+				continue
+			}
+			storage.EnsureMutableObjectRecords(e.Org, relation.childObject)
+			childObject = e.Org.Objects[relation.childObject]
+			child = childObject.Records[childID]
+			if e.IsolationJournal != nil {
+				e.IsolationJournal.RecordUpdate(relation.childObject, childID, child)
+			}
+			updated := child.Clone()
+			delete(updated.ClearedReferences, provenanceField)
+			value, present := child.GetField(field)
+			if !present || value.Kind == storage.ValueNull {
+				if updated.Fields == nil {
+					updated.Fields = make(map[string]storage.Value)
+				}
+				deleteCaseInsensitiveFieldAlias(childObject.Definition, e.Org.Namespace, updated.Fields, field)
+				updated.Fields[field] = storage.IDValue(reference.ParentID)
+				deleteExplicitNull(updated.ExplicitNulls, field)
+			}
+			e.removeUniqueIndexRecord(relation.childObject, childObject.Definition, child)
+			childObject.PutRecord(childID, updated)
+			childObject.Indexes = nil
+			e.Org.Objects[relation.childObject] = childObject
+			e.addUniqueIndexRecord(relation.childObject, childObject.Definition, updated)
+		}
+	}
+}
+
+func deleteReferenceID(id storage.ID) storage.ID {
+	if len(id) >= 15 {
+		return id[:15]
+	}
+	return id
+}

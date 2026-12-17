@@ -1,0 +1,10 @@
+{
+  "packageDirectories": [
+    {
+      "path": "classes",
+      "default": true
+    }
+  ],
+  "namespace": "glfixture1",
+  "sourceApiVersion": "67.0"
+}

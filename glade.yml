@@ -1,0 +1,6 @@
+project:
+  root: .
+  packageDirs: [testdata/local-tests/lwc-shell/force-app]
+  defaultNamespace: ""
+org:
+  features: [MultiCurrency]

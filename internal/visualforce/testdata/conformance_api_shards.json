@@ -1,0 +1,38 @@
+{
+  "TestV04SalesforceConformance": [
+    "59.0",
+    "67.0"
+  ],
+  "TestV09SalesforceConformancePart1of4": [
+    "59.0",
+    "67.0"
+  ],
+  "TestV09SalesforceConformancePart2of4": [
+    "59.0",
+    "67.0"
+  ],
+  "TestV09SalesforceConformancePart3of4": [
+    "59.0",
+    "67.0"
+  ],
+  "TestV09SalesforceConformancePart4of4": [
+    "59.0",
+    "67.0"
+  ],
+  "TestV11SalesforceConformance": [
+    "59.0",
+    "67.0"
+  ],
+  "TestV13SalesforceConformance": [
+    "59.0",
+    "67.0"
+  ],
+  "TestV14SalesforceConformancePart1of2": [
+    "59.0",
+    "67.0"
+  ],
+  "TestV14SalesforceConformancePart2of2": [
+    "59.0",
+    "67.0"
+  ]
+}

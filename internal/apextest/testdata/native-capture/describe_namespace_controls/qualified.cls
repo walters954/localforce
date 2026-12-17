@@ -1,0 +1,1 @@
+@IsTest private class SubscriberProbeTest { @IsTest static void check() { glfixture2.V035Provider.GlobalInner value = new glfixture2.V035Provider.GlobalInner(); System.assertEquals(2, value.size()); } }

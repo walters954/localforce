@@ -1,0 +1,20 @@
+
+## Answer (G-60-61-05, pair 60->61)
+
+- private_override: IDENTICAL sides on a current org. The guide's
+  60.0-side rule ("if a subclass declares an instance method with the
+  same signature as a private method in one of its superclasses, the
+  subclass method overrides the private method", Apex Developer Guide
+  p.67) is NOT observable: at BOTH 60.0 and 61.0 the platform rejects
+  the probe at compile with "Non-virtual, non-abstract methods cannot
+  be overridden: String PrivateOverride.Child.who()". The rows pin the
+  rejection at both versions; the 61.0 statement is already enforced
+  for the whole window.
+- priv_ctl: the packet's control (compiles and runs at both).
+
+Observed 2026-12-06 UTC in a Developer scratch org. Replayed both saved
+@IsTest sources from floor_50_more_gates_conformance_test.go at 50.0–59.0
+and 62.0–68.0. The Tooling endpoint matched the class API version.
+The subclass declaration was rejected and the control emitted PRIVCTL_OBS|ran
+at every added version. Deployed control class versions were verified by
+Tooling query.

@@ -1,0 +1,37 @@
+Native first-name and last-name match key capture
+Date: 2026-11-14 UTC. Salesforce CLI 2.156.8.
+Orgs: two captures, each in its own fresh 30-day Developer Edition scratch org (no features) on an authorized campaign Dev Hub. Each org was deleted after its run; ids, usernames, aliases and hosts are not stored.
+APIs: 62.0 and 67.0. Classes redeployed for each API and ApexClass.ApiVersion read back. Routes: anonymous Apex and deployed @IsTest; two repeats. Eight observations per case; every case here has eight identical observations.
+Rules: all items NullNotAllowed, duplicate rule action Alert, standard duplicate rules deactivated, rule state read back by SOQL after each deploy. First capture: N1First (one FirstName item, FirstName method) and N1Last (one LastName item, LastName method), active together with N1Title and N1Phone. Second capture: N2First and N2Last (the same shapes), active together with N2FirstLast (FirstName AND LastName).
+Panels (kind panel): every value is inserted, then Datacloud.FindDuplicates runs on each value as an unsaved candidate under the named rule. Observation: <value count>:<pairs>; a pair is <candidate index><existing index><confidence>, indexes in 0-9a-z, a missing confidence is 100.
+Pairs (kind pair): A=>B stores A and reads find= on B under the named rule, then runs each op on B in its own savepoint (ins Database.insert, stmt insert statement, allow allowSave true, bulk A and B in one statement, upd update of a stored record to B, ups upsert). dml=S saved, D/<rule>/<allowSave>/<count>@<confidence> duplicate result, T/<status> thrown, E/<status> error. The trailing ctl entry is the run's own positive and negative control.
+Companion fields: first-name values carry a distinct last name ("first|last") so that no last-name rule matches; last-name pairs in the second capture carry distinct first names.
+Values: synthetic test-data shapes. Before the second capture, initial families that repeated an existing duplicate fixture literal were renamed as a family so their relations stay the same (J, K and James to Y, U and Yancey in in1; T, B and Thomas to P, G and Percival in in2).
+Keyboard panels: ks1, ks2 and ks3 (multi-substitution surname panels) and rsp1 (respelling families) are second-capture panels under N2Last, org.tsv:138-169, added to this fixture after the first import. ks1 and ks2 keep 12-letter stems and replace positions 8 to 12; the generator dropped variants whose four-character Double Metaphone key differs from the stem.
+Held-out cases of both captures are not in this fixture.
+org.tsv sha256: 13090c12e1d1dbb45ee9819c4aa6da5453c8f3295c2ca76e8559b34fecb79377
+cases.json sha256: 80c20119051d1c67fbe34fd5c62756677a96438ce2704b0ec7b3f17fc58ea836
+
+Follow-up, 2026-12-07 UTC. A single Developer Edition scratch org was used for
+both documented matching-rule configurations in sequence. The standard
+Contact duplicate rules were deactivated for these runs. Tooling readback
+confirmed the saved probe and helper API versions. Every case ran twice
+through anonymous Apex and twice through deployed @IsTest at each added API.
+Added APIs: 50.0–61.0, 63.0–66.0, and 68.0.
+The follow-up observations agree with the original captures on both routes.
+Updated org.tsv sha256: ac1a35ee104426fd55ca7018db3b3c0ac69f02bf8fd7acc73140ba45cbc4b0f1
+
+NEIGHBOR PROBES
+
+NEEDS-CAPTURE — Fresh API 50.0 replay of the 21 cases in cases.json, with two
+repeats each through anonymous Apex and deployed @IsTest (84 observations).
+On 2026-12-07 UTC a fresh Developer Edition scratch org was provisioned.
+Salesforce rejected the first matching-rule configuration reconstructed from
+the capture notes. The API 50.0 metadata deployment reported
+`Contact.N1First: SortOrder must be in sequential order from 1.` and rolled
+back. The replay produced no usable observations on either route and did not
+reach the second matching-rule configuration. Scratch org deletion was
+verified. A replay needs a deployable first configuration with the standard
+Contact duplicate rules inactive and the custom rules in the required order,
+followed by the second configuration in the same org. The existing 84 API
+50.0 observations in org.tsv still cover those cases, routes and repeats.

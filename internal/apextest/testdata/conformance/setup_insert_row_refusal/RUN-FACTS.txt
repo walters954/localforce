@@ -1,0 +1,34 @@
+capture: capture-setuprows
+started: 2026-11-26T01:04:05Z
+finished: 2026-11-26T01:06:24Z
+apis: 62.0 67.0
+routes: anonymous istest
+cases: 11
+sf: @salesforce/cli/2.159.7
+hub: campaign Dev Hub (scratch org, 1 day, deleted after the run)
+mode: live
+script: capture-v7 (rename mode: every class ran as a per-version copy, 0 copies; phase mode: the original classes and triggers deployed per API; class_api = ApexClass.ApiVersion and trigger_api = ApexTrigger.ApiVersion as reported by the org)
+run mode: phase; phase apis: 62.0 67.0; case runs in phase mode: 22; deferred from rename: 0
+
+capture: capture-setuprows2
+started: 2026-11-26T01:08:38Z
+finished: 2026-11-26T01:09:59Z
+apis: 62.0 67.0
+routes: anonymous istest
+cases: 5
+sf: @salesforce/cli/2.159.7
+hub: campaign Dev Hub (scratch org, 1 day, deleted after the run)
+mode: live
+script: capture-v7 (rename mode: every class ran as a per-version copy, 0 copies; phase mode: the original classes and triggers deployed per API; class_api = ApexClass.ApiVersion and trigger_api = ApexTrigger.ApiVersion as reported by the org)
+run mode: phase; phase apis: 62.0 67.0; case runs in phase mode: 10; deferred from rename: 0
+
+note: org.tsv joins the two captures. The two PISetupOnly anonymous rows are left out: the run charged DML rows and created nothing, so the residue check could not clear them. The isTest rows cover that case.
+note: __API__ in the class and trigger metadata is the deployed version of each row.
+
+Native capture on 2026-12-02 UTC.
+Source APIs: 50.0, 51.0, 52.0, 53.0, 54.0, 55.0, 56.0, 57.0, 58.0, 59.0, 60.0, 61.0, 63.0, 64.0, 65.0, 66.0.
+Added 368 native rows.
+One fresh Developer scratch org with Communities, Networks enabled and EventLogFile.
+Deployed the synthetic Account field, permission set, matching rule and duplicate rule. Used the native startsWith surname filter for the synthetic Contact duplicate rule. Verified the matching rule and duplicate rule were active. Pinned the probe classes and Account triggers to each source version. Captured 15 saved test methods and eight anonymous cases per API. Four anonymous cases committed their debug results and were cleaned by record ID. Four returned their assertion payload by rolling the transaction back. The existing API 68.0 evidence covers PINameKey on both routes.
+Capture window 2026-12-02 14:30:39 to 2026-12-02 14:45:01 UTC.
+Scratch deletion verified by the Dev Hub and the local scratch-org list.

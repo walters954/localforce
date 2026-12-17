@@ -1,0 +1,317 @@
+Ledger row 301 identifies CI commit c04e84ba15 and supplies “None” as its probe. It specifies no Apex source, route, API, or Salesforce behavior that a scratch org could observe.
+Rows 303, 308, 310, 312, and 315 continue the preceding question and share its native evidence.
+The native observations for every executable question predate this gate. The status identifies the source of the evidence. On the base revision, Glade rejected 164 captured pagination calls for ledger rows 307–308 and 311–313. The fix accepts those calls in their recorded saved or transient method contexts.
+
+Ledger rows 2829–2858 refer to the review table adjacent to 414974d54f. Header and horizontal rule lines contain no Salesforce operation, API input or observable result. Continuation lines cite the same observation as the preceding question.
+2829  Table heading containing column labels. There is no native operation to execute.
+2830  Horizontal table rule containing no behavioral question. There is no native operation to execute.
+2831  Read and Edit lifecycle across the previously missing versions. The original filter captures at 62, 67 and 68 are in filtered_contact_visibility/org.tsv:2 through 7.  internal/apextest/testdata/conformance/g2p_filtered_contact_versions/org.tsv:2
+2832  Horizontal table rule containing no behavioral question. There is no native operation to execute.
+2833  Default Contact under omitted metadata follows the Account share in g2p_contact_default_inheritance/org.tsv:2 onward. g2p_account_share_field_writes/org.tsv:2 onward compares anonymous and saved test-class writes. Explicit child-level assignment and construction fail to compile under ControlledByParent and compile with Private Contact OWD in g2p_contact_share_field_private/org.tsv:2 onward. g2p_explicit_contact_share/org.tsv:2 onward records the resulting Read/Edit lifecycle under Private.  internal/apextest/testdata/conformance/g2p_contact_share_field_controlled/org.tsv:39
+2834  Horizontal table rule containing no behavioral question. There is no native operation to execute.
+2835  Unfiltered, ordered/limited and ALL ROWS membership in owner, unshared, granted and revoked stages.  internal/apextest/testdata/conformance/g2p_shared_contact_query_forms/org.tsv:26
+2836  Horizontal table rule containing no behavioral question. There is no native operation to execute.
+2837  g2p_account_share_group_membership/org.tsv:2 onward also tests deleting the group membership. Removing one grant preserves the independent group grant. Removing the last grant hides the records. Rollback restores access and a new direct grant restores access.  internal/apextest/testdata/conformance/g2p_independent_account_grants/org.tsv:26
+2838  This line completes the savepoint question in row 2837.  internal/apextest/testdata/conformance/g2p_independent_account_grants/org.tsv:26
+2839  Horizontal table rule containing no behavioral question. There is no native operation to execute.
+2840  Group-only, role-group and last-grant removal stages. g2p_portal_contact_reparent/org.tsv:2 onward covers loss of the old Account and visibility of the new Account on Contact reparent for both portal licenses.  internal/apextest/testdata/conformance/g2p_independent_account_grants/org.tsv:26
+2841  Horizontal table rule containing no behavioral question. There is no native operation to execute.
+2842  Authenticated Aura component results for owner, unshared, Read, Edit and revoked. g2p_signed_in_visibility/org.tsv:2 onward also records the independent Apex REST entry.  internal/apextest/testdata/conformance/g2p_signed_in_aura/org.tsv:64
+2843  Horizontal table rule containing no behavioral question. There is no native operation to execute.
+2844  Database.query and queryWithBinds in user and system modes with sharing. Each stage includes static-mode controls.  internal/apextest/testdata/conformance/g2p_shared_contact_modes/org.tsv:26
+2845  This line completes the with-sharing qualification in row 2844.  internal/apextest/testdata/conformance/g2p_shared_contact_modes/org.tsv:26
+2846  Horizontal table rule containing no behavioral question. There is no native operation to execute.
+2847  The count, groupCount and groupN observations include COUNT, GROUP BY and HAVING.  internal/apextest/testdata/conformance/g2p_shared_contact_query_forms/org.tsv:26
+2848  Horizontal table rule containing no behavioral question. There is no native operation to execute.
+2849  Nested membership, parent name and semijoin counts cover relationship queries.  internal/apextest/testdata/conformance/g2p_shared_contact_query_forms/org.tsv:26
+2850  Horizontal table rule containing no behavioral question. There is no native operation to execute.
+2851  Held locator opened before grant or before revocation, compared with a fresh locator. The equivalent cursor observations are in g2p_share_cursor/org.tsv:2 onward.  internal/apextest/testdata/conformance/g2p_share_query_locator/org.tsv:2
+2852  Horizontal table rule containing no behavioral question. There is no native operation to execute.
+2853  Compare directParent and directChild with parentRelationship and childRelationship, including revocation. g2p_shared_access_levels/org.tsv:2 onward isolates all six relationship fields under default, user and system mode.  internal/apextest/testdata/conformance/g2p_shared_contact_query_forms/org.tsv:26
+2854  Horizontal table rule containing no behavioral question. There is no native operation to execute.
+2855  SOSL Account and Contact counts and Search.suggest Account counts under fixed search results.  internal/apextest/testdata/conformance/g2p_shared_contact_query_forms/org.tsv:26
+2856  Horizontal table rule containing no behavioral question. There is no native operation to execute.
+2857  Flow action Get Records returned only visible Account and Contact targets. g2p_flow_version_context/org.tsv:2 onward varies caller and Flow versions independently. Glade replays the signed-in Flow Actions REST route directly. g2p_flow_lookup_sharing_modes/org.tsv:2 and g2p_flow_action_permissions/org.tsv:2 separately cover lookup modes and permission controls.  internal/apextest/testdata/conformance/g2p_signed_in_visibility/org.tsv:64
+2858  Horizontal table rule containing no behavioral question. There is no native operation to execute.
+
+Gate 2 review items without an executable native observation
+2946	The supplied review entry for cfd85ab230 says “None”. The reviewed change asserts per-file namespace index rebuild behavior in a Glade test. No Salesforce operation or route was specified.
+2957	The supplied review entry for 307c3b37fe says “None”. The change reports Visualforce registry reuse measurements. No Salesforce operation or route was specified.
+2958	The supplied review entry for b4ab61f504 says “None”. The change reports VM suite verification and timing. No Salesforce operation or route was specified.
+2959	The supplied review entry for 09b1ed1990 says “None”. The change reports Go cache and test shard measurements. No Salesforce operation or route was specified.
+2960	The supplied review entry for 9f9088123a says “None”. The change edits the existing clock review report. No additional Salesforce operation or route was specified.
+2955	A synthetic namespaced lookup requires an owned registered namespace. NamespaceRegistry returned zero rows on each of the six configured Dev Hubs with available scratch capacity. On both the Enterprise and Developer scratch orgs, Organization.NamespacePrefix was null. Tooling queries found zero installed subscriber packages and zero CustomField records with a non-null NamespacePrefix. There was no namespaced lookup available for this probe.
+
+Scratch lifecycle on 2026-12-02 UTC
+The first provisioning request encountered a quota limit. The Dev Hub ownership query confirmed that it left no scratch org.
+The Enterprise scratch org enabled EinsteinVisits, Retail Execution and DebugApex. The Developer scratch org supplied the alternate edition for row 2953. Metadata API readback on the Enterprise org confirmed that Retail Execution was disabled before the visits-only Tooling capture.
+Both owned scratch orgs were deleted. A separate Dev Hub query for each unique provisioning request verified cleanup.
+
+Offline verification on 2026-12-02/03 UTC, Go 1.27.4, CGO_ENABLED=1, product revision fa3974a77c10af8b07b190f58dc0ff0a4e6fb79d.
+The five native replay tests passed against all 22,561 observations (21,869 hierarchy, 310 List setting, 183 saved/anonymous lookup, 84 SOAP and 115 Tooling). All 84 reused SOAP rows also matched the source review commit.
+Repository build, gofmt, vet on the nine changed Go packages and go test -p 2 ./internal/repoguard -count=1 passed. The full dml, startupcache and typesys package tests passed. The startupcache test fixtures used umask 022 within a private temporary directory.
+The full storage suite passed. Focused vm and sema package tests passed for custom settings, reflective construction, instance initializers, cache payload identity and source API version diagnostics.
+The full sema suite passed. VM verification found that the child relationship filter omitted the canonical EinsteinVisits feature. After adding it to the generator inputs, regeneration produced a byte-identical filter. The completeness assertion and filter decoder passed.
+At fcb593ded, the repository build, formatting, changed-package vet, repoguard and all 42 child-relationship checks passed. An isolated TestGlobalDescribeNeighborMatchesBase run returned the same digest ecdbd1b54dfd64c97c320cb735f9c5333292dc3948f29e92fa13e5820e3933fd on fcb593ded and the integration base 481bd9787. Both differed from the recorded digest 8fd7b0839fe4969b04489ab2d9958b8743b5c7672df222904f34d9a8fb3b3959.
+Replayed all 22,561 native observations against fcb593ded. Every observation matched.
+The historical API 67.0 describe probe reproduced its recorded digest at 53253e67d. Removing only BusinessLicenseApplication from its ordered and sorted keys, map rendering, and app and module aliases reproduced the integration-base digest byte for byte. Adding a project declaration for that object reproduced the original historical probe output on this branch. The VM test checks both exact digests. Native API 67.0 anonymous observations include the available industry and absent commerce cases in standard_industries_schema/org.tsv:10 and :22 and absent Health Cloud membership in business_license_application_visibility/org.tsv:3.
+At 08191e203 both historical digest controls and changed VM vet passed. The two original guards also passed on main (8306d5e79), whose expected historical catalog predates the integration branch. All 42 names-only versus complete-spread VM comparisons passed.
+The 10,000-row private Case query and update timing guard exceeded one second during concurrent validation. With the test process assigned to an idle CPU it passed three consecutive runs. Query times were 0.24, 0.39 and 0.24 seconds, and update times were 0.21, 0.19 and 0.22 seconds.
+Eight legacy DataWeave VM tests reported skips because the optional engine and Java 17 JDK were absent. The configured Maven Central repository returned 404 for the pinned DataWeave core and access to the MuleSoft artifact repository returned 403. These tests are outside the 24 probe entries.
+The repository build, gofmt, vet on all nine changed packages and repoguard passed again at 0452e0085.
+The full server run reported 26 Lightning cache failures. The shell's UID namespace mapped the owner of / to an unmapped UID. All 26 failed tests passed on this Cloud machine with ordinary filesystem ownership and a private temporary directory, including the checks that reject unsafe cache paths.
+The 6,000-entry composite alias removal test passed three consecutive isolated runs against its two-second budget. All three canvas scaling cases flagged in the concurrent VM run (InstanceString, InstanceMap and InstanceRows) passed their original assertions in isolation.
+The full server suite passed on the Cloud host with ordinary root ownership. The full storage and dml suites passed on rerun. At 3dd017d78 the documented Apex examples passed with both scratch-org snippets executed in local fixtures. The plugin cancellation guard passed under the container's child subreaper. Changed gladecli/vm vet and repoguard also passed.
+In the full CLI test run, TestTestJSONRowsCapNativeResultMessage and TestDevTestAndReportShowKeepFullFailureMessage each observed exit 100 where their local assertions require 1. Both reproduced in isolation at integration base 481bd9787. The unchanged tests and CLI contract disagree on this status.
+VM package verification reached all 5,163 registered top-level tests across the initial run and the resumed batches. The final batch list covered every test remaining after the interruption. All reported failures passed the follow-up checks above.
+The two long-message CLI tests originated on a branch predating the exit-status migration d4fb91b28. docs/CLI_OUTPUT_CONTRACT.md specifies exit 100 for a completed test run containing an assertion failure, and docs/native-evidence/approval_preflight/native-run.md records that native CLI exit. Both tests now require exactly 100. The JSON status and exit code are checked together. The unchanged assertions on the 3,975-character native row, full console and report messages, and saved artifacts passed. The command exit-code control suite, documented examples and changed CLI vet passed.
+Re-ran all 61 CLI tests reported by the UID-mapped full suite on the Cloud host. Sixty passed, including cache discovery, daemon routes, the documented examples and both long-message tests. The cancellation test read its PID file after creation but before the helper wrote the number. Publishing the PID by rename fixed the fixture race. The cancellation test, timeout control and PID validation each passed ten consecutive runs with child reaping enabled. All cancellation, cleanup and deadline assertions were exercised.
+Final verification of c5db68e43e898967a2480cb7346e38a39ef54bab passed go build ./..., gofmt -l ., go vet on all nine changed packages and go test -p 2 ./internal/repoguard -count=1. The ledger contains 24 contiguous entries and each evidence path and line resolves.
+
+Ledger 2737 remains open for the API 60.0 observation of 23 distinct locators (../g2p_cursor_url_options/org.tsv:102). Account query openers with an unusable URL batch size at APIs 50.0–55.0 are closed: the 60 native cases in ../g2p_cursor_url_options/org.tsv:2–61 open with HTTP 200 and the same first page as APIs 56.0–68.0 (34 distinct locators and a terminal page of one record from the oldest), so the opener gate now starts at API 50. TestRESTURLBatchSizeOpenerNativePages covers all 190 openers.
+
+2969. The review entry says “None.” The reviewed change measures the cost of two missing fields in Glade’s local Go PermissionSet catalog. Salesforce exposes neither that in-process lookup nor its elapsed time. The benchmark is internal/storage/permission_checkbox_schema_test.go:230. There is no native request for this entry.
+2965. The null, blank, local-name, System namespace and missing-class controls are in g2p_apex/org.tsv. The native inventory contains zero namespaced Apex classes. No installable package containing a testable managed class was supplied. A local class could be exercised, but no managed class was available to establish its constructing frame.
+2966. The namespaced inventory and the subset with null ApiVersion both returned zero. All 57 native Tooling creates in g2p_apex_metadata/org.tsv stored the request API when the caller omitted ApiVersion, supplied null or explicitly supplied 20.0. The scratch org could not supply a managed class without saved API to exercise the below-22 fallback.
+The Developer scratch org used for the original API 50–68 gate was deleted. A subsequent lookup in the creating Dev Hub confirmed its absence from ActiveScratchOrg on 2026-12-02.
+2974–2975 and 2979–2980 are pairs of ledger lines spanning one reviewer question each. The native matrix for each pair covers both lines.
+2974–2975. The supplemental Profile comparison on 2026-12-03 is in g2p_profile_query/org.tsv:2. It includes 151 observations across APIs 50–54 and part of 55. The original field-query matrix covers APIs 50–68. The creating Dev Hub confirmed deletion of the supplemental scratch org.
+2974–2975. On 2026-12-03 two checks of the eight authorized Dev Hubs found no hub with both a free active slot and a remaining daily create. Six hubs had exhausted daily creates. The other two had no active slots. No additional scratch org was created. g2p-113-profile.tsv lists the 362 uncaptured Profile cases, comprising 11 cases at API 55 and 27 per API from 56 through 68.
+
+Release gate 2, ledger rows 1582 through 1611.
+Rows 1605 and 1607 continue the questions in 1604 and 1606 respectively.
+Their evidence links refer to the synchronous saved-test measurements.
+1609: The reviewer wrote "None. The branch adds tests and fixtures only." There is no distinct Salesforce input or outcome to capture. The underlying Contact address-feature captures are in internal/gladecli/testdata/conformance/contact_mailing_country_code/org.tsv.
+1610: The reviewer wrote "None identified." There is no native reviewer question for the image writer change.
+1611: The reviewer wrote "None." There is no native reviewer question for the local Go heap-retention change.
+1593 through 1596 concern the local release-bundle CLI. The eight archive control observations and the reproducible CLI driver are in g2p_archive_licenses.
+
+Initial REST comparison with the pinned server implementation from int6-fold25-trial differed on 1,002 of 1,406 rows. After the initial pagination and historical API fixes, 76 differed. All 76 were default ordering of three-character prefixes on the 211-row population. The one- and two-character controls and their explicit Id and field-order windows all matched. The subsequent committed-population scan selection and single-parent relationship fix brought all 1,406 rows into agreement, including both cursors and the three-character controls.
+For 1602 the Developer results are in g2p_saved_apex/org.tsv:14 in addition to the Enterprise results. For 1603 the REST projection results begin at g2p_rest_prefix/org.tsv:20.
+The requested sibling and mixed-version callout cases are in g2p_saved_apex/org.tsv:10. The supplemental same-helper API 50 replay contradicts the existing assertion in all seven fresh controls, beginning at g2p_callout_control/org.tsv:2.
+
+Offline comparison of the retained captures, December 3:
+1584. Of 7,828 prefix observations, 19 differ, one saved-test
+JXS%_account/default at each API from 50.0 to 68.0. The four supplemental
+tables add 32 differing observations of prefix_3_account_default:
+4 in g2p_soql_order_repeat, 12 in g2p_soql_population_control, 12 in
+g2p_soql_submission_sequence, and 4 in g2p_soql_class_baseline. The
+historical soql_filter_order replay passed, including its explicit controls.
+1608. Of 342 original heap boundary observations, 46 differ. The 72
+repeat observations have 20 differences, all in the extended payloads.
+Of the 26 launch observations, only the four absolute sample triples differ.
+The original and repeat API 67 c02 tests use the same two generated class
+bodies. Compare g2p_heap_class_boundary/org.tsv:313 (fault) with
+g2p_heap_boundary_repeat/org.tsv:25 (pass).
+
+An empty status denotes a captured discrepancy. None of the four completion statuses describes that result. The evidence remains in the ledger so the gate can be closed after the underlying behavior is resolved.
+The exact historical SOQL saved test has four conflicting observations at 62.0 and 67.0. See soql_filter_order/org.tsv:1112,1115,1172,1175 and g2p_soql_order_repeat/org.tsv:26,29,56,59. The 56 other observations agree, including every explicit control.
+For 1608 Glade returned success on 46 of the 342 boundary cases where Salesforce raised System.LimitException. Eight cold-class cases at APIs 67 and 68 point to the static-field read on line 10. See g2p_heap_class_boundary/org.tsv:313. Other class-control probes (97 measurements) are in g2p_heap_class_load.
+At API 68, cold-class payloads 52322475 through 52322478 fault at the read. The next two larger payloads pass. At 52322481 both arms fail at the wrapper. A single lower heap threshold cannot reproduce this sequence. See g2p_heap_class_boundary/org.tsv:331 through 343.
+The one- and two-character Unicode rows agree with the explicit Id controls in this test population. The Unicode three-character controls and the escaped underscore and backslash controls now also match for both objects.
+The typed before-insert helper mutations persisted for Account and Contact. The untouched controls retained their original value. Both date callback controls displayed midnight for the captured conversion. Decimal array, initializer, and return consumers produced a native internal error. A separate statement incremented the indexed value from 2 to 3. See g2p_saved_apex/org.tsv:2 through 9.
+The Developer and Enterprise describe runs each returned SecurityException for the three app/module calls and true for the Account positive control. See g2p_saved_apex/org.tsv:14 and g2p_enterprise_describe/org.tsv:2.
+For 1604 through 1607 the cold enum and PageReference values and the one- and two-render samples already matched. Fixes were needed for the typed-null enum and PageReference controls and the map sampled without a preceding render. Those three controls now match at all 19 APIs. See g2p_heap_samples/org.tsv:4 through 6.
+
+Apex prefix replay at all nineteen API versions. The initial replay differed on 455 of 7828 observations. With range selectivity and single-parent lookup ordering, 19 differ. Every remaining mismatch is the saved threshold test on the three-character Account control, one per API. Every explicit ORDER BY control agrees. The historical repeat is a separate 60-row capture.
+ledger_row	observations	initial_differences	current_differences
+1582	608	57	0
+1583	798	57	0
+1584	912	95	19
+1586	684	76	0
+1587	912	76	0
+1588	684	0	0
+1589	570	0	0
+1590	494	0	0
+1591	684	0	0
+1592	456	38	0
+1603	1026	56	0
+
+December 3 Developer scratch controls
+
+1584. Six saved-test launches on the fresh org produced the same 30 sequences before and after the committed population changed from one Account and zero Contacts to 213 Accounts and 211 Contacts. The three-literal Account sequence matched the explicit Id control in all six. See g2p_soql_population_control/org.tsv:26 through 31. Whole-class selection, explicit method selection, and running the original anonymous transaction immediately before the saved test gave the same saved result. See g2p_soql_submission_sequence/org.tsv. The November 30 saved rows still report field order for that same source.
+
+1601. The original W05 result depends on an earlier method's event delivery. A platform-event Flow that wrote a record during Test.stopTest() in an earlier saved method changed the later legacy mocked send from the pending-work error to the active-savepoint error. The two split-helper controls are g2p_callout_original/org.tsv:47 and 48 at API 50 and lines 52 and 53 at API 59. Empty delivery, explicit delivery and the Flow branch that wrote nothing retained the pending-work error. The single-method Go fixture's original Apex assertion itself failed on Salesforce at 50 and 59 and passed at 60. See g2p_callout_original/org.tsv:7,13,19.
+
+1608. Eight unchanged saved methods that raised a limit exception in the earlier org passed in this org at the same payload and source API. For a cold class read compare g2p_heap_class_boundary/org.tsv:313 with g2p_heap_boundary_repeat/org.tsv:25. The larger-payload controls still produced limit exceptions. Adding the active event Flows and CDC trigger, then the earlier saved helpers and Account and Contact triggers, left the 92 measured outcomes unchanged.
+
+A single fresh scratch org served all December 3 controls. After deletion, a Dev Hub query returned Deleted for its ScratchOrgInfo record and zero matching ActiveScratchOrg records.
+
+Glade replay of the December 3 controls:
+1601. All 52 callout rows, seven earlier singleton controls and the original saved assertion matched, including the low-API fault stack. The sibling and mixed-version saved-test matrix also passed.
+1584. Four anonymous LIMIT windows initially differed in g2p_soql_submission_sequence. A selective covered Account name range now retains its index order under LIMIT. All 60 anonymous observations in the submission sequence match. The 12 differences among its 180 saved observations are all three-literal default windows. The separate population/launch repeat has 12 differences among 180 saved observations.
+1608. Glade matched all 36 unchanged heap cases in the new org. Of the 36 extended controls, eight native faults returned success locally and twelve faults differed in the diagnostic. The earlier 342-row matrix still has 46 differences.
+
+Supplemental saved-test controls on December 3
+
+1584. Before any prior ordering test launch, the same saved class at 62.0 and 67.0
+again returned Id order for the three-character Account prefix. Glade matched 56
+of 60 observations. See g2p_soql_class_baseline/org.tsv:26,29,56,59 for the four
+differences and soql_filter_order/org.tsv:1112,1115,1172,1175 for the historical
+field order. A follow-up attempt recorded no post-launch observations.
+
+1608. All 22 unchanged API 67 class and single-method outcomes matched Glade.
+The cold-class case at g2p_heap_launch/org.tsv:7 and :21 passed on both routes.
+The earlier g2p_heap_class_boundary/org.tsv:313 records a fault at the same read.
+In four separately instrumented methods, Glade matched the stack and measured
+growth of eight bytes without the read and nine with it. All four absolute
+sample triples differed. Native started at 209 bytes and Glade at 23. At the
+next two measurement points native exceeded Glade by 420 bytes in each case.
+See g2p_heap_launch/org.tsv:24 through 27.
+
+Both captures shared one disposable Developer scratch org. After deletion the
+Dev Hub reported Deleted and zero matching ActiveScratchOrg records.
+
+Additional prior-launch and heap setup controls on December 3
+
+1584. At 62.0 the prefix method ran before any ordering-class launch,
+after three OrderFilterOneTest launches, and after three OrderFilterTwoTest
+launches. At 67.0 the before and after-One runs completed. Both windows
+in every completed run followed the explicit Id control for the three-
+literal Account prefix. The other 140 sequences match Glade. The ten
+differences are in g2p_soql_prior_runs/org.tsv. Prior saved-test launches
+did not reproduce the historical field-ordered sequence.
+
+1608. At 62.0, g2p_heap_setup_stages/org.tsv isolates the setup steps
+between absolute readings. The loop added four bytes beyond Glade's
+retained Integer and the first Math.mod added 230 bytes beyond assignment.
+At 67.0, g2p_math_heap/org.tsv confirms a 246-byte cold delta for three
+Integer Math operations and 16 bytes for assignment and both warm controls.
+An empty classic Integer loop measured 20 bytes against an 8-byte control.
+After the sample-accounting change all eight API 67 deltas match. Each of
+the eleven API 62 absolute samples still starts 1,033 bytes above Glade.
+The three absolute readings in each earlier g2p_heap_launch instrumented
+method now differ uniformly by 186 bytes. No measured starting footprint
+explains the conflicting uninstrumented read-site outcomes across orgs.
+
+Offline gate replay at 756718f9c3b0d0bc4f6113715bbbf493a687a252
+The 18 g2p native tables contain 11,014 observations. The saved Apex,
+anonymous Apex, and REST comparisons match 10,872. All 1,406 REST rows
+match, including the page boundaries. The remaining 142 observations
+comprise 61 saved SOQL ordering differences on row 1584 and 81 heap
+differences on row 1608. The archive CLI separately reproduced all eight
+accept and reject controls in g2p_archive_licenses/RUN-FACTS.txt.
+
+Local validation with Go 1.27.4
+The build, formatting check, vet on the changed packages, and repoguard
+passed. The full SOQL and sema suites passed. All 26 server tests affected
+by the sandbox directory ownership check passed on the host.
+The full VM run at 1e8bd5b4a reported six failures.
+TestGlobalDescribeNeighborMatchesBase, TestJSONParserDiskCachePayloadIdentity,
+and TestValuePersistedCacheMatchesParent produced identical bytes with the
+Go sources from int6-fold25-trial and 756718f9c.
+The XML and composite-key timing checks passed on rerun. The canvas timing
+check failed on different shapes in two runs. Each affected shape passed
+on rerun with its original limits. The local CI worker startup timeout in
+TestCILocalAll also reproduced with the scripts from int6-fold25-trial.
+
+Complete local Apex package and final replay
+
+The 16 Apex shards at 1e8bd5b4a0a8f7c6a49d088a40e0230bd453a2d2
+accounted for all 4,124 registered tests exactly once. Of these, 4,099
+passed, 10 failed and 15 required the optional DataWeave engine.
+Eight failures exercised rows 1584 and 1608. The history-counter test
+passed with the two workers its fixture requests. The queueable signature
+case in TestSurfNativeConformance returned the same queue-limit exception
+at 62.0 and 67.0 on the gate branch and on int6-fold25-trial.
+
+At e6dcdb158e3272f1fd673960789e5a9324b0facf the two additional Apex
+tests brought the registry to 4,126. The strict replays confirmed all
+142 differing rows in the 18 native tables. All 65 selected VM heap,
+Math and inline field-grant tests passed. The 1,406 REST observations,
+the full scripts package and the L08 Chromium conformance test passed.
+The three VM digest failures reproduced on the base. The full canvas
+timing test and the child-relationship feature-list test passed on rerun.
+
+The build, formatting check, vet on the six changed packages and
+repoguard passed. The pinned DataWeave engine download returned HTTP 403.
+The server's optional cross-UID check lacked a noninteractive helper.
+
+2026-12-04. Replay after merging int6-fold28-trial at b917acb631.
+The two-parent merge c19f107f7c retains all 18 capture tables. Of 11,014
+observations, 10,872 matched. All 1,406 REST rows and all saved callout
+controls matched, including the fold28 helper-version and release tests.
+
+1584 remains open with 61 differences. At API 62.0, compare the saved
+test in ../soql_filter_order/org.tsv:1112 (field order) with the repeat
+in ../g2p_soql_order_repeat/org.tsv:26 (Id order). The same source and
+explicit controls also yield conflicting default orders at API 67.0.
+
+1608 remains open with 81 differences. At API 67.0 the identical class
+read at payload 52322475 faults in ../g2p_heap_class_boundary/org.tsv:313
+and passes in ../g2p_heap_boundary_repeat/org.tsv:25. The independent
+fold28 recapture in ../source_boundary/heap/RUN-FACTS.txt:13 also reports
+different absolute allocation sizes on all 48 of its repeated probes.
+
+The build, gofmt check on changed Go files, vet on the six changed Go
+packages, repoguard, and named archive, SOQL, sema, server, and VM tests
+passed. The focused Apex tests reproduced the 142 differences above.
+
+1584. At source APIs 62.0 and 67.0 the saved OrderFilterPrefixWindowTest
+returned different default three-literal Account sequences. Each capture's
+LIMIT 5 returned the first five of its full sequence. One followed the
+explicit Name control and the other followed Id. Both explicit controls
+remain exact in each replay. The other saved source, S060Prefix, returned
+Id order for a broad three-literal Account prefix at all 19 APIs. The
+focused SOQL tests now pass, including the strict anonymous, population,
+prior-launch and sibling-source controls.
+
+1608. Joining the identical generated One classes by API, saved class
+launch, method, payload and initialization flag finds eight disagreements.
+At API 50.0 they are n08 and c08. At 67.0 they are c02 through c05, n08
+and c08. The original reports the exact heap exception and stack. The
+repeat reports success. The replay accepts either complete native outcome
+only for these cases. The individually selected methods have separate
+expectations.
+
+The replay still differs on 38 original outcomes at other APIs, 20 Ext
+outcomes, four sample triples and eleven setup readings. For example,
+the Ext control at API 67.0 in ../g2p_heap_boundary_repeat/org.tsv:64
+repeatedly threw at payload 52323505. Glade returned success. The same
+source, route and API have no conflicting native outcome for this case.
+The entry sample in ../g2p_heap_setup_stages/org.tsv:8 returned 1049 bytes
+on Salesforce and 16 in Glade. These assertions remain exact.
+
+The strict replay compares each retained observation to its recorded
+native output. Ledger 1584 remains open for the saved three-literal
+Account control. Ledger 1608 remains open for the absolute heap
+enforcement boundary and byte counts.
+
+Ledger g2p-042 uses the full API 50.0 through 68.0 comparison. An individual evidence pointer is an entry into its topic matrix. cases.tsv lists the synthetic sources and review rows.
+1120. The supplied reviewer entry for 41420f5f8b is “None.” The corresponding gridh1exclonly merge is 10c73dccc. The entry contains no native Salesforce behavior, route, or source to execute.
+1121. The supplied reviewer entry for 4a186cca7a is “None.” The perf2namefold merge bb9f40d6d changes Go runtime type-name indexing. The entry specifies no Salesforce behavior to capture.
+1133. The supplied reviewer entry for 3d873e9fde is “None.” The perf2callframes merge f89fe183f changes Go method frame allocations. The entry specifies no Salesforce behavior to capture.
+1112 continues the queried Datetime probe at platform_sobject_members.go. 1116 continues the Profile and PermissionSet probe at developer_apex_permission_fields.go. 1132 continues the assignment-update probe at permissions_runtime.go.
+1119 covers standalone projections, true and false filters, field sortability, and direct ordering by a permission flag. The independent single-sort saved tests at 67.0 and 68.0 report the native exception in g2p_permission_queries/org.tsv:182 and :186. The earlier compound ordering attempts and Metadata API job status remain documented in the topic RUN-FACTS.txt.
+The initial topic matrices used one fresh Developer scratch org. The follow-up standalone ordering matrix used a second fresh Developer scratch org. Each deletion was verified against its owning Dev Hub's ActiveScratchOrg records.
+Existing execute-anonymous controls at internal/apextest/testdata/conformance/anonymous_local_methods_c4/org.tsv:2 and :27 show a transient class calling a block method at APIs 62.0 and 67.0. Its counter rows at :3 and :28 call the mutator directly from the block. The new rows cover both transports, intervening versions, and the class-to-mutator call.
+Existing saved-test ANY observations at internal/apextest/testdata/conformance/type-lookup-any/org.tsv:2 and :6 include direct and cast-derived tokens at API 50.0. The existing matrix also samples 58.0, 62.0 and 68.0. The new rows cover the remaining saved APIs and the anonymous and named routes.
+The direct assignment control at internal/apextest/testdata/conformance/r6flow_expiry/org.tsv:10 reports a successful revocation at API 67.0. The group-assignment and reconstructed-assignment cases use independent native observations.
+The Client fault for a partner executeAnonymous operation on the version-only Apex SOAP endpoint remains open at APIs 50.0 through 68.0 (../g2p_soap_namespace/org.tsv:3 and :93).
+
+1608 VARIES. The One wrappers below had identical class source, source API,
+route, payload and initialization flag. Each original run faulted and its
+paired repeat succeeded. The replay checks each result against the two
+complete observations only for matching inputs.
+
+| API | Method | Original capture | Repeat capture |
+| --- | --- | --- | --- |
+| 50.0 | n08 | g2p_heap_class_boundary/org.tsv:18 | g2p_heap_boundary_repeat/org.tsv:18 |
+| 50.0 | c08 | g2p_heap_class_boundary/org.tsv:19 | g2p_heap_boundary_repeat/org.tsv:19 |
+| 67.0 | c02 | g2p_heap_class_boundary/org.tsv:313 | g2p_heap_boundary_repeat/org.tsv:25 |
+| 67.0 | c03 | g2p_heap_class_boundary/org.tsv:315 | g2p_heap_boundary_repeat/org.tsv:27 |
+| 67.0 | c04 | g2p_heap_class_boundary/org.tsv:317 | g2p_heap_boundary_repeat/org.tsv:29 |
+| 67.0 | c05 | g2p_heap_class_boundary/org.tsv:319 | g2p_heap_boundary_repeat/org.tsv:31 |
+| 67.0 | n08 | g2p_heap_class_boundary/org.tsv:324 | g2p_heap_boundary_repeat/org.tsv:36 |
+| 67.0 | c08 | g2p_heap_class_boundary/org.tsv:325 | g2p_heap_boundary_repeat/org.tsv:37 |
+
+The setup-stage replay uses the captured entry footprint at
+g2p_heap_setup_stages/org.tsv:8 to calibrate the project's startup heap.
+It compares all eleven absolute readings and all eight API 67 deltas.
+
+The historical wrapper replay uses the 990-byte startup calibration.
+The repeat replay uses the default startup footprint. Both compare
+the captured wrapper exception, bytes and stack exactly. The four
+unpaired API 68.0 cold-read faults at
+g2p_heap_class_boundary/org.tsv:331,333,335,337 still differ. The same
+capture passes at the next two payloads (lines 339 and 341).
