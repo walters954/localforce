@@ -71,7 +71,7 @@ type DoctorLocalData struct {
 
 func WriteDoctor(w io.Writer, info DoctorInfo) error {
 	t := NewTheme(w)
-	if _, err := fmt.Fprintln(w, "Glade doctor"); err != nil {
+	if _, err := fmt.Fprintln(w, "localforce doctor"); err != nil {
 		return err
 	}
 	if _, err := fmt.Fprintln(w); err != nil {
@@ -159,7 +159,7 @@ func WriteDoctor(w io.Writer, info DoctorInfo) error {
 		neutral  bool
 		label    string
 		value    string
-	}{ok: true, label: "Runtime", value: "glade " + info.Version + " · " + info.GoVersion + " · " + info.OSArch})
+	}{ok: true, label: "Runtime", value: "localforce " + info.Version + " · " + info.GoVersion + " · " + info.OSArch})
 	if info.SalesforceBoundary != "" {
 		rows = append(rows, struct {
 			ok       bool

@@ -78,7 +78,7 @@ func TestCLIReferenceExamples(t *testing.T) {
 			t.Run(strings.TrimSpace(prefix), func(t *testing.T) {
 				out := run(t, project, example(t, examples, "glade db "+prefix))
 				if prefix == "seed --wizard" {
-					run(t, project, example(t, string(out), "glade db seed "))
+					run(t, project, example(t, string(out), "localforce db seed "))
 				}
 			})
 		}

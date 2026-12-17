@@ -114,7 +114,7 @@ codeql_check() {
     .github/workflows/codeql.yml >"$config" &&
     test -s "$config" &&
     codeql database init --language=go --source-root=. --codescanning-config="$config" "$database" &&
-    codeql database trace-command "$database" -- go build -o "$log_dir/glade-codeql" ./cmd/glade &&
+    codeql database trace-command "$database" -- go build -o "$log_dir/glade-codeql" ./cmd/localforce &&
     CODEQL_ACTION_TEMP="$log_dir" python3 scripts/ci-codeql.py analyze \
       --profile "$profile" --codeql "$(command -v codeql)" --database "$database" \
       --output "$sarif" "$@" &&

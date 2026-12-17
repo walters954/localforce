@@ -70,7 +70,7 @@ if [[ "$(cat "$evidence/helper-version.txt")" != "glade-dataweave go-2" ]]; then
     echo "Unexpected DataWeave helper version" >&2
     exit 1
 fi
-go build -o "$test_root/glade" ./cmd/glade
+go build -o "$test_root/glade" ./cmd/localforce
 "$test_root/glade" toolchain install dataweave --engine-from "$GLADE_DATAWEAVE_TEST_EXECUTABLE" --json | tee "$evidence/install.json"
 "$test_root/glade" toolchain status dataweave --json | tee "$evidence/status.json"
 jq -se 'length == 2 and .[0] == .[1] and .[1].ok and .[1].engineVersion == "go-2"' \

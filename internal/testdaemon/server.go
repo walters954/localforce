@@ -164,7 +164,7 @@ func (s *Server) startWarm(log io.Writer) {
 	s.warming = true
 	s.warmMu.Unlock()
 	if log != nil {
-		fmt.Fprintln(log, "glade test serve: warming test runtime...")
+		fmt.Fprintln(log, "localforce test serve: warming test runtime...")
 	}
 	go runWorker(func() {
 		defer s.endActivity()
@@ -176,9 +176,9 @@ func (s *Server) startWarm(log io.Writer) {
 		s.warmMu.Unlock()
 		if log != nil {
 			if warmErr != nil {
-				fmt.Fprintf(log, "glade test serve: warm failed: %s\n", redact.New().DiagnosticText(warmErr.Error()))
+				fmt.Fprintf(log, "localforce test serve: warm failed: %s\n", redact.New().DiagnosticText(warmErr.Error()))
 			} else {
-				fmt.Fprintln(log, "glade test serve: runtime ready")
+				fmt.Fprintln(log, "localforce test serve: runtime ready")
 			}
 		}
 		close(s.warmDone)
@@ -251,7 +251,7 @@ func (s *Server) ListenAndServe(ctx context.Context, log io.Writer) error {
 		return fmt.Errorf("publish test server PID: %w", err)
 	}
 	if log != nil {
-		fmt.Fprintf(log, "glade test serve: listening on %s\n", redact.New().DiagnosticText(s.socket))
+		fmt.Fprintf(log, "localforce test serve: listening on %s\n", redact.New().DiagnosticText(s.socket))
 	}
 
 	sigCh := make(chan os.Signal, 1)
@@ -281,7 +281,7 @@ func (s *Server) ListenAndServe(ctx context.Context, log io.Writer) error {
 			go runWorker(func() {
 				defer s.endActivity()
 				if err := s.serveConn(serveCtx, conn); err != nil && log != nil {
-					fmt.Fprintf(log, "glade test serve: connection error: %s\n", redact.New().DiagnosticText(err.Error()))
+					fmt.Fprintf(log, "localforce test serve: connection error: %s\n", redact.New().DiagnosticText(err.Error()))
 				}
 			})
 		}

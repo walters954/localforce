@@ -26,7 +26,7 @@ trap 'rm -rf "${stage}"' EXIT
 echo "building ${name} (CGO enabled) ..."
 (
   cd "${ROOT}"
-  CGO_ENABLED=1 go build -trimpath -ldflags "${LDFLAGS}" -o "${stage}/${binary}" ./cmd/glade
+  CGO_ENABLED=1 go build -trimpath -ldflags "${LDFLAGS}" -o "${stage}/${binary}" ./cmd/localforce
 )
 
 # Verify the parser is actually wired up (catches accidental no-CGO builds).

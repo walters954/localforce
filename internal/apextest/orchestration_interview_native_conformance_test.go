@@ -98,7 +98,7 @@ func TestOrchestrationInterviewNativeConformance(t *testing.T) {
 				return
 			}
 
-			// glade exec takes its request API from the project.
+			// localforce exec takes its request API from the project.
 			c12WriteFile(t, filepath.Join(root, "sfdx-project.json"), []byte(`{"packageDirectories":[{"path":"force-app","default":true}],"namespace":"","sourceApiVersion":"`+api+`"}`))
 			started := func(db, entry string) bool {
 				t.Helper()

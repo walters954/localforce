@@ -30,7 +30,7 @@ func TestShellCommandRoundTripsThroughSh(t *testing.T) {
 
 func TestDestructiveSchemaRefreshBackupCommandQuotesCommentStart(t *testing.T) {
 	message := destructiveSchemaRefreshError("#saved.sqlite", "#project", map[string]int{"UpgradeLocal__c": 1}).Error()
-	want := "Export a backup first: glade db export --db '#saved.sqlite' --project '#project' > exported-fixture.json"
+	want := "Export a backup first: localforce db export --db '#saved.sqlite' --project '#project' > exported-fixture.json"
 	if !strings.Contains(message, want) {
 		t.Fatalf("backup command not quoted:\n%s\nwant line %q", message, want)
 	}

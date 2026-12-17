@@ -17,7 +17,7 @@ func TestExecObjectReceiverPositionNativeConformance(t *testing.T) {
 		t.Run(row.API, func(t *testing.T) {
 			t.Log(row.Citation)
 			code, stderr := runNeighborAnonymous(t, row.API, testutil.ReceiverFixture, filepath.Join("08", "two-calls.anonymous.apex"), "")
-			want := fmt.Sprintf("glade: GLADESEMA008: %d:%d %s\n", row.Line, row.Column, row.Problem)
+			want := fmt.Sprintf("localforce: GLADESEMA008: %d:%d %s\n", row.Line, row.Column, row.Problem)
 			if code == 0 || stderr != want {
 				t.Fatalf("exec exit=%d stderr=%q, want rejection %q", code, stderr, want)
 			}
@@ -61,7 +61,7 @@ func TestExecObjectFieldPositionNativeConformance(t *testing.T) {
 	root := t.TempDir()
 	writeTestFile(t, filepath.Join(root, "run.apex"), "Object holder = new Account();\nObject result = holder?.Name;")
 	code, stderr := runNeighborAnonymous(t, row[2], root, "run.apex", "")
-	want := fmt.Sprintf("glade: GLADESEMA027: %s:%s %s\n", row[7], row[8], row[6])
+	want := fmt.Sprintf("localforce: GLADESEMA027: %s:%s %s\n", row[7], row[8], row[6])
 	if code == 0 || stderr != want {
 		t.Fatalf("exec exit=%d stderr=%q, want rejection %q", code, stderr, want)
 	}

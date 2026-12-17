@@ -8,7 +8,7 @@ import (
 func TestReportJSONShape(t *testing.T) {
 	report := Report{
 		SchemaVersion: SchemaVersion,
-		Command:       "glade report assess --project .",
+		Command:       "localforce report assess --project .",
 		Project: ProjectSummary{
 			Root:        ".",
 			ApexClasses: 2,
@@ -26,7 +26,7 @@ func TestReportJSONShape(t *testing.T) {
 			Location:       Location{File: "force-app/main/default/classes/AccountTriggerHandler.cls", LineStart: 10, LineEnd: 80},
 			Evidence:       []Evidence{{Type: EvidenceGraph, Message: "12 outbound references found."}},
 			Recommendation: "Add characterization tests before splitting the handler.",
-			NextActions:    []string{"glade inspect graph --project . --json"},
+			NextActions:    []string{"localforce inspect graph --project . --json"},
 			Tags:           []string{"trigger-path", "fan-out"},
 		}},
 	}

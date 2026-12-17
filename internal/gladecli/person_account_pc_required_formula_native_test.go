@@ -33,7 +33,7 @@ func parsePersonAccountPCCLIObservations(got map[string]any, text string) {
 }
 
 // Project-runner twin of TestPersonAccountPCRequiredFormulaNativeConformance:
-// the native probe runs through `glade exec --project` and `glade test`.
+// the native probe runs through `localforce exec --project` and `localforce test`.
 func TestPersonAccountPCRequiredFormulaNativeProjectRunner(t *testing.T) {
 	const fixture = "../apextest/testdata/conformance/person_account_pc_required_formula/"
 	const suffix = "4242"

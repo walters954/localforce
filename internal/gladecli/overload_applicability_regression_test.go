@@ -150,7 +150,7 @@ func TestOwnedOverloadApplicability(t *testing.T) {
 						analysis := sema.AnalyzeAnonymous(analysisIndex, prepared.Body, prepared.APIVersion)
 						got := ownedOverloadCompileObservation(t, analysis.Diagnostics, row.Code, true)
 						for _, item := range analysis.Diagnostics {
-							if item.Severity == diagnostic.Error && stderr.String() != "glade: "+item.Code+": "+item.Message+"\n" {
+							if item.Severity == diagnostic.Error && stderr.String() != "localforce: "+item.Code+": "+item.Message+"\n" {
 								t.Fatalf("anonymous CLI did not retain exact local diagnostic %q: %q", item.Message, stderr.String())
 							}
 						}

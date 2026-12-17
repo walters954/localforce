@@ -53,7 +53,7 @@ func pairingFixture(t *testing.T, pkg, file, source, output, carries string) (st
 }
 
 func TestConformancePairingRejectsUnpairedOutsideInternal(t *testing.T) {
-	for _, pkg := range []string{"cmd/glade", "scripts", "."} {
+	for _, pkg := range []string{"cmd/localforce", "scripts", "."} {
 		t.Run(pkg, func(t *testing.T) {
 			pkgID := "example"
 			if pkg != "." {

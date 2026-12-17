@@ -96,7 +96,7 @@ var (
 
 func warnUntrustedDiscovery(dir string) {
 	discoveryWarnOnce.Do(func() {
-		fmt.Fprintf(discoveryWarnWriter, "glade: refusing daemon directory %s (not owned by you or writable by others); using the per-user cache directory\n", redact.New().DiagnosticText(dir))
+		fmt.Fprintf(discoveryWarnWriter, "localforce: refusing daemon directory %s (not owned by you or writable by others); using the per-user cache directory\n", redact.New().DiagnosticText(dir))
 	})
 }
 

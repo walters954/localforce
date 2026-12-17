@@ -38,7 +38,7 @@ func WriteConsoleWithOptions(w io.Writer, run Run, opts ConsoleOptions) error {
 	summary := run.Summary()
 	var out strings.Builder
 
-	out.WriteString("Glade test\n\n")
+	out.WriteString("localforce test\n\n")
 	fmt.Fprintf(&out, "%d selected, %d passed, %d failed\n\n", summary.Total, summary.Passed, summary.Failed)
 	fmt.Fprintf(&out, "Selected: %d\n", summary.Total)
 	fmt.Fprintf(&out, "Passed:   %d\n", summary.Passed)
@@ -143,9 +143,9 @@ func (entry CompileExclusion) rootProblems() []CompileProblem {
 }
 
 func NextCommands(summary Summary) []string {
-	commands := []string{"glade test --watch"}
+	commands := []string{"localforce test --watch"}
 	if !summary.OK() {
-		commands = append(commands, "glade test failed")
+		commands = append(commands, "localforce test failed")
 	}
 	return commands
 }

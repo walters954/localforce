@@ -12,9 +12,9 @@ func WriteCLIError(w io.Writer, err error) error {
 		return nil
 	}
 	t := NewTheme(w)
-	if _, e := fmt.Fprintf(w, "  %s  glade: %s\n\n", t.Red(t.GlyphFail), redact.New().DiagnosticText(err.Error())); e != nil {
+	if _, e := fmt.Fprintf(w, "  %s  localforce: %s\n\n", t.Red(t.GlyphFail), redact.New().DiagnosticText(err.Error())); e != nil {
 		return e
 	}
-	_, e := fmt.Fprintln(w, t.Dim("  Run glade help for usage."))
+	_, e := fmt.Fprintln(w, t.Dim("  Run localforce help for usage."))
 	return e
 }

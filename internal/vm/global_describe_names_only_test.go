@@ -34,8 +34,8 @@ func namesOnlyCustomObject(name string) storage.ObjectState {
 }
 
 // namesOnlyDescribeOrg builds a lazy org on one route. "source" is the
-// source-backed spread of `glade test`; "legacy" is the lean org of
-// `glade exec` that seeds what it installs and owes the rest.
+// source-backed spread of `localforce test`; "legacy" is the lean org of
+// `localforce exec` that seeds what it installs and owes the rest.
 func namesOnlyDescribeOrg(route string, features []string, namespace string) storage.OrgState {
 	custom := func(org *storage.OrgState) {
 		org.Namespace = namespace

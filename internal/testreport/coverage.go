@@ -7,7 +7,7 @@ import (
 )
 
 // Coverage is the Apex code coverage of one run, recorded by
-// glade test --code-coverage. It follows sf apex run test --code-coverage:
+// localforce test --code-coverage. It follows sf apex run test --code-coverage:
 // Components lists each class and trigger the run's tests reached, and every
 // trigger; Summary weights by lines. See docs/CODE_COVERAGE.md.
 type Coverage struct {

@@ -18,6 +18,14 @@ Changes from Glade made in this repository:
   (oracle run output).
 - Removed: Glade's .github/ (workflows, release and CI configuration) and .do/
   (Glade site hosting configuration).
+- Renamed the binary and CLI from glade to localforce: cmd/glade moved to
+  cmd/localforce, so `go build ./cmd/localforce` produces `localforce`.
+  User-facing CLI text (usage lines, help, suggested commands, error prefix,
+  version output, shell completion scripts) says `localforce`, and the tests
+  that assert that text were updated. Build references in the Dockerfile,
+  scripts, lwcruntime and how-to docs point at ./cmd/localforce. Internal Go
+  package names, the Go module path, glade.yml, .glade/ cache directories and
+  GLADE_* environment variables are unchanged.
 
 All other files are unchanged from Glade.
 

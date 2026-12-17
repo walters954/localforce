@@ -33,7 +33,7 @@ func TestReadProgressOutputKeepsEventsAndPlainStderr(t *testing.T) {
 	if len(output.Events) != 2 {
 		t.Fatalf("events = %#v", output.Events)
 	}
-	if output.Stderr != "glade: open fixture.json: no such file or directory" {
+	if output.Stderr != "localforce: open fixture.json: no such file or directory" {
 		t.Fatalf("stderr = %q", output.Stderr)
 	}
 }

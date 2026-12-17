@@ -81,7 +81,7 @@ func Prove(ctx context.Context, opts Options) (Result, error) {
 	if err != nil {
 		return Result{}, err
 	}
-	report := enterprise.NewReport("glade refactor proof", entCtx.Summary())
+	report := enterprise.NewReport("localforce refactor proof", entCtx.Summary())
 	result := Result{Report: report}
 
 	parseStage := diagnosticStage(StageParseCheck, entCtx.Index.Diagnostics, "parse and index checks passed")

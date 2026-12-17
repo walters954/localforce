@@ -27,7 +27,7 @@ call the command ignores. It checks persisted Apex Metadata through a separate
 Apex invocation and a loopback REST query.
 
 ```bash
-CGO_ENABLED=1 go build -o ./bin/glade ./cmd/glade
+CGO_ENABLED=1 go build -o ./bin/glade ./cmd/localforce
 scripts/smoke-offline.py ./bin/glade
 ```
 

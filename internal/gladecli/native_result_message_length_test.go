@@ -46,7 +46,7 @@ type longFailureRun struct {
 	} `json:"suites"`
 }
 
-// glade test --json "tests" rows are native test results, so the message has
+// localforce test --json "tests" rows are native test results, so the message has
 // the native length. The run under "data" keeps the full message.
 // A completed assertion failure exits 100 (docs/CLI_OUTPUT_CONTRACT.md and
 // docs/native-evidence/approval_preflight/native-run.md, step 3).

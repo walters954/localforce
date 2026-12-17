@@ -73,7 +73,7 @@ func TestUpgradeGuideSelectsSourceBinaryBeforeVerification(t *testing.T) {
 	// Project verification runs from another directory in the same shell.
 	remaining := string(guide)
 	for _, command := range []string{
-		`CGO_ENABLED=1 go build -ldflags '-X github.com/glade-sh/glade/internal/gladecli.Version=v0.4.0' -o bin/glade ./cmd/glade`,
+		`CGO_ENABLED=1 go build -ldflags '-X github.com/glade-sh/glade/internal/gladecli.Version=v0.4.0' -o bin/glade ./cmd/localforce`,
 		`export PATH="$PWD/bin:$PATH"`,
 		"glade version",
 		"npm ci --prefix third_party/lwc",
@@ -775,7 +775,7 @@ func TestReleaseBuildDataWeaveExecutable(t *testing.T) {
 			}
 			builds := string(mustReadFile(t, filepath.Join(root, "go-build.log")))
 			helperBuild := "0 " + target.os + " " + target.arch + " ./cmd/glade-dataweave\n"
-			baseBuild := "1 " + target.os + " " + target.arch + " ./cmd/glade\n"
+			baseBuild := "1 " + target.os + " " + target.arch + " ./cmd/localforce\n"
 			_, afterHelper, helperBuilt := strings.Cut(builds, helperBuild)
 			_, afterBase, baseBuilt := strings.Cut(afterHelper, baseBuild)
 			baseFlags, _, _ := strings.Cut(afterBase, "\n")
@@ -1172,7 +1172,7 @@ if [[ "${1:-}" == "build" ]]; then
     esac
   done
   case "$target" in
-    ./cmd/glade) cp "${FAKE_GLADE_BINARY}" "$out" ;;
+    ./cmd/localforce) cp "${FAKE_GLADE_BINARY}" "$out" ;;
     ./cmd/glade-dataweave) printf 'fixture helper for %s/%s\n' "$GOOS" "$GOARCH" > "$out" ;;
     *) exit 2 ;;
   esac

@@ -333,7 +333,7 @@ git clone https://github.com/glade-sh/glade && cd glade
 git checkout vX.Y.Z
 CGO_ENABLED=1 go build -trimpath \
   -ldflags "-s -w -X github.com/glade-sh/glade/internal/gladecli.Version=vX.Y.Z" \
-  -o glade ./cmd/glade
+  -o glade ./cmd/localforce
 shasum -a 256 glade
 ```
 

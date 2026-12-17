@@ -19,7 +19,7 @@ by the Glade project. Salesforce and Apex are trademarks of Salesforce, Inc.
 
 | Path | What it is |
 |---|---|
-| `cmd/glade`, `internal/` | The Glade runtime (Go, CGO). The binary is still named `glade` and the Go module path is unchanged for now. |
+| `cmd/localforce`, `internal/` | The runtime, derived from Glade (Go, CGO). `go build ./cmd/localforce` produces the `localforce` binary. Internal Go package names, the Go module path, `glade.yml` config, and `GLADE_*` environment variables are unchanged from Glade for now. |
 | `examples/oracle-sample/` | A small sfdx project with a trigger, a service, and a test class. |
 | `examples/oracle-sample/oracle/expected.json` | The result Salesforce gave for that test class in a scratch org. |
 | `scripts/oracle/` | The oracle: record Salesforce results locally, compare localforce results to them. |

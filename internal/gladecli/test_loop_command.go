@@ -29,7 +29,7 @@ type lastFailedState struct {
 
 func runTestDaemonCommand(ctx context.Context, args []string, w io.Writer) error {
 	if len(args) == 0 {
-		return flagparse.UsageError("usage: glade test daemon status|stop [--project <root>]")
+		return flagparse.UsageError("usage: localforce test daemon status|stop [--project <root>]")
 	}
 	switch args[0] {
 	case "status", "list":
@@ -50,7 +50,7 @@ func runTestDaemonCommand(ctx context.Context, args []string, w io.Writer) error
 }
 
 func parseDaemonProject(args []string, w io.Writer) (string, error) {
-	parsed, err := flagparse.New("glade test daemon").
+	parsed, err := flagparse.New("localforce test daemon").
 		Bool("json", "j").
 		String("project", "p").
 		Parse(args)
@@ -140,7 +140,7 @@ func stopTestDaemon(ctx context.Context, root string, w io.Writer) error {
 }
 
 func rewriteChangedTestArgs(args []string) ([]string, error) {
-	parsed, err := flagparse.New("glade test changed").
+	parsed, err := flagparse.New("localforce test changed").
 		String("project", "p").
 		String("since", "").
 		String("test-timeout", "").
@@ -201,10 +201,10 @@ func writeTestWizard(ctx context.Context, root string, w io.Writer) error {
 	fmt.Fprintf(w, "one-shot cache: %s\n", testOneShotCacheStatus(absRoot, defaultTestRuntimeCacheOptions()))
 	fmt.Fprintln(w)
 	fmt.Fprintln(w, "Suggested commands:")
-	fmt.Fprintf(w, "  glade test changed --project %s --since HEAD\n", absRoot)
-	fmt.Fprintf(w, "  glade test --project %s --last-failed\n", absRoot)
-	fmt.Fprintf(w, "  glade test serve --project %s\n", absRoot)
-	fmt.Fprintf(w, "  glade test clear-cache --project %s\n", absRoot)
+	fmt.Fprintf(w, "  localforce test changed --project %s --since HEAD\n", absRoot)
+	fmt.Fprintf(w, "  localforce test --project %s --last-failed\n", absRoot)
+	fmt.Fprintf(w, "  localforce test serve --project %s\n", absRoot)
+	fmt.Fprintf(w, "  localforce test clear-cache --project %s\n", absRoot)
 	return nil
 }
 
@@ -223,7 +223,7 @@ func testOneShotCacheStatus(root string, opts apextest.Options) string {
 	case apextest.DiskRuntimeCacheDisabledEnvironment:
 		return "disabled in this process; the startup cache will not be read or written for this run"
 	case apextest.DiskRuntimeCacheParallelMethodBypass:
-		return "bypassed for parallel methods with more than one worker; the startup cache will not be read or written for this run. Use glade test serve --project " + root + " to keep repeated runs warm"
+		return "bypassed for parallel methods with more than one worker; the startup cache will not be read or written for this run. Use localforce test serve --project " + root + " to keep repeated runs warm"
 	}
 	return "enabled"
 }
@@ -231,7 +231,7 @@ func testOneShotCacheStatus(root string, opts apextest.Options) string {
 func testStartupCacheStatus(root string) string {
 	entry, err := startupcache.Read(root, startupcache.SubdirTest)
 	if err != nil {
-		return "unreadable; run glade test clear-cache --project " + root
+		return "unreadable; run localforce test clear-cache --project " + root
 	}
 	if entry == nil {
 		return "missing; next full run will build .glade/test/startup.meta.json"

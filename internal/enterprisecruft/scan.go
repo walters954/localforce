@@ -17,7 +17,7 @@ func Scan(ctx enterprise.Context, graph enterprisegraph.Graph) enterprise.Report
 	}
 	references := incomingReferenceCounts(graph)
 	metadataReferences := metadataReferenceSet(graph)
-	report := enterprise.NewReport("glade enterprise cruft scan", ctx.Summary())
+	report := enterprise.NewReport("localforce enterprise cruft scan", ctx.Summary())
 	grouped := map[Bucket][]enterprise.SectionItem{}
 	for _, typ := range ctx.Index.Types {
 		if typ.Dependency {

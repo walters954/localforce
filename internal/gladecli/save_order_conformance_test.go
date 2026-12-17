@@ -193,7 +193,7 @@ func checkAnonymousSave(t *testing.T, root string, source []byte, exception, obs
 	var stdout, stderr bytes.Buffer
 	args := []string{"exec", "--project", root, "--json", string(source)}
 	code := Run(context.Background(), args, &stdout, &stderr)
-	want := "glade: " + exception + ": " + observation
+	want := "localforce: " + exception + ": " + observation
 	if got := strings.TrimSpace(stderr.String()); code == 0 || saveOrderObservation(t, exception, got) != saveOrderObservation(t, exception, want) {
 		t.Fatalf("exit %d\nGlade: %s\nnative: %s", code, got, want)
 	}

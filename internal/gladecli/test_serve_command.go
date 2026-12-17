@@ -59,7 +59,7 @@ func runTestServe(ctx context.Context, args []string, logW io.Writer) error {
 	if err != nil {
 		return err
 	}
-	fmt.Fprintf(logW, "glade test serve: project %s\n", root)
+	fmt.Fprintf(logW, "localforce test serve: project %s\n", root)
 	return server.ListenAndServe(ctx, logW)
 }
 
@@ -171,7 +171,7 @@ func tryTestServerRequest(
 		}
 		if testdaemon.IsServerUnavailable(err) {
 			if requireConnect {
-				return testdaemon.ResponseV1{}, false, errors.New("test server is not running; start one with: glade test serve --project " + root)
+				return testdaemon.ResponseV1{}, false, errors.New("test server is not running; start one with: localforce test serve --project " + root)
 			}
 			return testdaemon.ResponseV1{}, false, nil
 		}

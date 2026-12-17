@@ -93,7 +93,7 @@ func findActiveToolchainRoot() (string, string, error) {
 	} else if ok {
 		return root, "ok (discovered)", nil
 	}
-	return "", "", fmt.Errorf("glade LWC toolchain not found; run `glade toolchain install` from a glade checkout or set GLADE_HOME")
+	return "", "", fmt.Errorf("glade LWC toolchain not found; run `localforce toolchain install` from a glade checkout or set GLADE_HOME")
 }
 
 // installMu excludes in-process writers while any shared reader is active.
@@ -160,7 +160,7 @@ func EnsureRootContext(ctx context.Context) (string, error) {
 	}
 	root, ok := userShareRoot()
 	if !ok {
-		return "", fmt.Errorf("installed glade toolchain is incomplete at %s", UserShareDir())
+		return "", fmt.Errorf("installed localforce toolchain is incomplete at %s", UserShareDir())
 	}
 	return root, nil
 }

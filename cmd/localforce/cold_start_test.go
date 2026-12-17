@@ -56,7 +56,7 @@ func coldStartFixture(t testing.TB) (string, string, []coldStartCase) {
 		t.Fatal(err)
 	}
 	return executable, root, []coldStartCase{
-		{name: "version", args: []string{"--version"}, want: "glade "},
+		{name: "version", args: []string{"--version"}, want: "localforce "},
 		{name: "inspect", args: []string{"inspect", "symbols", "--project", project}, want: "StartupProbe"},
 		{name: "exec", args: []string{"exec", "System.assertEquals(42, 6 * 7); System.debug('cold-start-ok');"}, want: "cold-start-ok"},
 		{name: "lsp", args: []string{"lsp", "--project", project}},

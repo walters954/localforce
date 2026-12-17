@@ -46,7 +46,7 @@ func TestCustomMetadataProjectLookup(t *testing.T) {
 			cmd.Stderr = &stderr
 			out, err := cmd.Output()
 			if err != nil {
-				t.Fatalf("glade test: %v\n%s%s", err, stderr.String(), out)
+				t.Fatalf("localforce test: %v\n%s%s", err, stderr.String(), out)
 			}
 			var report struct{ Summary testreport.Summary }
 			if err := json.Unmarshal(out, &report); err != nil {

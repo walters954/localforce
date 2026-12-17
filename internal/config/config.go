@@ -15,7 +15,7 @@ import (
 	"github.com/glade-sh/glade/internal/namespaceremap"
 )
 
-var ErrNotFound = errors.New("glade config not found")
+var ErrNotFound = errors.New("localforce config not found")
 
 type Config struct {
 	Project ProjectConfig `json:"project"`

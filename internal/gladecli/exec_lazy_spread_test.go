@@ -189,7 +189,7 @@ func TestExecColdRetailLookupNativeConformance(t *testing.T) {
 
 // A minimal project must not pay for the catalog at startup: the org starts
 // lean and marks the spread as pending, so exec stays close to its cost before
-// the spread was shared with glade test.
+// the spread was shared with localforce test.
 func TestRunExecProjectOrgStartsLean(t *testing.T) {
 	root := execStandardOrgProject(t, "")
 	load := loadExecProject(root, true)

@@ -222,7 +222,7 @@ func diagnosticWhy(code string) string {
 func diagnosticTry(code string) []string {
 	switch code {
 	case "GLADESEMA002", "GLADESCHEMA001":
-		return []string{"glade schema load --project .", "glade check --project ."}
+		return []string{"localforce schema load --project .", "localforce check --project ."}
 	default:
 		return nil
 	}
@@ -321,24 +321,24 @@ func runCommand(ctx context.Context, args []string, stdout, stderr io.Writer, fa
 		}
 		return 0
 	case "explain":
-		operands, err := parseJSONOnlyFlags("glade explain", args[1:], stdout)
+		operands, err := parseJSONOnlyFlags("localforce explain", args[1:], stdout)
 		if err != nil {
 			return fail(err)
 		}
 		if len(operands) != 1 {
-			return fail(flagparse.UsageError("usage: glade explain <error-code>"))
+			return fail(flagparse.UsageError("usage: localforce explain <error-code>"))
 		}
 		if err := cliui.WriteErrorCodeHelp(stdout, operands[0]); err != nil {
 			return fail(err)
 		}
 		return 0
 	case "support":
-		operands, err := parseJSONOnlyFlags("glade support", args[1:], stdout)
+		operands, err := parseJSONOnlyFlags("localforce support", args[1:], stdout)
 		if err != nil {
 			return fail(err)
 		}
 		if len(operands) > 0 {
-			return fail(flagparse.UsageError("usage: glade support"))
+			return fail(flagparse.UsageError("usage: localforce support"))
 		}
 		if err := cliui.WriteSupportHelp(stdout); err != nil {
 			return fail(err)
@@ -540,7 +540,7 @@ func isHelpArg(arg string) bool {
 }
 
 func writeCommandError(w io.Writer, command string, err error) {
-	fmt.Fprintf(w, "glade: %s\n", commandErrorMessage(command, err))
+	fmt.Fprintf(w, "localforce: %s\n", commandErrorMessage(command, err))
 }
 
 func commandErrorMessage(command string, err error) string {
@@ -665,7 +665,7 @@ func helpRequestTopic(args []string) ([]string, bool) {
 }
 
 func runVersion(args []string, showBuildIdentity bool, w io.Writer) error {
-	parsed, err := flagparse.New("glade version").
+	parsed, err := flagparse.New("localforce version").
 		Bool("json", "j").
 		Parse(args)
 	if err != nil {
@@ -673,7 +673,7 @@ func runVersion(args []string, showBuildIdentity bool, w io.Writer) error {
 	}
 	jsonOut := requestJSONOutput(w, parsed.Bool("json"))
 	if !jsonOut && !showBuildIdentity {
-		_, err := fmt.Fprintf(w, "glade %s\n", Version)
+		_, err := fmt.Fprintf(w, "localforce %s\n", Version)
 		return err
 	}
 
@@ -703,7 +703,7 @@ func runVersion(args []string, showBuildIdentity bool, w io.Writer) error {
 			Data:     info,
 		})
 	}
-	_, err = fmt.Fprintf(w, "glade %s commit=%s semanticABI=%s platformABI=%s\n",
+	_, err = fmt.Fprintf(w, "localforce %s commit=%s semanticABI=%s platformABI=%s\n",
 		info.Version, info.Commit, info.SemanticABI, info.PlatformABI)
 	return err
 }
@@ -713,7 +713,7 @@ func runPackage(ctx context.Context, args []string, w io.Writer, progressW io.Wr
 		return err
 	}
 	if len(args) == 0 {
-		return flagparse.UsageError("usage: glade package build|info|validate|diff|capture ...")
+		return flagparse.UsageError("usage: localforce package build|info|validate|diff|capture ...")
 	}
 
 	switch args[0] {
@@ -728,7 +728,7 @@ func runPackage(ctx context.Context, args []string, w io.Writer, progressW io.Wr
 	case "capture":
 		return runPackageCaptureBridge(ctx, args[1:], w, progressW)
 	default:
-		return flagparse.UsageError("usage: glade package build|info|validate|diff|capture ...")
+		return flagparse.UsageError("usage: localforce package build|info|validate|diff|capture ...")
 	}
 }
 
@@ -739,7 +739,7 @@ func runPackageCaptureBridge(ctx context.Context, args []string, stdout, stderr 
 	}
 	plugin, ok := pluginhost.FindByCommandRoot(state, "orgpackage")
 	if !ok {
-		return errors.New("glade package capture requires the @glade/orgpackage plugin; run `glade plugins install @glade/orgpackage`, then `glade orgpackage capture --target-org <alias> --namespace <ns> --output <path>`")
+		return errors.New("localforce package capture requires the @glade/orgpackage plugin; run `localforce plugins install @glade/orgpackage`, then `localforce orgpackage capture --target-org <alias> --namespace <ns> --output <path>`")
 	}
 	code, err := pluginhost.RunPlugin(ctx, plugin, append([]string{"orgpackage", "capture"}, args...), stdout, stderr)
 	if err != nil {
@@ -759,7 +759,7 @@ func runPackageBuild(ctx context.Context, args []string, w io.Writer, progressW 
 	namespace := ""
 	version := ""
 	output := ""
-	parsed, err := flagparse.New("glade package build").
+	parsed, err := flagparse.New("localforce package build").
 		String("project", "p").
 		String("namespace", "n").
 		String("version", "v").
@@ -848,7 +848,7 @@ func runPackageBuild(ctx context.Context, args []string, w io.Writer, progressW 
 }
 
 func runPackageInfo(args []string, w io.Writer) error {
-	parsed, err := flagparse.New("glade package info").
+	parsed, err := flagparse.New("localforce package info").
 		Bool("json", "j").
 		AllowPositionals(true).
 		Parse(args)
@@ -857,7 +857,7 @@ func runPackageInfo(args []string, w io.Writer) error {
 	}
 	requestJSONOutput(w, parsed.Bool("json"))
 	if len(parsed.Positionals) != 1 {
-		return flagparse.UsageError("usage: glade package info <artifact.json> [--json]")
+		return flagparse.UsageError("usage: localforce package info <artifact.json> [--json]")
 	}
 	artifact, err := packageartifact.ReadJSON(parsed.Positionals[0])
 	if err != nil {
@@ -897,7 +897,7 @@ func runPackageInfo(args []string, w io.Writer) error {
 }
 
 func runPackageValidate(args []string, w io.Writer) error {
-	parsed, err := flagparse.New("glade package validate").
+	parsed, err := flagparse.New("localforce package validate").
 		Bool("json", "j").
 		AllowPositionals(true).
 		Parse(args)
@@ -906,7 +906,7 @@ func runPackageValidate(args []string, w io.Writer) error {
 	}
 	requestJSONOutput(w, parsed.Bool("json"))
 	if len(parsed.Positionals) != 1 {
-		return flagparse.UsageError("usage: glade package validate <artifact.json> [--json]")
+		return flagparse.UsageError("usage: localforce package validate <artifact.json> [--json]")
 	}
 	artifact, err := packageartifact.ReadJSON(parsed.Positionals[0])
 	if err != nil {
@@ -933,7 +933,7 @@ func runPackageValidate(args []string, w io.Writer) error {
 }
 
 func runPackageDiff(args []string, w io.Writer) error {
-	parsed, err := flagparse.New("glade package diff").
+	parsed, err := flagparse.New("localforce package diff").
 		Bool("json", "j").
 		AllowPositionals(true).
 		Parse(args)
@@ -942,7 +942,7 @@ func runPackageDiff(args []string, w io.Writer) error {
 	}
 	requestJSONOutput(w, parsed.Bool("json"))
 	if len(parsed.Positionals) != 2 {
-		return flagparse.UsageError("usage: glade package diff <from.json> <to.json> [--json]")
+		return flagparse.UsageError("usage: localforce package diff <from.json> <to.json> [--json]")
 	}
 	from, err := packageartifact.ReadJSON(parsed.Positionals[0])
 	if err != nil {
@@ -1030,7 +1030,7 @@ func runDoctor(ctx context.Context, args []string, w io.Writer) (int, error) {
 	}
 
 	root := "."
-	parsed, err := flagparse.New("glade doctor").
+	parsed, err := flagparse.New("localforce doctor").
 		String("project", "p").
 		Bool("json", "j").
 		Parse(args)
@@ -1166,11 +1166,11 @@ func runDoctor(ctx context.Context, args []string, w io.Writer) (int, error) {
 	if !info.ToolchainOK {
 		advisory := "LWC compilation and Lightning runtime routes need the bundled toolchain. Reinstall the Glade release, or install it from a Glade source checkout."
 		if strings.Contains(toolchainDetail, "recovery busy") {
-			advisory = "If installation has stopped, run glade toolchain status in the original managed toolchain environment to recover it, then retry glade doctor."
+			advisory = "If installation has stopped, run localforce toolchain status in the original managed toolchain environment to recover it, then retry localforce doctor."
 		} else if strings.Contains(toolchainDetail, "busy") || strings.Contains(toolchainDetail, "retry") {
-			advisory = "The toolchain check did not complete. Retry glade doctor after installation or recovery finishes."
+			advisory = "The toolchain check did not complete. Retry localforce doctor after installation or recovery finishes."
 		} else if strings.Contains(toolchainDetail, "interrupted installer transaction") {
-			advisory = "Rerun the installer to recover the interrupted toolchain transaction, then retry glade doctor."
+			advisory = "Rerun the installer to recover the interrupted toolchain transaction, then retry localforce doctor."
 		}
 		if ok {
 			advisory = "Apex check and test are available; " + advisory
@@ -1186,17 +1186,17 @@ func runDoctor(ctx context.Context, args []string, w io.Writer) (int, error) {
 	}
 	projectArg := doctorProjectCommandArg(commandRoot)
 	if info.LocalData != nil && !info.LocalData.OK {
-		advisory := "Refresh local data before DB-backed workflows with glade db inspect --project " + projectArg + "."
+		advisory := "Refresh local data before DB-backed workflows with localforce db inspect --project " + projectArg + "."
 		if ok {
-			advisory = "Apex check and test are available; refresh local data before DB-backed workflows with glade db inspect --project " + projectArg + "."
+			advisory = "Apex check and test are available; refresh local data before DB-backed workflows with localforce db inspect --project " + projectArg + "."
 		}
 		info.Advisories = append(info.Advisories, advisory)
 	}
 	if ok {
 		info.Suggestions = []string{
-			"glade check --project " + projectArg,
-			"glade test --project " + projectArg,
-			"glade playground --project " + projectArg + " --open",
+			"localforce check --project " + projectArg,
+			"localforce test --project " + projectArg,
+			"localforce playground --project " + projectArg + " --open",
 		}
 	} else {
 		if rootProblem != nil || errors.Is(projectErr, errNoDoctorProject) {
@@ -1205,16 +1205,16 @@ func runDoctor(ctx context.Context, args []string, w io.Writer) (int, error) {
 			info.Recovery = append(info.Recovery, "Fix sfdx-project.json or glade.yml in the project shown above.")
 		}
 		if info.ConfigMissing {
-			info.Recovery = append(info.Recovery, "glade init --project "+projectArg+" --yes")
+			info.Recovery = append(info.Recovery, "localforce init --project "+projectArg+" --yes")
 		} else if !info.ConfigOK && rootProblem == nil {
-			info.Recovery = append(info.Recovery, "glade config validate --project "+projectArg)
+			info.Recovery = append(info.Recovery, "localforce config validate --project "+projectArg)
 			info.Recovery = append(info.Recovery, "Fix the invalid glade.yml shown above, then validate it again.")
 		}
 		if !info.ParserOK {
 			info.Recovery = append(info.Recovery, "Reinstall a Glade release, or rebuild with CGO_ENABLED=1 and a C compiler.")
 		}
 		if rootProblem == nil {
-			info.Recovery = append(info.Recovery, "glade doctor --project "+projectArg)
+			info.Recovery = append(info.Recovery, "localforce doctor --project "+projectArg)
 		}
 	}
 	if parsed.Bool("json") {
@@ -1341,12 +1341,12 @@ func checkDoctorLocalDataBinding(store *storage.SQLiteStore, root string, org st
 		}
 		if stored.SchemaFingerprint != "" && stored.SchemaFingerprint != expected.SchemaFingerprint {
 			if stored.ProjectRoot != "" {
-				return fmt.Errorf("schema changed; run glade db inspect --project %s to refresh", shellPathArg(root))
+				return fmt.Errorf("schema changed; run localforce db inspect --project %s to refresh", shellPathArg(root))
 			}
 			return errors.New("schema mismatch")
 		}
 		if dbProjectFeaturesChanged(stored, expected, org) {
-			return fmt.Errorf("project features changed; run glade db inspect --project %s to refresh", shellPathArg(root))
+			return fmt.Errorf("project features changed; run localforce db inspect --project %s to refresh", shellPathArg(root))
 		}
 		return nil
 	}
@@ -1382,7 +1382,7 @@ func runParse(ctx context.Context, args []string, w io.Writer, progressW io.Writ
 		return apexast.Result{}, err
 	}
 
-	parsed, err := flagparse.New("glade parse").
+	parsed, err := flagparse.New("localforce parse").
 		Bool("json", "j").
 		Bool("progress", "").
 		Bool("progress-json", "").
@@ -1397,7 +1397,7 @@ func runParse(ctx context.Context, args []string, w io.Writer, progressW io.Writ
 	jsonOut := parsed.Bool("json")
 	paths := parsed.Positionals
 	if len(paths) == 0 {
-		return apexast.Result{}, flagparse.UsageError("usage: glade parse <paths...> [--json] [--progress|--progress-json|--no-progress]")
+		return apexast.Result{}, flagparse.UsageError("usage: localforce parse <paths...> [--json] [--progress|--progress-json|--no-progress]")
 	}
 	progressMode := progressModeForFlags(jsonOut, parsed.Bool("progress"), parsed.Bool("progress-json"), parsed.Bool("no-progress") || parsed.Bool("quiet"))
 	renderer := cliui.NewRenderer(cliui.RendererOptions{Stderr: progressW, Mode: progressMode})
@@ -1476,7 +1476,7 @@ func runInspect(ctx context.Context, args []string, w io.Writer, progressW io.Wr
 	if args[0] != "symbols" {
 		if args[0] == "performance" {
 			return typesys.Index{}, unsupportedCommandError(w, args[1:], errors.New("performance scans are provided by the performance plugin; "+
-				"run `glade plugins install @glade/performance`, then `glade performance scan --project .`"))
+				"run `localforce plugins install @glade/performance`, then `localforce performance scan --project .`"))
 		}
 		return typesys.Index{}, flagparse.UsageError(inspectUsage())
 	}
@@ -1502,7 +1502,7 @@ func runInspect(ctx context.Context, args []string, w io.Writer, progressW io.Wr
 			Summary:     inspectSymbolsSummary(index),
 			Diagnostics: diagnosticsJSON(index.Project.Root, index.Diagnostics),
 			Data:        index,
-			Suggestions: []string{"glade check --project .", "glade inspect graph --project ."},
+			Suggestions: []string{"localforce check --project .", "localforce inspect graph --project ."},
 		})
 	}
 
@@ -1552,7 +1552,7 @@ func runInspect(ctx context.Context, args []string, w io.Writer, progressW io.Wr
 		fmt.Fprintln(w, row)
 	}
 	if omitted := budget.OmittedCount(len(symbolRows)); omitted > 0 {
-		fmt.Fprintf(w, "  ... %d more symbols omitted. Use `glade inspect symbols --project . --json` for complete output.\n", omitted)
+		fmt.Fprintf(w, "  ... %d more symbols omitted. Use `localforce inspect symbols --project . --json` for complete output.\n", omitted)
 	}
 	if len(index.Diagnostics) > 0 {
 		fmt.Fprintln(w)
@@ -1564,7 +1564,7 @@ func runInspect(ctx context.Context, args []string, w io.Writer, progressW io.Wr
 }
 
 func inspectUsage() string {
-	return "usage: glade inspect symbols [--project <root>] [--kind <kind>] [--full-paths] [--json] | glade inspect graph [--project <root>] [--json] | glade inspect definition --project <root> --symbol <name> [--json] | glade inspect references --project <root> --symbol <name> [--include-declaration] [--json]"
+	return "usage: localforce inspect symbols [--project <root>] [--kind <kind>] [--full-paths] [--json] | localforce inspect graph [--project <root>] [--json] | localforce inspect definition --project <root> --symbol <name> [--json] | localforce inspect references --project <root> --symbol <name> [--include-declaration] [--json]"
 }
 
 type inspectDefinitionFlags struct {
@@ -1697,7 +1697,7 @@ func runInspectReferences(ctx context.Context, args []string, w io.Writer, progr
 }
 
 func parseInspectDefinitionFlags(args []string) (inspectDefinitionFlags, error) {
-	parsed, err := flagparse.New("glade inspect definition").
+	parsed, err := flagparse.New("localforce inspect definition").
 		String("project", "p").
 		String("symbol", "").
 		String("file", "").
@@ -1735,10 +1735,10 @@ func parseInspectDefinitionFlags(args []string) (inspectDefinitionFlags, error) 
 	hasSymbol := flags.symbol != ""
 	hasLocation := flags.file != "" || flags.line != 0 || flags.column != 0
 	if hasSymbol == hasLocation {
-		return inspectDefinitionFlags{}, flagparse.UsageError("usage: glade inspect definition --project <root> --symbol <name> [--json] | --file <path> --line <n> --column <n> [--json]")
+		return inspectDefinitionFlags{}, flagparse.UsageError("usage: localforce inspect definition --project <root> --symbol <name> [--json] | --file <path> --line <n> --column <n> [--json]")
 	}
 	if hasLocation && (flags.file == "" || flags.line <= 0 || flags.column <= 0) {
-		return inspectDefinitionFlags{}, flagparse.UsageError("usage: glade inspect definition --file <path> --line <n> --column <n> [--project <root>] [--json]")
+		return inspectDefinitionFlags{}, flagparse.UsageError("usage: localforce inspect definition --file <path> --line <n> --column <n> [--project <root>] [--json]")
 	}
 	return flags, nil
 }
@@ -1755,7 +1755,7 @@ func parseInspectPositiveInt(value, name string) (int, error) {
 }
 
 func parseInspectReferencesFlags(args []string) (inspectReferencesFlags, error) {
-	parsed, err := flagparse.New("glade inspect references").
+	parsed, err := flagparse.New("localforce inspect references").
 		String("project", "p").
 		String("symbol", "").
 		Bool("include-declaration", "").
@@ -1779,7 +1779,7 @@ func parseInspectReferencesFlags(args []string) (inspectReferencesFlags, error) 
 		flags.root = parsed.String("project")
 	}
 	if flags.symbol == "" {
-		return inspectReferencesFlags{}, flagparse.UsageError("usage: glade inspect references --project <root> --symbol <name> [--include-declaration] [--json]")
+		return inspectReferencesFlags{}, flagparse.UsageError("usage: localforce inspect references --project <root> --symbol <name> [--include-declaration] [--json]")
 	}
 	return flags, nil
 }
@@ -2036,7 +2036,7 @@ func inspectRangeString(r diagnostic.Range) string {
 
 func parseInspectSymbolsFlags(args []string) (root string, jsonOut bool, fullPaths bool, kind string, progressMode cliui.ProgressMode, err error) {
 	root = "."
-	parsed, err := flagparse.New("glade inspect symbols").
+	parsed, err := flagparse.New("localforce inspect symbols").
 		String("project", "p").
 		Bool("json", "j").
 		Bool("full-paths", "").
@@ -2083,7 +2083,7 @@ func runSchema(ctx context.Context, args []string, w io.Writer, progressW io.Wri
 		return runSchemaImportDescribe(args[2:], w)
 	}
 	if len(args) == 0 || args[0] != "load" {
-		return flagparse.UsageError("usage: glade schema load [--project <root>] [--json] [--progress|--progress-json|--no-progress] | glade schema import describe --input <describe.json> [--output <schema.json>] [--project-cache <root>]")
+		return flagparse.UsageError("usage: localforce schema load [--project <root>] [--json] [--progress|--progress-json|--no-progress] | localforce schema import describe --input <describe.json> [--output <schema.json>] [--project-cache <root>]")
 	}
 
 	root, jsonOut, progressMode, err := parseProjectProgressFlags(args[1:])
@@ -2138,11 +2138,11 @@ func runSchema(ctx context.Context, args []string, w io.Writer, progressW io.Wri
 				"sources": packageDirectoryPaths(p),
 			},
 			Data:        s,
-			Suggestions: []string{"glade check"},
+			Suggestions: []string{"localforce check"},
 		})
 	}
 
-	fmt.Fprintln(w, "Glade schema load")
+	fmt.Fprintln(w, "localforce schema load")
 	fmt.Fprintln(w)
 	fmt.Fprintln(w, "Loaded local metadata")
 	fmt.Fprintln(w)
@@ -2160,12 +2160,12 @@ func runSchema(ctx context.Context, args []string, w io.Writer, progressW io.Wri
 			fmt.Fprintf(w, "  %s\n", object.Name)
 		}
 		if omitted := budget.OmittedCount(len(s.Objects)); omitted > 0 {
-			fmt.Fprintf(w, "  ... %d more objects omitted. Use `glade schema load --project . --json` for complete output.\n", omitted)
+			fmt.Fprintf(w, "  ... %d more objects omitted. Use `localforce schema load --project . --json` for complete output.\n", omitted)
 		}
 	}
 	fmt.Fprintln(w)
 	fmt.Fprintln(w, "Next:")
-	fmt.Fprintln(w, "  glade check")
+	fmt.Fprintln(w, "  localforce check")
 	return nil
 }
 
@@ -2194,7 +2194,7 @@ func runSchemaImportDescribe(args []string, w io.Writer) error {
 	input := ""
 	output := ""
 	projectCache := ""
-	parsed, err := flagparse.New("glade schema import describe").
+	parsed, err := flagparse.New("localforce schema import describe").
 		Bool("json", "j").
 		String("input", "").
 		String("output", "").
@@ -2208,7 +2208,7 @@ func runSchemaImportDescribe(args []string, w io.Writer) error {
 	output = parsed.String("output")
 	projectCache = parsed.String("project-cache")
 	if strings.TrimSpace(input) == "" {
-		return flagparse.UsageError("usage: glade schema import describe --input <describe.json> [--output <schema.json>] [--project-cache <root>]")
+		return flagparse.UsageError("usage: localforce schema import describe --input <describe.json> [--output <schema.json>] [--project-cache <root>]")
 	}
 	destinations := []cliArtifactDestination{{Name: "--output", Path: output}}
 	if strings.TrimSpace(projectCache) != "" {
@@ -2252,7 +2252,7 @@ func writeSchemaImportDescribeHelp(w io.Writer) error {
 Import captured Salesforce describe JSON into a local Glade schema.
 
 Usage:
-  glade schema import describe --input <describe.json> [--output <schema.json>] [--project-cache <root>]
+  localforce schema import describe --input <describe.json> [--output <schema.json>] [--project-cache <root>]
 
 Flags:
   --input <describe.json>   Captured org describe catalog JSON.
@@ -2651,7 +2651,7 @@ func runCheck(ctx context.Context, args []string, w io.Writer, progressW io.Writ
 			Summary:     result.Summary,
 			Diagnostics: diagnosticsJSON(result.Project.Root, result.Diagnostics),
 			Artifacts:   []any{},
-			Suggestions: []string{"glade schema load --project .", "glade check --project ."},
+			Suggestions: []string{"localforce schema load --project .", "localforce check --project ."},
 			Data:        checkData,
 		})
 	case "sarif":
@@ -2720,7 +2720,7 @@ func checkDiagnostics(diagnostics []diagnostic.Diagnostic) []diagnostic.Diagnost
 
 func parseCheckFlags(args []string) (checkOptions, error) {
 	opts := checkOptions{root: ".", outputFormat: "text"}
-	parsed, err := flagparse.New("glade check").
+	parsed, err := flagparse.New("localforce check").
 		String("project", "p").
 		Bool("json", "j").
 		String("format", "").
@@ -3110,7 +3110,7 @@ func runExecWithProjectLoader(ctx context.Context, args []string, w, stderr io.W
 	limitProfile := ""
 	var limitCaps vm.LimitCaps
 	limitCapsSet := false
-	execParser := flagparse.New("glade exec").
+	execParser := flagparse.New("localforce exec").
 		Bool("json", "j").
 		Bool("debug", "").
 		String("project", "p").
@@ -3203,7 +3203,7 @@ func runExecWithProjectLoader(ctx context.Context, args []string, w, stderr io.W
 	}
 	sourceParts := parsed.Positionals
 	if len(sourceParts) == 0 {
-		return flagparse.UsageError("usage: glade exec [--project <root>] [--db <path>] [--dry-run] [--json] [--trace <path>] [--debug-log <path>] [--limit-mode <mode>] '<anonymous apex>'")
+		return flagparse.UsageError("usage: localforce exec [--project <root>] [--db <path>] [--dry-run] [--json] [--trace <path>] [--debug-log <path>] [--limit-mode <mode>] '<anonymous apex>'")
 	}
 
 	anonymousSource := strings.Join(sourceParts, " ")
@@ -3232,7 +3232,7 @@ func runExecWithProjectLoader(ctx context.Context, args []string, w, stderr io.W
 	if len(debugSink) > 0 {
 		machine.SetDebugOutputSink(debugSink[0])
 	}
-	// glade exec runs anonymous Apex; native anonymous transactions keep their
+	// localforce exec runs anonymous Apex; native anonymous transactions keep their
 	// own reflection boundary inside named helpers (reference_only_names).
 	machine.SetToolingExecuteAnonymous(true)
 	// Match sf apex run, which invokes SOAP executeAnonymous.
@@ -3501,8 +3501,8 @@ func runExecWithProjectLoader(ctx context.Context, args []string, w, stderr io.W
 			Summary:   execSummary(result, logPathForSummary),
 			Artifacts: execArtifacts(logPathForSummary, tracePath),
 			Suggestions: []string{
-				"glade debug profile --log " + defaultLogSuggestion(logPathForSummary),
-				"glade db inspect",
+				"localforce debug profile --log " + defaultLogSuggestion(logPathForSummary),
+				"localforce db inspect",
 			},
 			Data: result,
 		})
@@ -3561,7 +3561,7 @@ func execArtifacts(logPath, tracePath string) []any {
 }
 
 func writeExecSummary(w io.Writer, result vm.Result, logPath string) error {
-	fmt.Fprintln(w, "Glade exec")
+	fmt.Fprintln(w, "localforce exec")
 	fmt.Fprintln(w)
 	fmt.Fprintln(w, "✓ Anonymous Apex executed")
 	if len(result.Debug) > 0 {
@@ -3587,8 +3587,8 @@ func writeExecSummary(w io.Writer, result vm.Result, logPath string) error {
 		fmt.Fprintln(w, "  "+filepath.ToSlash(logPath))
 		fmt.Fprintln(w)
 		fmt.Fprintln(w, "Next:")
-		fmt.Fprintf(w, "  glade debug profile --log %s\n", filepath.ToSlash(logPath))
-		fmt.Fprintln(w, "  glade db inspect")
+		fmt.Fprintf(w, "  localforce debug profile --log %s\n", filepath.ToSlash(logPath))
+		fmt.Fprintln(w, "  localforce db inspect")
 	}
 	return nil
 }
@@ -3674,7 +3674,7 @@ func runLSP(ctx context.Context, args []string, w io.Writer) error {
 		return err
 	}
 	root := "."
-	parsed, err := flagparse.New("glade lsp").
+	parsed, err := flagparse.New("localforce lsp").
 		String("project", "p").
 		Bool("diagnostics-once", "").
 		Bool("json", "j").
@@ -3721,10 +3721,10 @@ func runProfile(ctx context.Context, args []string, w io.Writer) error {
 		return err
 	}
 	if len(args) == 0 || args[0] != "analyze" {
-		return flagparse.UsageError("usage: glade profile analyze <trace.json> [--json] [--format text|markdown|pprof]")
+		return flagparse.UsageError("usage: localforce profile analyze <trace.json> [--json] [--format text|markdown|pprof]")
 	}
 	tracePath := ""
-	parsed, err := flagparse.New("glade profile analyze").
+	parsed, err := flagparse.New("localforce profile analyze").
 		Bool("json", "j").
 		String("format", "").
 		AllowPositionals(true).
@@ -3740,7 +3740,7 @@ func runProfile(ctx context.Context, args []string, w io.Writer) error {
 		tracePath = parsed.Positionals[0]
 	}
 	if tracePath == "" {
-		return flagparse.UsageError("usage: glade profile analyze <trace.json> [--json] [--format text|markdown|pprof]")
+		return flagparse.UsageError("usage: localforce profile analyze <trace.json> [--json] [--format text|markdown|pprof]")
 	}
 	file, err := os.Open(tracePath)
 	if err != nil {
@@ -3760,7 +3760,7 @@ func runProfile(ctx context.Context, args []string, w io.Writer) error {
 			Summary:  map[string]any{"events": report.Events, "limits": report.Limits},
 			Data:     report,
 			Suggestions: []string{
-				"glade debug profile --log <apex.log>",
+				"localforce debug profile --log <apex.log>",
 			},
 		})
 	}
@@ -3795,7 +3795,7 @@ func storageBaseline() storage.OrgState {
 
 func parseProjectFlags(args []string) (root string, jsonOut bool, err error) {
 	root = "."
-	parsed, err := flagparse.New("glade project").
+	parsed, err := flagparse.New("localforce project").
 		String("project", "p").
 		Bool("json", "j").
 		Parse(args)
@@ -3810,7 +3810,7 @@ func parseProjectFlags(args []string) (root string, jsonOut bool, err error) {
 
 func parseProjectProgressFlags(args []string) (root string, jsonOut bool, progressMode cliui.ProgressMode, err error) {
 	root = "."
-	parsed, err := flagparse.New("glade project progress").
+	parsed, err := flagparse.New("localforce project progress").
 		String("project", "p").
 		Bool("json", "j").
 		Bool("progress", "").

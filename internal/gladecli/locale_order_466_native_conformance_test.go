@@ -83,7 +83,7 @@ func TestLocaleOrder466NativeConformanceExec(t *testing.T) {
 						t.Fatalf("missing native row %s", key)
 					}
 					if got[2] != want {
-						t.Errorf("native %s / glade exec: got %s want %s", key, got[2], want)
+						t.Errorf("native %s / localforce exec: got %s want %s", key, got[2], want)
 					}
 				}
 			})

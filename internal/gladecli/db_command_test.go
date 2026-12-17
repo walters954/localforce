@@ -177,7 +177,7 @@ func TestRunDBUIReadyFileUsesDefaultProjectEnv(t *testing.T) {
 	if got.URL == "" || !strings.HasSuffix(got.URL, "/db") || filepath.Clean(got.DB) != filepath.Clean(wantDB) || got.Project != root || got.Env != "dev" {
 		t.Fatalf("ready = %#v, want db %s", got, wantDB)
 	}
-	if !strings.Contains(stdout.String(), "Glade db ui") || !strings.Contains(stdout.String(), "/db") {
+	if !strings.Contains(stdout.String(), "localforce db ui") || !strings.Contains(stdout.String(), "/db") {
 		t.Fatalf("stdout missing startup summary: %s", stdout.String())
 	}
 }

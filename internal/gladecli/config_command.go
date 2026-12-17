@@ -52,7 +52,7 @@ type sfdxInitConfig struct {
 
 func runConfig(ctxRoot string, args []string, w, promptW io.Writer) error {
 	if len(args) == 0 {
-		return flagparse.UsageError("usage: glade config show|validate|init")
+		return flagparse.UsageError("usage: localforce config show|validate|init")
 	}
 	switch args[0] {
 	case "show":
@@ -142,7 +142,7 @@ func runConfigShow(args []string, w io.Writer) error {
 
 func runConfigValidate(args []string, w, stderr io.Writer) error {
 	root := "."
-	parsed, err := flagparse.New("glade config validate").
+	parsed, err := flagparse.New("localforce config validate").
 		Bool("json", "j").
 		String("project", "p").
 		Parse(args)
@@ -156,7 +156,7 @@ func runConfigValidate(args []string, w, stderr io.Writer) error {
 	_, cfgPath, err := config.LoadNearest(root)
 	if err != nil {
 		if errors.Is(err, config.ErrNotFound) {
-			return fmt.Errorf("%w: glade.yml not found from %s; run glade init --project %s", errCLIConfig, root, root)
+			return fmt.Errorf("%w: glade.yml not found from %s; run localforce init --project %s", errCLIConfig, root, root)
 		}
 		return err
 	}
@@ -217,13 +217,13 @@ func runConfigInit(ctxRoot string, args []string, w, promptW io.Writer) error {
 	fmt.Fprintf(w, "created: %s\n", path)
 	projectArg := doctorProjectCommandArg(absRoot)
 	fmt.Fprintln(w, "next:")
-	fmt.Fprintf(w, "  glade config validate --project %s\n", projectArg)
-	fmt.Fprintf(w, "  glade doctor --project %s\n", projectArg)
+	fmt.Fprintf(w, "  localforce config validate --project %s\n", projectArg)
+	fmt.Fprintf(w, "  localforce doctor --project %s\n", projectArg)
 	return nil
 }
 
 func parseConfigInitOptions(args []string) (configInitOptions, error) {
-	parsed, err := flagparse.New("glade config init").
+	parsed, err := flagparse.New("localforce config init").
 		Bool("json", "j").
 		String("project", "p").
 		Bool("force", "f").

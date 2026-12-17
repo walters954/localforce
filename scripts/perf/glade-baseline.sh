@@ -23,7 +23,7 @@ fi
 
 bin="$out_dir/glade"
 echo "building $bin"
-go build -o "$bin" ./cmd/glade
+go build -o "$bin" ./cmd/localforce
 
 run_time() {
   local name="$1"

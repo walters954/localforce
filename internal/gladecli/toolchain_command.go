@@ -107,7 +107,7 @@ func runToolchainStatus(args []string, w io.Writer) error {
 }
 
 func runDataWeaveToolchainInstall(ctx context.Context, args []string, w io.Writer) error {
-	parsed, err := flagparse.New("glade toolchain install dataweave").
+	parsed, err := flagparse.New("localforce toolchain install dataweave").
 		String("engine-from", "").
 		Bool("json", "j").
 		Bool("help", "h").
@@ -117,7 +117,7 @@ func runDataWeaveToolchainInstall(ctx context.Context, args []string, w io.Write
 	}
 	jsonOut := requestJSONOutput(w, parsed.Bool("json"))
 	if parsed.Bool("help") {
-		_, err := fmt.Fprintln(w, "Usage: glade toolchain install dataweave [--engine-from <executable-or-directory>] [--json]")
+		_, err := fmt.Fprintln(w, "Usage: localforce toolchain install dataweave [--engine-from <executable-or-directory>] [--json]")
 		return err
 	}
 	engineFrom := parsed.String("engine-from")
@@ -141,7 +141,7 @@ func runDataWeaveToolchainInstall(ctx context.Context, args []string, w io.Write
 }
 
 func runDataWeaveToolchainStatus(args []string, w io.Writer) error {
-	parsed, err := flagparse.New("glade toolchain status dataweave").
+	parsed, err := flagparse.New("localforce toolchain status dataweave").
 		Bool("json", "j").
 		Bool("help", "h").
 		Parse(args)
@@ -150,7 +150,7 @@ func runDataWeaveToolchainStatus(args []string, w io.Writer) error {
 	}
 	jsonOut := requestJSONOutput(w, parsed.Bool("json"))
 	if parsed.Bool("help") {
-		_, err := fmt.Fprintln(w, "Usage: glade toolchain status dataweave [--json]")
+		_, err := fmt.Fprintln(w, "Usage: localforce toolchain status dataweave [--json]")
 		return err
 	}
 	status := gladehome.DataWeaveStatus()

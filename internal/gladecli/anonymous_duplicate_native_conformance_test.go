@@ -40,7 +40,7 @@ func TestAnonymousDuplicateDeclarationNativeConformance(t *testing.T) {
 			writeTestFile(t, filepath.Join(root, "sfdx-project.json"), `{"packageDirectories":[{"path":"force-app","default":true}],"sourceApiVersion":"`+row[1]+`"}`)
 			var stdout, stderr bytes.Buffer
 			code := Run(context.Background(), []string{"exec", "--project", root, string(source)}, &stdout, &stderr)
-			if code != 1 || strings.TrimSpace(stderr.String()) != "glade: "+want {
+			if code != 1 || strings.TrimSpace(stderr.String()) != "localforce: "+want {
 				t.Errorf("anonymous exit=%d stdout=%q stderr=%q, want %q", code, stdout.String(), stderr.String(), want)
 			}
 

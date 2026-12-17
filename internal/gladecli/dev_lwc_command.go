@@ -648,8 +648,8 @@ func printDevLWCHelp(w io.Writer) {
 Start a local LWC preview development shell with Salesforce-like context.
 
 Usage:
-  glade dev lwc [--project <root>] [--db <path>] [--context <name>] [--open]
-  glade dev lwc [--project <root>] [--db <path>] [--target component|record-page|app-page|home-page|tab|url-addressable|record-action|global-action|utility-bar|flow-screen|flow-action] [flags]
+  localforce dev lwc [--project <root>] [--db <path>] [--context <name>] [--open]
+  localforce dev lwc [--project <root>] [--db <path>] [--target component|record-page|app-page|home-page|tab|url-addressable|record-action|global-action|utility-bar|flow-screen|flow-action] [flags]
 
 
 Listener and progress flags:
@@ -706,10 +706,10 @@ Visualforce-backed tabs redirect to /apex/<page>, where <apex:includeLightning/>
 and Lightning Out render through the same local Lightning runtime.
 
 Examples:
-  glade dev lwc --project .
-  glade dev lwc --project . --context accountRecord --open
-  glade dev lwc --project . --target record-page --object Account --record 001000000000001AAA --page Account_Record_Page --open
-  glade dev lwc --port 8080
-  glade dev lwc --addr 127.0.0.1:0 --ready-file /tmp/glade-lwc-ready.json
+  localforce dev lwc --project .
+  localforce dev lwc --project . --context accountRecord --open
+  localforce dev lwc --project . --target record-page --object Account --record 001000000000001AAA --page Account_Record_Page --open
+  localforce dev lwc --port 8080
+  localforce dev lwc --addr 127.0.0.1:0 --ready-file /tmp/glade-lwc-ready.json
 `)+"\n")
 }

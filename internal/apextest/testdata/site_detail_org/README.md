@@ -23,8 +23,8 @@ anonymous and in an Apex test at APIs 62.0 and 67.0.
 
 ```sh
 fixture=internal/apextest/testdata/site_detail_org
-go run ./cmd/glade test --project "$fixture" --no-serve --no-cache --class RootSiteProbe --method configuredSiteDetail
-go run ./cmd/glade test --project "$fixture" --no-serve --no-cache --class RootSiteProbe --method deployedSiteVisible
+go run ./cmd/localforce test --project "$fixture" --no-serve --no-cache --class RootSiteProbe --method configuredSiteDetail
+go run ./cmd/localforce test --project "$fixture" --no-serve --no-cache --class RootSiteProbe --method deployedSiteVisible
 ```
 
 Each command selects one Apex method. Before the SiteDetail read projection,

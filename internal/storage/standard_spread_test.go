@@ -8,7 +8,7 @@ import (
 	"github.com/glade-sh/glade/internal/project"
 )
 
-// eagerSpreadOrg builds the org the way `glade exec` did when it started from
+// eagerSpreadOrg builds the org the way `localforce exec` did when it started from
 // the whole catalog: spread first, then the project shape.
 func eagerSpreadOrg(features []string) OrgState {
 	org := NewOrgState()
@@ -19,7 +19,7 @@ func eagerSpreadOrg(features []string) OrgState {
 	return org
 }
 
-// lazySpreadOrg builds the lean org `glade exec` starts from now: the standard
+// lazySpreadOrg builds the lean org `localforce exec` starts from now: the standard
 // objects the lean construction installs are seeded from the catalog first, the
 // rest of the catalog is pending.
 func lazySpreadOrg(features []string) OrgState {

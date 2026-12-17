@@ -15,7 +15,7 @@ type cancelDuringEmptyHistoryWrite struct {
 }
 
 func TestEmptyFailedRerunStdoutContract(t *testing.T) {
-	want := "`glade test failed --json` with no saved failures writes a JSON result with status `empty`, exit code `0`, and zero tests."
+	want := "`localforce test failed --json` with no saved failures writes a JSON result with status `empty`, exit code `0`, and zero tests."
 	for _, path := range []string{
 		"../../docs/CLI_OUTPUT_CONTRACT.md",
 		"../../site/docs-src/guide/cli-output.md",

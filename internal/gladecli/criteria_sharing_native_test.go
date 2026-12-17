@@ -17,7 +17,7 @@ import (
 const criteriaSharingFixtures = "../apextest/testdata/conformance"
 
 // NATIVE a criteria-based sharing rule grants Read to its target group when a
-// transaction commits, not inside it. Each step below is its own glade exec
+// transaction commits, not inside it. Each step below is its own localforce exec
 // transaction against one persistent database, in the order of the native rows:
 // the inserting transaction sees no access row grant and zero Rule shares, the
 // next one sees the grant and keeps seeing it, an update into the rule grants at

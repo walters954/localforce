@@ -18,7 +18,7 @@ import (
 
 const gatedExecRoutesMode = "GLADE_GATED_EXEC_ROUTES"
 
-// `glade exec` runs with the ConnectApi and Slack stubs out of the platform
+// `localforce exec` runs with the ConnectApi and Slack stubs out of the platform
 // view until the source names them. Anonymous Apex must give the ungated
 // outcomes and diagnostics for dynamic lookups, simple names written without
 // the namespace word, and a compile error on a gated type. Each mode is a

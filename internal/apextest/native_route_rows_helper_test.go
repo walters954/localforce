@@ -118,7 +118,7 @@ func (f *routeRowsFixture) machine() *vm.VM {
 }
 
 // anonymousDiagnostics returns the compile errors of one anonymous case, on
-// the glade exec compile route: fields the running user has no grant on are
+// the localforce exec compile route: fields the running user has no grant on are
 // absent from the analysis.
 func (f *routeRowsFixture) anonymousDiagnostics(source string) []diagnostic.Diagnostic {
 	visible := sema.WithoutAnonymousHiddenFields(f.index, f.machine().AnonymousPolicyHiddenFields(f.api, source))

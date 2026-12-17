@@ -51,7 +51,7 @@ func TestCIPRGuardWorkerRunsRepositoryGuards(t *testing.T) {
 				t.Errorf("pr-guards guard step is conditional (%q); the guards are mandatory", step.If)
 			}
 			for _, marker := range []string{
-				`go build -o "$RUNNER_TEMP/glade" ./cmd/glade`,
+				`go build -o "$RUNNER_TEMP/glade" ./cmd/localforce`,
 				`bash scripts/ci-pr-packages.sh "$RUNNER_TEMP/pr-guards" ./internal/repoguard ./scripts`,
 				`git diff --no-renames --name-only HEAD^1 HEAD | grep -q "^third_party/glade-apex-parser/"`,
 				`(cd third_party/glade-apex-parser && go test -count=1 ./...)`,

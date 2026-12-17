@@ -84,7 +84,7 @@ func TestInvalidIDLiteralNativeConformance(t *testing.T) {
 				cmd.Env = append(os.Environ(), "GLADE_HOME="+filepath.Join(root, "glade-home"))
 				output, err := cmd.CombinedOutput()
 				if err != nil {
-					t.Fatalf("glade exec: %v: %s", err, output)
+					t.Fatalf("localforce exec: %v: %s", err, output)
 				}
 				var result struct {
 					Data struct {

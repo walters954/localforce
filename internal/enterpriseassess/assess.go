@@ -26,7 +26,7 @@ func Assess(ctx enterprise.Context, graph enterprisegraph.Graph, opts Options) e
 			graph = built
 		}
 	}
-	report := enterprise.NewReport("glade enterprise assess", ctx.Summary())
+	report := enterprise.NewReport("localforce enterprise assess", ctx.Summary())
 	stats := inspectGraph(graph)
 	sources := sourceFiles(ctx, opts.IncludeMetadata, opts.IncludeTests)
 	patterns := ReviewPatterns(sources)

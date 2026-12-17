@@ -390,7 +390,7 @@ func TestCompilerChecksPinsBeforeMixingCheckoutAndInstalledDependencies(t *testi
 		t.Fatal(err)
 	}
 	writeCompileFixtureFile(t, filepath.Join(deps, "package-lock.json"), "{}")
-	if _, err := compileToolchainRootsFor(installed); err == nil || !strings.Contains(err.Error(), "glade toolchain install") {
+	if _, err := compileToolchainRootsFor(installed); err == nil || !strings.Contains(err.Error(), "localforce toolchain install") {
 		t.Fatalf("compiler roots with different pins: %v", err)
 	}
 	for _, tc := range []struct{ name, dir string }{

@@ -65,7 +65,7 @@ func checkExecEnumMapPosition(t *testing.T, row testutil.ReceiverDiagnosticRow, 
 	}
 	var stdout, stderr bytes.Buffer
 	code := Run(context.Background(), append(args, string(source)), &stdout, &stderr)
-	want := fmt.Sprintf("glade: GLADESEMA023: line %d, column %d: %s\n", row.Line, row.Column, row.Problem)
+	want := fmt.Sprintf("localforce: GLADESEMA023: line %d, column %d: %s\n", row.Line, row.Column, row.Problem)
 	if code == 0 || stderr.String() != want {
 		t.Fatalf("exec exit=%d stderr=%q, want rejection %q", code, stderr.String(), want)
 	}

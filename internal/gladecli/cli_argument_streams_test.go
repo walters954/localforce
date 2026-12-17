@@ -79,7 +79,7 @@ func TestFlagTokensAreNotNameValues(t *testing.T) {
 		if code != 2 {
 			t.Fatalf("exit=%d, want 2; stdout=%s stderr=%s", code, &stdout, &stderr)
 		}
-		requireJSONDiagnostic(t, requireCommandJSON(t, stdout.Bytes(), "org", 2), "usage: glade org create <alias>")
+		requireJSONDiagnostic(t, requireCommandJSON(t, stdout.Bytes(), "org", 2), "usage: localforce org create <alias>")
 		if cfg, err := readOrgConfig(root, "--json"); err == nil {
 			t.Fatalf("created org state for alias --json: %+v", cfg)
 		}

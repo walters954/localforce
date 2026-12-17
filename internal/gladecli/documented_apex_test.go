@@ -156,7 +156,7 @@ func runDocumentedHeapCalibration(t *testing.T, source string) {
 
 func runDocumentedRefinementTest(t *testing.T, markdown string) {
 	t.Helper()
-	command := regexp.MustCompile("(?m)^glade test --project \\. --class RefinementServiceTest --method [^\\n]+$")
+	command := regexp.MustCompile("(?m)^localforce test --project \\. --class RefinementServiceTest --method [^\\n]+$")
 	matches := command.FindAllString(markdown, -1)
 	if len(matches) != 1 {
 		t.Fatalf("expected one Refinement Service method command, found %d", len(matches))
@@ -240,7 +240,7 @@ func runDocumentedPassingTest(t *testing.T, args []string) {
 	t.Helper()
 	var stdout, stderr bytes.Buffer
 	if exit := Run(t.Context(), args, &stdout, &stderr); exit != 0 {
-		t.Fatalf("glade %s exited %d: %s%s", strings.Join(args, " "), exit, stdout.String(), stderr.String())
+		t.Fatalf("localforce %s exited %d: %s%s", strings.Join(args, " "), exit, stdout.String(), stderr.String())
 	}
 	var report struct {
 		Data struct {

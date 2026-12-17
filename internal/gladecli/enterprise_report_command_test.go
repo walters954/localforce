@@ -170,17 +170,17 @@ func TestRunReportRejectsFlagsForWrongEnterpriseSubcommand(t *testing.T) {
 		{
 			name: "assess fail on api break",
 			args: []string{"report", "assess", "--fail-on-api-break"},
-			want: "glade report assess only accepts",
+			want: "localforce report assess only accepts",
 		},
 		{
 			name: "cruft include tests",
 			args: []string{"report", "cruft", "--include-tests"},
-			want: "glade report cruft only accepts",
+			want: "localforce report cruft only accepts",
 		},
 		{
 			name: "refactor proof strict",
 			args: []string{"report", "refactor-proof", "--strict"},
-			want: "glade report refactor-proof only accepts",
+			want: "localforce report refactor-proof only accepts",
 		},
 	}
 	for _, tc := range cases {

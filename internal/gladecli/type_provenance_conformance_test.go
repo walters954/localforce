@@ -159,7 +159,7 @@ func ownedProvenanceConformance(t *testing.T, api string, capture ownedProvenanc
 			if !rejected {
 				if capture.Route == "ANONYMOUS" {
 					payload, _ := json.Marshal([]string{"P|" + row.ID + "|" + row.Observation})
-					want := "glade: FamilyProbeTransportException: GLADE_FAMILY_ROWS|" + string(payload) + "\n"
+					want := "localforce: FamilyProbeTransportException: GLADE_FAMILY_ROWS|" + string(payload) + "\n"
 					requireCommandJSONFailure(t, stdout.Bytes(), "exec", want)
 					if stderr.String() != want {
 						t.Fatalf("runtime=%q native=%q stdout=%s", stderr.String(), want, stdout.String())
@@ -202,7 +202,7 @@ func ownedProvenanceConformance(t *testing.T, api string, capture ownedProvenanc
 				analysis := sema.AnalyzeAnonymous(prepared.Index, prepared.Body, api)
 				diagnostics = analysis.Diagnostics
 				for _, item := range diagnostics {
-					if item.Severity == diagnostic.Error && stderr.String() != "glade: "+item.Code+": "+item.Message+"\n" {
+					if item.Severity == diagnostic.Error && stderr.String() != "localforce: "+item.Code+": "+item.Message+"\n" {
 						t.Fatalf("CLI/analyzer diagnostics differ: %s / %+v", stderr.String(), diagnostics)
 					}
 				}

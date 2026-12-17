@@ -62,7 +62,7 @@ func TestAppViewShowsRunningCommandImmediately(t *testing.T) {
 		t.Fatal("expected command")
 	}
 	view := model.(App).View()
-	for _, want := range []string{"Running", "glade doctor --json --project /tmp/acme"} {
+	for _, want := range []string{"Running", "localforce doctor --json --project /tmp/acme"} {
 		if !strings.Contains(view, want) {
 			t.Fatalf("running view missing %q:\n%s", want, view)
 		}
@@ -73,7 +73,7 @@ func TestAppViewShowsBoardAndActions(t *testing.T) {
 	t.Setenv("NO_COLOR", "1")
 	app := NewApp(AppOptions{ProjectRoot: "/tmp/acme", DBPath: ".glade/envs/dev.sqlite", Runner: &fakeRunner{}})
 	view := app.View()
-	for _, want := range []string{"Glade TUI", "project=/tmp/acme", "Doctor"} {
+	for _, want := range []string{"localforce TUI", "project=/tmp/acme", "Doctor"} {
 		if !strings.Contains(view, want) {
 			t.Fatalf("view missing %q:\n%s", want, view)
 		}
@@ -96,7 +96,7 @@ func TestAppViewShowsSelectedActionContext(t *testing.T) {
 	view := app.View()
 	for _, want := range []string{
 		"Selected",
-		"Command: glade db import sf",
+		"Command: localforce db import sf",
 		"DB: .glade/envs/dev.sqlite",
 		"Object: Account",
 		"Limit: 25",
@@ -173,7 +173,7 @@ func (failingRunner) Run(_ context.Context, args []string) (RunResult, error) {
 		Stderr: strings.Join([]string{
 			`{"kind":"phase_start","phase":"db seed","label":"Opening fixture"}`,
 			`{"kind":"done","label":"db seed failed","ok":false,"exitCode":1}`,
-			"glade: open fixture.json: no such file or directory",
+			"localforce: open fixture.json: no such file or directory",
 		}, "\n"),
 	}, errors.New("exit status 1")
 }
@@ -193,7 +193,7 @@ func TestAppViewShowsChildStderrOnFailureWithMixedProgressJSON(t *testing.T) {
 		"Opening fixture",
 		"db seed failed",
 		"Error output",
-		"glade: open fixture.json: no such file or directory",
+		"localforce: open fixture.json: no such file or directory",
 	} {
 		if !strings.Contains(view, want) {
 			t.Fatalf("failure view missing %q:\n%s", want, view)

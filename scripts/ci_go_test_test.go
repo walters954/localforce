@@ -1336,7 +1336,7 @@ func TestSecurityWorkflowContract(t *testing.T) {
 		"- uses: security-extended",
 		"- go/allocation-size-overflow",
 		"build-mode: manual",
-		`run: go build -o "${RUNNER_TEMP}/glade-codeql" ./cmd/glade`,
+		`run: go build -o "${RUNNER_TEMP}/glade-codeql" ./cmd/localforce`,
 		"github/codeql-action/init@819595899d1cfe1cc8699600736abce75d59edb3 # v4.39.6",
 		"github/codeql-action/upload-sarif@819595899d1cfe1cc8699600736abce75d59edb3 # v4.39.6",
 	} {
@@ -3508,7 +3508,7 @@ func TestCIParallelDAGLaneCommandsAndArtifacts(t *testing.T) {
 	}
 	for _, marker := range []string{
 		"npm ci --prefix site", "npm test --prefix site", "npm run build --prefix site",
-		"CGO_ENABLED=1 go build -o \"$RUNNER_TEMP/glade\" ./cmd/glade", "scripts/smoke-runtime.sh \"$RUNNER_TEMP/glade\"",
+		"CGO_ENABLED=1 go build -o \"$RUNNER_TEMP/glade\" ./cmd/localforce", "scripts/smoke-runtime.sh \"$RUNNER_TEMP/glade\"",
 		"scripts/smoke-distribution.sh",
 	} {
 		if count := strings.Count(workflow, marker); count != 1 {
@@ -4036,7 +4036,7 @@ tee "$output"
 					}
 				}
 			}
-			for _, pkg := range []string{"./internal/gladecli", "./internal/playground", "./internal/sema", "./internal/semanticcache", "./internal/server", "./internal/visualforce", "./internal/lwc/compile", "./cmd/glade"} {
+			for _, pkg := range []string{"./internal/gladecli", "./internal/playground", "./internal/sema", "./internal/semanticcache", "./internal/server", "./internal/visualforce", "./internal/lwc/compile", "./cmd/localforce"} {
 				if got := packageExecutions[pkg]; got != 1 {
 					t.Errorf("package lane %s executions = %d, want 1; calls:\n%s", pkg, got, b)
 				}
@@ -4394,7 +4394,7 @@ func TestCILocalReleaseExecutesExactAuthoritativeInventory(t *testing.T) {
 		{"./internal/gladecli", "-timeout=90m"},
 		{"./internal/sema", "-timeout=30m"},
 		{"./internal/playground", "-timeout=30m"},
-		{"./cmd/glade", "-timeout=70m"},
+		{"./cmd/localforce", "-timeout=70m"},
 	} {
 		for _, line := range strings.Split(strings.TrimSpace(calls), "\n") {
 			ownsPackage := false

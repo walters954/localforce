@@ -18,7 +18,7 @@ func TestWriteConsole(t *testing.T) {
 
 	got := out.String()
 	for _, want := range []string{
-		"Glade test",
+		"localforce test",
 		"6 selected, 1 passed, 1 failed",
 		"Selected: 6",
 		"Passed:   1",
@@ -28,7 +28,7 @@ func TestWriteConsole(t *testing.T) {
 		"System.AssertException: Expected true",
 		"force-app/main/classes/AccountTest.cls:42",
 		"Next:",
-		"glade test failed",
+		"localforce test failed",
 	} {
 		if !bytes.Contains([]byte(got), []byte(want)) {
 			t.Fatalf("console output missing %q:\n%s", want, got)
@@ -46,10 +46,10 @@ func TestWriteConsoleOmitsLastFailedSuggestionWhenRunPasses(t *testing.T) {
 	}
 
 	got := out.String()
-	if !bytes.Contains([]byte(got), []byte("glade test --watch")) {
+	if !bytes.Contains([]byte(got), []byte("localforce test --watch")) {
 		t.Fatalf("console output missing watch suggestion:\n%s", got)
 	}
-	if bytes.Contains([]byte(got), []byte("glade test failed")) {
+	if bytes.Contains([]byte(got), []byte("localforce test failed")) {
 		t.Fatalf("console output suggested last-failed rerun after passing run:\n%s", got)
 	}
 }
@@ -75,7 +75,7 @@ func TestExcludedClassesFailPassingRun(t *testing.T) {
 		"Compile errors excluded 2 classes:",
 		"  Bad      Illegal assignment from String to Integer (Bad.cls:3)",
 		"  UsesBad  depends on Bad",
-		"glade test failed",
+		"localforce test failed",
 	} {
 		if !bytes.Contains(out.Bytes(), []byte(want)) {
 			t.Fatalf("console output missing %q:\n%s", want, out.String())

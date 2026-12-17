@@ -45,7 +45,7 @@ func runEditorWithCommandDeps(ctx context.Context, args []string, w io.Writer, d
 		return err
 	}
 	if len(args) < 2 {
-		return flagparse.UsageError("usage: glade editor <install|doctor> vscode [--vsix <path>] [--editor <code|cursor|windsurf>] [--force] [--json]")
+		return flagparse.UsageError("usage: localforce editor <install|doctor> vscode [--vsix <path>] [--editor <code|cursor|windsurf>] [--force] [--json]")
 	}
 	command := args[0]
 	target := args[1]

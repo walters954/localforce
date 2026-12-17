@@ -96,7 +96,7 @@ func TestRunExecStringJoinSetNativeConformance(t *testing.T) {
 			const message = "Method does not exist or incorrect signature: void join(Set<String>, String) from the type String"
 			var stdout, stderr bytes.Buffer
 			code := Run(context.Background(), []string{"exec", "--project", root, tc.source}, &stdout, &stderr)
-			want := fmt.Sprintf("glade: GLADESEMA023: line 1, column %d: %s\n", tc.column, message)
+			want := fmt.Sprintf("localforce: GLADESEMA023: line 1, column %d: %s\n", tc.column, message)
 			if code == 0 || stderr.String() != want {
 				t.Fatalf("exec exit=%d stderr=%q, want rejection %q", code, stderr.String(), want)
 			}
@@ -114,7 +114,7 @@ func TestRunExecShowsEntityDefinitionNativeSOQLExcerpt(t *testing.T) {
 	var stdout, stderr bytes.Buffer
 	code := Run(context.Background(), []string{"exec", "--project", root, string(source)}, &stdout, &stderr)
 	// API 62 Developer/omitted static unknown-field observation in org.tsv.
-	const want = "glade: 1:35\nSELECT NoSuchSharingControl__c FROM EntityDefinition\n       ^\nERROR at Row:1:Column:8\n" +
+	const want = "localforce: 1:35\nSELECT NoSuchSharingControl__c FROM EntityDefinition\n       ^\nERROR at Row:1:Column:8\n" +
 		"No such column 'NoSuchSharingControl__c' on entity 'EntityDefinition'. If you are attempting to use a custom field, " +
 		"be sure to append the '__c' after the custom field name. Please reference your WSDL or the describe call for the appropriate names.\n"
 	if code != 1 || stderr.String() != want {
@@ -143,7 +143,7 @@ func TestRunExecLocatesEntityDefinitionProjection(t *testing.T) {
 	writeTestFile(t, filepath.Join(root, "sfdx-project.json"), `{"sourceApiVersion":"62.0","packageDirectories":[{"path":"force-app","default":true}]}`)
 	var stdout, stderr bytes.Buffer
 	code := Run(context.Background(), []string{"exec", "--project", root, source}, &stdout, &stderr)
-	want := "glade: 1:66\nSELECT /* MissingColumn__c */ MissingColumn__c FROM EntityDefinition\n" +
+	want := "localforce: 1:66\nSELECT /* MissingColumn__c */ MissingColumn__c FROM EntityDefinition\n" +
 		strings.Repeat(" ", 30) + "^\nERROR at Row:1:Column:31\nNo such column 'MissingColumn__c'"
 	if code != 1 || !strings.HasPrefix(stderr.String(), want) {
 		t.Fatalf("exit=%d stdout=%q stderr=%q, want Apex column 66 and query column 31", code, stdout.String(), stderr.String())

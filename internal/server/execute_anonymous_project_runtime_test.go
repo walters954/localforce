@@ -17,7 +17,7 @@ import (
 )
 
 // The tooling executeAnonymous route runs anonymous Apex against the project's
-// classes in the org namespace, as glade exec does. Native rows:
+// classes in the org namespace, as localforce exec does. Native rows:
 // testdata/conformance/namespace_anonymous_owner (Type.forName returns the
 // namespace-qualified name; project classes are callable unqualified).
 func TestToolingExecuteAnonymousUsesProjectRuntimeAndNamespace(t *testing.T) {

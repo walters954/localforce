@@ -39,7 +39,7 @@ func TestRebuildStartupCachesMissingWorkflowAndDataWeaveMetadata(t *testing.T) {
 				if route.subdir == startupcache.SubdirTest {
 					var out bytes.Buffer
 					if code := Run(t.Context(), []string{"test", "--project", root, "--no-serve", "--parallelism", "1"}, &out, &out); code != 0 {
-						t.Fatalf("glade test failed: %s", out.String())
+						t.Fatalf("localforce test failed: %s", out.String())
 					}
 				} else if _, _, _, err := loadDAPStartupState(root); err != nil {
 					t.Fatal(err)

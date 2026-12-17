@@ -38,17 +38,17 @@ func TestWriteDoctorReadyWithEverySection(t *testing.T) {
 	}
 	info.SalesforceBoundary = "no org connection"
 	info.Advisories = []string{"upgrade soon"}
-	info.Suggestions = []string{"glade test"}
+	info.Suggestions = []string{"localforce test"}
 	info.OrgSetup = []DoctorOrgSetup{{Kind: "feature", Feature: "Chatter", Reason: "used", YAML: "org:\n  features: [Chatter]"}}
 	text := renderDoctor(t, info)
 	for _, want := range []string{
-		"Glade doctor", "Project", "Parser", "LWC tools", "/share/glade (ok)", "PDF", "built-in",
+		"localforce doctor", "Project", "Parser", "LWC tools", "/share/glade (ok)", "PDF", "built-in",
 		"Apex default", "62.0", "Config", "glade.yml", "Namespace", "ns",
 		"Local data", "dev .glade/dev.db (3 objects, 12 records)",
 		"Test time zone", "UTC", "Test locale", "Test language", "Test currency", "USD", "Test clock start", "2026-01-01T00:00:00Z",
 		"Runtime", "glade 1.2.3 · go1.x · linux/amd64", "Salesforce", "no org connection",
 		"Org setup the project uses but glade.yml does not declare:", "  Chatter: used", "Add to glade.yml:",
-		"Ready.", "Advisory:", "  upgrade soon", "Next:", "  glade test",
+		"Ready.", "Advisory:", "  upgrade soon", "Next:", "  localforce test",
 	} {
 		if !strings.Contains(text, want) {
 			t.Errorf("doctor output missing %q:\n%s", want, text)
@@ -67,9 +67,9 @@ func TestWriteDoctorSetupStepsNeeded(t *testing.T) {
 	info.ToolchainOK = false
 	info.ToolchainPath = ""
 	info.ToolchainStatus = "missing"
-	info.Recovery = []string{"run glade init"}
+	info.Recovery = []string{"run localforce init"}
 	text := renderDoctor(t, info)
-	for _, want := range []string{"project could not be loaded", "no glade.yml found", "broken", "missing", "Setup steps needed.", "Fix:", "  run glade init"} {
+	for _, want := range []string{"project could not be loaded", "no glade.yml found", "broken", "missing", "Setup steps needed.", "Fix:", "  run localforce init"} {
 		if !strings.Contains(text, want) {
 			t.Errorf("doctor output missing %q:\n%s", want, text)
 		}

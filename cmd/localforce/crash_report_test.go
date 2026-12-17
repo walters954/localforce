@@ -59,17 +59,17 @@ func TestCrashReportHonorsTraceback(t *testing.T) {
 	for _, name := range []string{"main", "default", "none", "0", "single", "panicnil", "all", "1", "system", "2", "02", "3", "crash", "wer"} {
 		t.Run(name, func(t *testing.T) {
 			mode := name
-			message := "glade: panic: fixture: access_token=[REDACTED] at " + filepath.Join("~", "trace") + "\n"
+			message := "localforce: panic: fixture: access_token=[REDACTED] at " + filepath.Join("~", "trace") + "\n"
 			switch name {
 			case "main":
 				mode = "single"
 				t.Setenv("SF_ACCESS_TOKEN", "slice bounds out of range")
-				message = "glade: panic: runtime error: [REDACTED]"
+				message = "localforce: panic: runtime error: [REDACTED]"
 			case "default":
 				mode = ""
 			case "panicnil":
 				mode = "single"
-				message = "glade: panic: <nil>\n"
+				message = "localforce: panic: <nil>\n"
 			}
 			t.Setenv("GOTRACEBACK", mode)
 			t.Setenv("GLADE_CRASH_TEST_MODE", name)
