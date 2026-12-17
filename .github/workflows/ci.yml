@@ -87,6 +87,9 @@ jobs:
       CGO_ENABLED: "1"
       GLADE_ROOT: ${{ github.workspace }}
       GOMEMLIMIT: 12GiB
+      # Below the job timeout, so a stuck test fails with Go's goroutine dump
+      # instead of the runner killing the job silently.
+      GO_TEST_TIMEOUT: 80m
       # Native diagnostic fixtures are plain text.
       NO_COLOR: "1"
       GLADE_LWC_PLAYWRIGHT_MODULE: ${{ github.workspace }}/lwcruntime/node_modules/playwright
@@ -123,4 +126,4 @@ jobs:
         run: |
           mapfile -t packages < <(go list ./... | grep -Ev '/internal/(apextest|vm|gladecli|sema|visualforce|server)$')
           printf '%s\n' "${packages[@]}"
-          go test -count=1 -timeout=0 "${packages[@]}"
+          go test -count=1 -timeout="$GO_TEST_TIMEOUT" "${packages[@]}"
