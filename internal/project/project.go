@@ -775,6 +775,9 @@ func readProjectDescriptorFiles(root string, v *inputview.View) (projectDescript
 	}
 
 	localPath := filepath.Join(root, "glade.yml")
+	if explicit := config.ExplicitPath(); explicit != "" {
+		localPath = explicit
+	}
 	captureProcessBuilderConfig := manifestExists && len(sfdx.PackageDirectories) >= 2
 	configView := v
 	if captureProcessBuilderConfig && configView == nil {

@@ -5317,6 +5317,11 @@ System.assertEquals(accountId, EmailMessages.getRecordIdFromEmail('reply ' + tok
 System.assertEquals(accountId, EmailMessages.getRecordIdFromEmail('reply', 'body ' + token, null));
 System.assertEquals(accountId, EmailMessages.getRecordIdFromEmail('reply', null, '<span>' + token + '</span>'));
 System.assertEquals(null, EmailMessages.getRecordIdFromEmail('reply', 'missing token', null));
+// Lightning Email Threading format: thread::<opaque>::
+System.assert(token.startsWith('thread::'), token);
+System.assert(token.endsWith('::'), token);
+// Legacy ref: tokens in older replies still resolve.
+System.assertEquals(accountId, EmailMessages.getRecordIdFromEmail('re: [ ref:_00Dlocal._001000000000001AAA:ref ]', null, null));
 `)
 	if err != nil {
 		t.Fatal(err)

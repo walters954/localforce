@@ -237,7 +237,8 @@ const siblingDependenciesFlag = "--sibling-dependencies"
 // so every project load in this process and its children sees it.
 func applySiblingDependenciesFlag(args []string) []string {
 	out := args[:0:0]
-	for i, arg := range args {
+	for i := 0; i < len(args); i++ {
+		arg := args[i]
 		if arg == "--" {
 			out = append(out, args[i:]...)
 			break
@@ -246,10 +247,23 @@ func applySiblingDependenciesFlag(args []string) []string {
 			_ = os.Setenv(project.SiblingDependencyScanEnvVar, "1")
 			continue
 		}
+		// --config <file> applies a configuration file kept outside the
+		// project, for checkouts that must not be written to.
+		if arg == explicitConfigFlag && i+1 < len(args) {
+			_ = os.Setenv(config.ExplicitConfigEnvVar, args[i+1])
+			i++
+			continue
+		}
+		if value, ok := strings.CutPrefix(arg, explicitConfigFlag+"="); ok && value != "" {
+			_ = os.Setenv(config.ExplicitConfigEnvVar, value)
+			continue
+		}
 		out = append(out, arg)
 	}
 	return out
 }
+
+const explicitConfigFlag = "--config"
 
 // platformNamespaceGatedCommand reports a command whose platform view leaves
 // the ConnectApi and Slack stubs out until the project names them (typesys

@@ -3407,11 +3407,32 @@ func trimSemaOuterParens(arg string) (string, bool) {
 	if len(arg) < 2 || arg[0] != '(' || arg[len(arg)-1] != ')' {
 		return "", false
 	}
-	if matchingOpenParenBefore(arg, len(arg)-1) != 0 {
+	if semaMatchingCloseParen(arg, 0) != len(arg)-1 {
 		return "", false
 	}
 	inner := strings.TrimSpace(arg[1 : len(arg)-1])
 	return inner, inner != ""
+}
+
+// semaMatchingCloseParen returns the index of the ')' that closes the '(' at
+// open, skipping string literals such as '(' or ')', or -1 when it is
+// unbalanced.
+func semaMatchingCloseParen(arg string, open int) int {
+	depth := 0
+	for i := open; i < len(arg); i++ {
+		switch arg[i] {
+		case '\'':
+			i = skipSemaString(arg, i)
+		case '(':
+			depth++
+		case ')':
+			depth--
+			if depth == 0 {
+				return i
+			}
+		}
+	}
+	return -1
 }
 
 func splitSemaIndexExpression(arg string) (string, bool) {

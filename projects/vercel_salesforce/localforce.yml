@@ -1,0 +1,12 @@
+# localforce configuration for a vercel_salesforce checkout.
+# Pass it with --config; the checkout itself is never written to.
+# The same org shape is used for the scratch-org oracle
+# (projects/vercel_salesforce/project-scratch-def.json).
+project:
+  packageDirs: [force-app]
+  # Managed packages installed in production. Their source is not in the
+  # repository; declared namespaces stay open so referencing code compiles,
+  # and calls into package bodies are reported as compile exclusions.
+  externalNamespaces: [SBQQ, dfsle, LeanData, Gong, tackleio, safebase, LID, MC4SF, xbeamprod]
+org:
+  features: [StateAndCountryPicklist, AccountTeams]

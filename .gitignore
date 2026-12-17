@@ -43,3 +43,7 @@ __pycache__/
 
 # localforce oracle raw sf output (contains org-specific identifiers)
 .oracle-runs/
+
+# Raw local results hold absolute paths; only scrubbed comparison files are committed.
+reports/*/local.json
+reports/*/local.stderr.txt

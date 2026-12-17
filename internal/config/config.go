@@ -114,9 +114,32 @@ func NormalizeOrgDomainURL(raw string) (string, error) {
 	return scheme + "://" + origin.Host, nil
 }
 
+// ExplicitConfigEnvVar names a configuration file that applies to the loaded
+// project in place of a glade.yml in or above the project root. It lets a
+// checkout that must stay read-only be tested with configuration kept
+// elsewhere. Relative paths inside the file resolve from the file's
+// directory, except package directories, which resolve from the project root.
+const ExplicitConfigEnvVar = "LOCALFORCE_CONFIG"
+
+// ExplicitPath returns the absolute path named by ExplicitConfigEnvVar, or "".
+func ExplicitPath() string {
+	path := strings.TrimSpace(os.Getenv(ExplicitConfigEnvVar))
+	if path == "" {
+		return ""
+	}
+	if abs, err := filepath.Abs(path); err == nil {
+		return abs
+	}
+	return path
+}
+
 func LoadNearest(start string) (Config, string, error) { return LoadNearestWithInputs(start, nil) }
 
 func LoadNearestWithInputs(start string, v *inputview.View) (Config, string, error) {
+	if explicit := ExplicitPath(); explicit != "" {
+		cfg, err := LoadFileWithInputs(explicit, v)
+		return cfg, explicit, err
+	}
 	dir, err := filepath.Abs(start)
 	if err != nil {
 		return Config{}, "", err

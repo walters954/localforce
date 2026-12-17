@@ -1,0 +1,16 @@
+{
+  "orgName": "localforce oracle - vercel_salesforce",
+  "edition": "Developer",
+  "features": ["EnableSetPasswordInApi", "StateAndCountryPicklist"],
+  "settings": {
+    "lightningExperienceSettings": {
+      "enableS1DesktopEnabled": true
+    },
+    "mobileSettings": {
+      "enableS1EncryptedStoragePref2": false
+    },
+    "accountSettings": {
+      "enableAccountTeams": true
+    }
+  }
+}
