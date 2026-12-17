@@ -26,8 +26,64 @@ Changes from Glade made in this repository:
   scripts, lwcruntime and how-to docs point at ./cmd/localforce. Internal Go
   package names, the Go module path, glade.yml, .glade/ cache directories and
   GLADE_* environment variables are unchanged.
+- Replaced Glade's CI with .github/workflows/ci.yml, which runs every Go
+  package (large packages sharded by scripts/ci-shard-test.sh).
+- Removed Glade CI and release orchestration tooling under scripts/ that only
+  served the removed .github/workflows (ci, release, race, race-pr, codeql,
+  security, browser, repeat), together with its tests. Each of these either
+  read Glade's workflow files or Glade's .github trust anchors at run time, or
+  existed only to be called by those workflows or by other removed tooling:
+  - CI lane runner and helpers: ci-go-test.sh, ci-resource-run.sh,
+    ci-shard-chunks.py, ci-test-binary.py, ci-apex-history-input.sh,
+    ci-apex-native-gap-sources.json, ci-cache-check.sh, ci-dataweave.sh,
+    ci-gofmt.sh, ci-actionlint.sh, install-actionlint.sh,
+    ci-install-playwright.sh, ci-site-preview.cjs, ci-workflow-timings.py,
+    ci-worker-classification.py, ci_worker_jobs.py, apextest-shards.sh,
+    conformance-pairing.py, scripts/internal/cicache, scripts/internal/testlog.
+  - Pull-request planner and selectors: ci-pr-assign.py,
+    ci-pr-authority-union.py, ci-pr-binaries.sh, ci-pr-browser-evidence.py,
+    ci-pr-browser-go-test.sh, ci-pr-browser-select.py, ci_pr_browser_authorities.py,
+    ci-pr-doctor-test.sh, ci-pr-package-discovery.py, ci-pr-packages.sh,
+    ci-pr-plan.py, ci-pr-race-budgets.json, ci-pr-race-budgets.py,
+    ci-pr-race-select.py, ci-pr-select.py, ci-pr-select.sh,
+    ci-pr-smoke-select.py, ci-pr-validate-plan.py.
+  - Tree reuse, race, repeat and CodeQL jobs: ci-prepare-tree-reuse.sh,
+    ci-verify-pr-tree.sh, ci-race-sample.py, ci-repeat.py, ci-repeat-tests.txt,
+    ci-codeql.py, ci-codeql-scope.py, scripts/codeql-budget.
+  - Local replica of Glade's hosted CI: ci-local-all, ci_local_all.py.
+  - Release gates and publishing that wrapped the CI runner or required
+    Glade's Required CI and release authorities: release-gate.sh,
+    release-gate-trusted.sh, release-check.sh, perf-release-check.sh,
+    release-tools-lockstep.sh, release-preflight.sh, release-publish.mjs (and
+    its scripts/package.json, scripts/package-lock.json and .test.mjs suites),
+    verify-required-ci.sh, verify-salesforce-check.sh.
+  Tests removed with that tooling: scripts/ci_*_test.go and ci_*_test.py
+  (except ci_matrix_test.go, new, and ci_shard_balance_test.go, rewritten),
+  perf_release_check_test.go, release_check_test.go, release_gate_test.go,
+  release_lockstep_test.go, release_preflight_test.go, release_publish_test.go,
+  release_publisher_gate_test.go, release_static_distribution_test.go,
+  release_provenance_test.go, release_codeql_notes_test.go,
+  verify_required_ci_test.go, verify_salesforce_check_test.go.
+  Test functions removed from kept files because they asserted the contents of
+  a removed workflow or exercised removed tooling: in leak_scan_test.go,
+  TestLeakScanRequiredWorkflow, TestLeakScanUsesTrustedTree and
+  TestTrustedGateScansEachCommitWhenBaseLacksCommitScanner; in
+  release_distribution_test.go, TestReleaseWorkflowMatchesCIToolchain,
+  TestReleaseWorkflowCarriesDataWeaveAssets,
+  TestReleaseWorkflowRequiresSalesforceAuthorityBeforePrepare,
+  TestReleaseWorkflowDoesNotOverwritePublishedAssets,
+  TestReleaseManualBuildHasNoPublishingAuthority,
+  TestReleaseWorkflowUsesRepoReleaseNotes,
+  TestReleaseWorkflowPreservesDownloadIndexHistory,
+  TestReleaseManifestAssemblyRejectsOldPlatformSchema and
+  TestReleaseWorkflowCopiesVersionManifestIntoVersionDirectory (plus the
+  release.yml half of TestReleaseBuildPreservesVCSMetadata); in
+  workflow_supply_chain_test.go, TestVSCodeWorkflowUsesReadOnlyCheckout,
+  replaced by TestWorkflowsUseReadOnlyCheckout for this repository's
+  workflows. go_toolchain_test.go and workflow_supply_chain_test.go now check
+  this repository's workflows instead of Glade's.
 
-All other files are unchanged from Glade.
+Apart from the changes listed above, files are unchanged from Glade.
 
 ------------------------------------------------------------------------
 NOTICE file from Glade, retained as required by Apache License 2.0, 4(d):

@@ -27,8 +27,8 @@
   ],
   "prPoolDedicatedSecondsSource": "Dedicated-route wall seconds a PR pool worker already runs when the route's package is selected, from the step logs of the PR 253 Required CI run 44461362525 (the run the CI review measured): VM shards 0-3 on workers 12-15 took 716.968/550.289/651.530/845.617 s, CLI shards 0-3 on workers 16-19 took 309.953/235.992/235.550/314.264 s, sema shards 0 and 1 on workers 20-21 took 230.5 s and 646.5 s (shard group start to PASS), and worker 22's CLI doctor authority route took 486.588 s. Pool worker 11 (SHARD 23) runs no dedicated route. Values are rounded to the nearest second; re-measure from a later run when the shard plans drift.",
   "prWorkerSeconds": {
-    "github.com/glade-sh/glade/cmd/localforce": 1,
     "github.com/glade-sh/glade/cmd/glade-dataweave": 1,
+    "github.com/glade-sh/glade/cmd/localforce": 1,
     "github.com/glade-sh/glade/internal/apexast": 3,
     "github.com/glade-sh/glade/internal/apexcov": 1,
     "github.com/glade-sh/glade/internal/apexlang": 1,
@@ -93,10 +93,7 @@
     "github.com/glade-sh/glade/internal/typesys": 9,
     "github.com/glade-sh/glade/internal/tzdata": 1,
     "github.com/glade-sh/glade/internal/watch": 2,
-    "github.com/glade-sh/glade/scripts/codeql-budget": 1,
-    "github.com/glade-sh/glade/scripts/internal/cicache": 1,
-    "github.com/glade-sh/glade/scripts/internal/cishard": 1,
-    "github.com/glade-sh/glade/scripts/internal/testlog": 1
+    "github.com/glade-sh/glade/scripts/internal/cishard": 1
   },
   "prWorkerSecondsDefault": 30,
   "prWorkerSecondsSource": "Per-package wall seconds of the test pass from the successful train run 44060095467 remaining-go lane (job 133959432187, artifact go-test-remaining-go), the run the CI review measured storage 370, scripts 192 and lwcbrowser 124 seconds in. scripts runs on the dedicated guard worker, so the pool table records the rest. Unmeasured packages use the conservative default.",
@@ -108,8 +105,8 @@
       "github.com/glade-sh/glade/internal/gladecli"
     ],
     "remaining-go": [
-      "github.com/glade-sh/glade/cmd/localforce",
       "github.com/glade-sh/glade/cmd/glade-dataweave",
+      "github.com/glade-sh/glade/cmd/localforce",
       "github.com/glade-sh/glade/internal/apexast",
       "github.com/glade-sh/glade/internal/apexcov",
       "github.com/glade-sh/glade/internal/apexlang",
@@ -183,10 +180,7 @@
       "github.com/glade-sh/glade/internal/watch",
       "github.com/glade-sh/glade/lwcruntime",
       "github.com/glade-sh/glade/scripts",
-      "github.com/glade-sh/glade/scripts/codeql-budget",
-      "github.com/glade-sh/glade/scripts/internal/cicache",
       "github.com/glade-sh/glade/scripts/internal/cishard",
-      "github.com/glade-sh/glade/scripts/internal/testlog",
       "github.com/glade-sh/glade/third_party/lwc"
     ],
     "repoguard": [
