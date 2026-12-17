@@ -136,6 +136,63 @@ func TestFlowDecisionReadsMultiHopParentChain(t *testing.T) {
 	}
 }
 
+// A parent path that ends in a lookup field answers IsNull from the parent's
+// stored lookup, through one or more relationships.
+func TestFlowDecisionParentLookupFieldIsNull(t *testing.T) {
+	isNull := func(field, want string) []storage.WorkflowCriteriaItem {
+		return []storage.WorkflowCriteriaItem{{Field: field, Operation: "isNull", Value: want}}
+	}
+	for _, tc := range []struct {
+		name     string
+		criteria []storage.WorkflowCriteriaItem
+		account  storage.ID
+		want     string
+	}{
+		{name: "oneHopPopulatedNotNull", criteria: isNull("Account.Manager__c", "false"), account: parentChainOwnedAcct, want: "matched"},
+		{name: "oneHopEmptyNotNull", criteria: isNull("Account.Manager__c", "false"), account: parentChainBareAcct, want: "default"},
+		{name: "oneHopEmptyIsNull", criteria: isNull("Account.Manager__c", "true"), account: parentChainBareAcct, want: "matched"},
+		{name: "emptyFirstLookupIsNull", criteria: isNull("Account.Manager__c", "true"), want: "matched"},
+		{name: "twoHopPopulatedNotNull", criteria: isNull("Account.Owner.ProfileId", "false"), account: parentChainOwnedAcct, want: "matched"},
+		{name: "twoHopEmptyIsNull", criteria: isNull("Account.Owner.ProfileId", "true"), account: parentChainBareAcct, want: "matched"},
+	} {
+		t.Run(tc.name, func(t *testing.T) {
+			org := parentChainDecisionOrg("Opportunity", false, tc.criteria)
+			withAccountManager(&org)
+			engine := NewEngine(&org)
+			fields := map[string]storage.Value{"Name": storage.StringValue("Chain")}
+			if tc.account != "" {
+				fields["AccountId"] = storage.IDValue(tc.account)
+			}
+			results := engine.Insert([]storage.Record{{Object: "Opportunity", Fields: fields}})
+			if len(results) != 1 || !results[0].Success {
+				t.Fatalf("insert=%+v", results)
+			}
+			if got := org.Objects["Opportunity"].Records[results[0].ID].Fields[parentChainMarkerField].String; got != tc.want {
+				t.Fatalf("marker=%q want %q", got, tc.want)
+			}
+		})
+	}
+	// Id comparison forms are not modeled for these paths.
+	org := parentChainDecisionOrg("Opportunity", false, []storage.WorkflowCriteriaItem{{Field: "Account.Manager__c", Operation: "equals", Value: string(storage.DefaultUserID)}})
+	withAccountManager(&org)
+	engine := NewEngine(&org)
+	results := engine.Insert([]storage.Record{{Object: "Opportunity", Fields: map[string]storage.Value{"Name": storage.StringValue("Chain"), "AccountId": storage.IDValue(parentChainOwnedAcct)}}})
+	if len(results) != 1 || results[0].Success {
+		t.Fatalf("lookup equality became supported: %+v", results)
+	}
+}
+
+// withAccountManager adds a User lookup to Account, populated only on the
+// account the running user owns.
+func withAccountManager(org *storage.OrgState) {
+	state := org.Objects["Account"]
+	state.Definition.Fields["Manager__c"] = storage.Field{APIName: "Manager__c", Type: storage.FieldReference, ReferenceTo: []string{"User"}, RelationshipName: "Manager__r"}
+	owned := state.Records[parentChainOwnedAcct]
+	owned.Fields["Manager__c"] = storage.IDValue(storage.DefaultUserID)
+	state.Records[parentChainOwnedAcct] = owned
+	org.Objects["Account"] = state
+}
+
 // A relationship name the schema does not define stays unsupported rather
 // than reading as null.
 func TestFlowDecisionUnknownParentChainStaysUnsupported(t *testing.T) {
