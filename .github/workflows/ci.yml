@@ -34,14 +34,62 @@ jobs:
       - name: Build localforce runtime
         env:
           CGO_ENABLED: "1"
-        run: go build -o bin/localforce ./cmd/glade
+        run: go build -o bin/localforce ./cmd/localforce
       - name: Run sample locally and compare with oracle fixture
         run: scripts/oracle/local-check.sh --bin bin/localforce
 
-  go-core:
-    name: Core runtime Go tests
+  # Every Go package runs in exactly one row below. The six large packages are
+  # split into shards with scripts/ci-shard-test.sh; "remaining" runs every
+  # other package. scripts/ci_matrix_test.go checks that the rows cover
+  # `go list ./...` with no package missing or run twice.
+  go-test:
+    name: go test ${{ matrix.name }}
     runs-on: ubuntu-24.04
-    timeout-minutes: 30
+    timeout-minutes: 120
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - { name: "apextest 0/16", package: ./internal/apextest, shard: 0, shards: 16 }
+          - { name: "apextest 1/16", package: ./internal/apextest, shard: 1, shards: 16 }
+          - { name: "apextest 2/16", package: ./internal/apextest, shard: 2, shards: 16 }
+          - { name: "apextest 3/16", package: ./internal/apextest, shard: 3, shards: 16 }
+          - { name: "apextest 4/16", package: ./internal/apextest, shard: 4, shards: 16 }
+          - { name: "apextest 5/16", package: ./internal/apextest, shard: 5, shards: 16 }
+          - { name: "apextest 6/16", package: ./internal/apextest, shard: 6, shards: 16 }
+          - { name: "apextest 7/16", package: ./internal/apextest, shard: 7, shards: 16 }
+          - { name: "apextest 8/16", package: ./internal/apextest, shard: 8, shards: 16 }
+          - { name: "apextest 9/16", package: ./internal/apextest, shard: 9, shards: 16 }
+          - { name: "apextest 10/16", package: ./internal/apextest, shard: 10, shards: 16 }
+          - { name: "apextest 11/16", package: ./internal/apextest, shard: 11, shards: 16 }
+          - { name: "apextest 12/16", package: ./internal/apextest, shard: 12, shards: 16 }
+          - { name: "apextest 13/16", package: ./internal/apextest, shard: 13, shards: 16 }
+          - { name: "apextest 14/16", package: ./internal/apextest, shard: 14, shards: 16 }
+          - { name: "apextest 15/16", package: ./internal/apextest, shard: 15, shards: 16 }
+          - { name: "vm 0/4", package: ./internal/vm, shard: 0, shards: 4 }
+          - { name: "vm 1/4", package: ./internal/vm, shard: 1, shards: 4 }
+          - { name: "vm 2/4", package: ./internal/vm, shard: 2, shards: 4 }
+          - { name: "vm 3/4", package: ./internal/vm, shard: 3, shards: 4 }
+          - { name: "gladecli 0/4", package: ./internal/gladecli, shard: 0, shards: 4, browser: true }
+          - { name: "gladecli 1/4", package: ./internal/gladecli, shard: 1, shards: 4, browser: true }
+          - { name: "gladecli 2/4", package: ./internal/gladecli, shard: 2, shards: 4, browser: true }
+          - { name: "gladecli 3/4", package: ./internal/gladecli, shard: 3, shards: 4, browser: true }
+          - { name: "sema 0/2", package: ./internal/sema, shard: 0, shards: 2 }
+          - { name: "sema 1/2", package: ./internal/sema, shard: 1, shards: 2 }
+          - { name: "visualforce 0/4", package: ./internal/visualforce, shard: 0, shards: 4, browser: true }
+          - { name: "visualforce 1/4", package: ./internal/visualforce, shard: 1, shards: 4, browser: true }
+          - { name: "visualforce 2/4", package: ./internal/visualforce, shard: 2, shards: 4, browser: true }
+          - { name: "visualforce 3/4", package: ./internal/visualforce, shard: 3, shards: 4, browser: true }
+          - { name: "server 0/2", package: ./internal/server, shard: 0, shards: 2, browser: true }
+          - { name: "server 1/2", package: ./internal/server, shard: 1, shards: 2, browser: true }
+          - { name: "remaining", package: remaining, browser: true }
+    env:
+      CGO_ENABLED: "1"
+      GLADE_ROOT: ${{ github.workspace }}
+      GOMEMLIMIT: 12GiB
+      # Native diagnostic fixtures are plain text.
+      NO_COLOR: "1"
+      GLADE_LWC_PLAYWRIGHT_MODULE: ${{ github.workspace }}/lwcruntime/node_modules/playwright
     steps:
       - uses: actions/checkout@v4
         with:
@@ -50,7 +98,29 @@ jobs:
         with:
           go-version-file: go.mod
           cache: true
-      - name: go test (parser, SOQL, DML, test report)
-        env:
-          CGO_ENABLED: "1"
-        run: go test ./internal/apexast ./internal/soql ./internal/dml ./internal/testreport
+      - uses: actions/setup-node@v4
+        with:
+          node-version: "22"
+          cache: npm
+          cache-dependency-path: |
+            third_party/lwc/package-lock.json
+            lwcruntime/package-lock.json
+            internal/playground/web/package-lock.json
+      - name: Install LWC compiler dependencies
+        run: npm ci --no-audit --no-fund --prefix third_party/lwc
+      - name: Install browser runtime dependencies
+        run: |
+          npm ci --no-audit --no-fund --prefix lwcruntime
+          npm ci --no-audit --no-fund --prefix internal/playground/web
+      - name: Install Chromium
+        if: matrix.browser
+        run: ./lwcruntime/node_modules/.bin/playwright install --with-deps chromium
+      - name: go test (shard)
+        if: matrix.package != 'remaining'
+        run: scripts/ci-shard-test.sh "${{ matrix.package }}" "${{ matrix.shard }}" "${{ matrix.shards }}"
+      - name: go test (remaining packages)
+        if: matrix.package == 'remaining'
+        run: |
+          mapfile -t packages < <(go list ./... | grep -Ev '/internal/(apextest|vm|gladecli|sema|visualforce|server)$')
+          printf '%s\n' "${packages[@]}"
+          go test -count=1 -timeout=0 "${packages[@]}"
