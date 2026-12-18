@@ -34,6 +34,9 @@ import subprocess
 import sys
 import time
 
+sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
+import oracle_staging  # noqa: E402
+
 ALLOWED_DEV_HUBS = ["vc-review-de"]
 
 # Metadata folders copied to staging. Others (profiles, layouts, flexipages,
@@ -334,6 +337,9 @@ def main():
 
         log(f"Staging {project} -> {run_dir}/staging")
         staging, sfdx = stage(project, run_dir, scratch_def)
+        changes = oracle_staging.prepare(staging, log)
+        with open(os.path.join(run_dir, "staging-changes.json"), "w") as fh:
+            json.dump(changes, fh, indent=1)
         alias = f"localforce-oracle-{run_id}"
         log(f"Creating scratch org {alias} from {args.dev_hub}")
         created = sf(["org", "create", "scratch", "--target-dev-hub", args.dev_hub, "--definition-file",
@@ -344,12 +350,15 @@ def main():
         if created.get("status") != 0:
             sys.exit(f"scratch org creation failed: {json.dumps(created)[:1500]}")
     try:
-        if resume_job is None and args.existing_org:
-            failures = {}
-            log("No running deploy; skipping straight to retry passes is not supported, redeploying all")
-            failures = deploy_passes(staging, alias, args.max_passes, run_dir)
-        else:
+        if resume_job:
             failures = deploy_passes(staging, alias, args.max_passes, run_dir, resume_job=resume_job)
+            removed = {}
+        else:
+            failures, removed = oracle_staging.deploy_phased(staging, alias, run_dir, sf, log)
+        with open(os.path.join(run_dir, "apex-left-out.json"), "w") as fh:
+            json.dump(removed, fh, indent=1)
+        for name, problem in removed.items():
+            failures.setdefault(f"ApexClass:{name}", [problem])
         deployed = org_classes(alias, staging)
         with open(os.path.join(run_dir, "deployed-classes.json"), "w") as fh:
             json.dump(sorted(deployed), fh)
