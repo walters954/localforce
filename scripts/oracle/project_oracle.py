@@ -170,6 +170,22 @@ def org_classes(alias, staging):
     return {r["Name"] for r in (doc.get("result") or {}).get("records", [])}
 
 
+def require_test_classes(alias, staging):
+    """Stop before RunLocalTests when no test class reached the org. Salesforce
+    answers that case with INVALID_INPUT 'No tests found', after the whole
+    deploy has run."""
+    doc = sf(["data", "query", "--target-org", alias, "--query",
+              "SELECT COUNT() FROM ApexClass WHERE NamespacePrefix = null AND Name LIKE '%Test%'"], staging)
+    if doc.get("status") != 0:
+        raise RuntimeError(f"could not count test classes in the org: {json.dumps(doc)[:1000]}")
+    count = (doc.get("result") or {}).get("totalSize") or 0
+    log(f"{count} Apex classes with 'Test' in the name are in the org")
+    if count == 0:
+        raise RuntimeError("no Apex class with 'Test' in its name reached the org; see apex-left-out.json "
+                           "and the deploy-*.json files for why")
+    return count
+
+
 def run_tests(alias, staging, run_dir):
     log("Running RunLocalTests (async)")
     doc = sf(["apex", "run", "test", "--target-org", alias, "--test-level", "RunLocalTests"], staging, check=True)
@@ -364,6 +380,7 @@ def main():
             json.dump(sorted(deployed), fh)
         with open(os.path.join(run_dir, "failures.json"), "w") as fh:
             json.dump(failures, fh)
+        require_test_classes(alias, staging)
         res = run_tests(alias, staging, run_dir)
         write_output(args.out, run_dir, staging, scratch_def, sfdx, failures, deployed, res)
     finally:

@@ -106,5 +106,102 @@ class OracleScriptsTest(unittest.TestCase):
         self.assertIsNone(re.search(r"[\w.+-]+@[\w-]+\.[\w.]+", text), "fixture contains an email address")
 
 
+def _deploy_doc(status, fails=(), succ=()):
+    return {"status": 0 if status in ("Succeeded", "SucceededPartial") else 1,
+            "result": {"status": status, "details": {"componentFailures": list(fails), "componentSuccesses": list(succ)}}}
+
+
+class PhasedDeployTest(unittest.TestCase):
+    """deploy_phased against a fake sf: no org access."""
+
+    def setUp(self):
+        sys.path.insert(0, HERE)
+        import oracle_staging
+        self.staging_mod = oracle_staging
+        self.tmp = tempfile.mkdtemp()
+        self.staging = os.path.join(self.tmp, "staging")
+        self.root = os.path.join(self.staging, "force-app", "main", "default")
+        self.run_dir = os.path.join(self.tmp, "run")
+        os.makedirs(self.run_dir)
+
+    def write(self, rel, text="x"):
+        path = os.path.join(self.root, rel)
+        os.makedirs(os.path.dirname(path), exist_ok=True)
+        with open(path, "w", encoding="utf-8") as fh:
+            fh.write(text)
+
+    def exists(self, rel):
+        return os.path.exists(os.path.join(self.root, rel))
+
+    def run_script(self, script):
+        calls = []
+
+        def fake_sf(args, cwd, check=False, timeout=None):
+            calls.append(args)
+            return script.pop(0)
+        self.staging_mod.time.sleep = lambda s: None
+        out = self.staging_mod.deploy_phased(self.staging, "a", self.run_dir, fake_sf, lambda m: None)
+        self.assertEqual(script, [], "fake sf answers left over")
+        return out, calls
+
+    def test_failed_deploy_is_redeployed_without_its_failures_until_it_commits(self):
+        self.write("objects/Thing__c/Thing__c.object-meta.xml")
+        self.write("objects/Thing__c/fields/Bad__c.field-meta.xml")
+        self.write("customMetadata/Cfg.One.md-meta.xml")
+        self.write("classes/T.cls", "@IsTest class T {}")
+        bad_field = {"componentType": "CustomField", "fullName": "Thing__c.Bad__c", "problem": "Cannot create a new component with the namespace: X"}
+        cmdt = {"componentType": "CustomMetadata", "fullName": "Cfg.One", "problem": "Custom metadata type Cfg__mdt is not available in this organization."}
+        ok_obj = {"componentType": "CustomObject", "fullName": "Thing__c"}
+        script = [
+            _deploy_doc("Failed", [bad_field, cmdt], [ok_obj]),
+            {"status": 1, "name": "MetadataTransferError", "message": "Metadata API request failed: fetch failed"},
+            _deploy_doc("SucceededPartial", [], [ok_obj]),
+            _deploy_doc("Succeeded", [], [cmdt]),       # the custom metadata record comes back once
+            _deploy_doc("Succeeded", [], [{"componentType": "ApexClass", "fullName": "T"}]),
+        ]
+        (failures, removed), calls = self.run_script(script)
+        self.assertFalse(self.exists("objects/Thing__c/fields/Bad__c.field-meta.xml"))
+        self.assertTrue(self.exists("customMetadata/Cfg.One.md-meta.xml"))
+        self.assertIn("CustomField:Thing__c.Bad__c", failures)
+        self.assertNotIn("CustomMetadata:Cfg.One", failures)
+        self.assertEqual(removed, {})
+
+    def test_object_level_record_type_history_error_is_fixed_in_place(self):
+        self.write("objects/Case/Case.object-meta.xml",
+                   "<CustomObject><recordTypeTrackHistory>true</recordTypeTrackHistory></CustomObject>")
+        self.write("objects/Case/fields/A__c.field-meta.xml")
+        err = {"componentType": "CustomObject", "fullName": "Case",
+               "problem": "Can't set recordTypeTrackHistory on an object with no record types"}
+        self.run_script([_deploy_doc("Failed", [err]), _deploy_doc("Succeeded")])
+        with open(os.path.join(self.root, "objects/Case/Case.object-meta.xml")) as fh:
+            self.assertNotIn("recordTypeTrackHistory", fh.read())
+        self.assertTrue(self.exists("objects/Case/fields/A__c.field-meta.xml"))
+
+    def test_apex_leaves_out_root_causes_not_every_failing_class(self):
+        self.write("objects/X__c/X__c.object-meta.xml")
+        for name, body in {"Broken": "class Broken {}", "UsesBroken": "class UsesBroken {}",
+                           "Fine": "class Fine {}", "FineTest": "@IsTest class FineTest {}",
+                           "PageUser": "class PageUser { PageReference p = Page.Gone; }"}.items():
+            self.write(f"classes/{name}.cls", body)
+        self.write("pages/Gone.page", "<apex:page controller=\"Broken\"/>")
+        script = [
+            _deploy_doc("Succeeded"),
+            _deploy_doc("Failed", [
+                {"componentType": "ApexClass", "fullName": "Broken", "lineNumber": 3, "problem": "Field does not exist: Nope__c on Account"},
+                {"componentType": "ApexClass", "fullName": "UsesBroken", "lineNumber": 1, "problem": "Invalid type: Broken"},
+                {"componentType": "ApexPage", "fullName": "Gone", "problem": "Apex class 'Broken' does not exist"},
+                {"componentType": "ApexClass", "fullName": "Fine", "problem": "Page Gone does not exist"},
+                {"componentType": "ApexClass", "fullName": "FineTest", "problem": "Page Gone does not exist"},
+                {"componentType": "ApexClass", "fullName": "PageUser", "problem": "Page Gone does not exist"},
+            ]),
+            _deploy_doc("Succeeded", [], [{"componentType": "ApexClass", "fullName": "Fine"},
+                                          {"componentType": "ApexClass", "fullName": "FineTest"}]),
+        ]
+        (_, removed), _ = self.run_script(script)
+        self.assertEqual(sorted(removed), ["Broken", "Gone", "PageUser", "UsesBroken"])
+        self.assertTrue(self.exists("classes/Fine.cls"))
+        self.assertTrue(self.exists("classes/FineTest.cls"))
+
+
 if __name__ == "__main__":
     unittest.main()

@@ -16,16 +16,24 @@ Transforms (each one keeps Apex-observable behavior the same):
 Phased deploy, because Salesforce compiles all Apex in one deploy together and
 a single bad class stops every class in that deploy:
   1. schema and data metadata (objects, labels, custom metadata, ...)
-  2. Apex classes, triggers and pages, repeated: remove every class that fails
-     and deploy the rest, until a deploy compiles
+  2. Apex classes, triggers and pages, repeated: leave out the root-cause
+     failures (not the classes that fail only because they use one) and deploy
+     the rest, until a deploy compiles
   3. everything else (Flows, workflows, permission sets, ...), which can now
-     reference the deployed Apex, plus one retry of what failed
+     reference the deployed Apex
+
+A deploy with status Failed commits nothing, even with --ignore-errors, so
+phases 1 and 3 leave failing components out and deploy again until a deploy
+reports Succeeded or SucceededPartial. Components left out for a reason a later
+round can fix (deploy order, a type created in the same deploy) come back once
+after the first commit.
 """
 
 import json
 import os
 import re
 import shutil
+import time
 
 FIELD_BUDGET = 480          # custom fields kept per object (scratch orgs cap near 500)
 ROLLUP_BUDGET = 20          # roll-up summary fields kept per object
@@ -152,144 +160,353 @@ def _type_dirs(staging, names):
     return out
 
 
+COMMITTED = ("Succeeded", "SucceededPartial")
+# Connection failures worth sending the same deploy again. A client timeout is
+# not here: the deploy may still be running in the org.
+TRANSIENT = re.compile(r"fetch failed|ECONNRESET|ETIMEDOUT|ENOTFOUND|EAI_AGAIN|socket hang up|"
+                       r"Service Unavailable|Bad Gateway", re.I)
+APEX_EXT = {"ApexClass": ".cls", "ApexTrigger": ".trigger", "ApexPage": ".page", "ApexComponent": ".component"}
+OBJECT_CHILD_DIRS = {"CustomField": "fields", "ValidationRule": "validationRules", "RecordType": "recordTypes",
+                     "BusinessProcess": "businessProcesses", "FieldSet": "fieldSets", "SharingReason": "sharingReasons",
+                     "Index": "indexes", "ListView": "listViews", "WebLink": "webLinks", "CompactLayout": "compactLayouts"}
+# Types stored one component per file (or file pair) under a type folder.
+FILE_TYPE_DIRS = {
+    "CustomMetadata": "customMetadata", "NamedCredential": "namedCredentials", "ExternalCredential": "externalCredentials",
+    "EmailTemplate": "email", "EmailTemplateFolder": "email", "CustomPermission": "customPermissions", "Group": "groups",
+    "Queue": "queues", "StaticResource": "staticresources", "RemoteSiteSetting": "remoteSiteSettings",
+    "GlobalValueSet": "globalValueSets", "StandardValueSet": "standardValueSets",
+    "PlatformEventChannel": "platformEventChannels", "PlatformEventChannelMember": "platformEventChannelMembers",
+    "Settings": "settings", "Flow": "flows", "FlowDefinition": "flowDefinitions", "PermissionSet": "permissionsets",
+    "ApprovalProcess": "approvalProcesses", "DuplicateRule": "duplicateRules", "MatchingRules": "matchingRules",
+    "AssignmentRules": "assignmentRules", "AutoResponseRules": "autoResponseRules", "EscalationRules": "escalationRules",
+    "SharingRules": "sharingRules", "Workflow": "workflows", "CustomLabels": "labels",
+}
+# Types stored as an element inside a per-object file: type -> (folder, element tag).
+XML_CHILD_TYPES = {
+    "WorkflowRule": ("workflows", "rules"), "WorkflowFieldUpdate": ("workflows", "fieldUpdates"),
+    "WorkflowAlert": ("workflows", "alerts"), "WorkflowOutboundMessage": ("workflows", "outboundMessages"),
+    "WorkflowTask": ("workflows", "tasks"), "SharingCriteriaRule": ("sharingRules", "sharingCriteriaRules"),
+    "SharingOwnerRule": ("sharingRules", "sharingOwnerRules"), "MatchingRule": ("matchingRules", "matchingRules"),
+    "AssignmentRule": ("assignmentRules", "assignmentRule"), "CustomLabel": ("labels", "labels"),
+}
+# Failures a later round cannot fix: missing package namespaces, org limits, and
+# setup records (users, groups, roles) a scratch org lacks.
+HARD = re.compile(r"namespace|maximum|exceeds|only \d+ are allowed|no User named|no Group named|no Role named|"
+                  r"global picklist cannot be resolved|Global value set|not available in this organization", re.I)
+
+
+def _file_key(type_dir, path):
+    """Component name of a source file: folder/Name for foldered types,
+    Type.Record for custom metadata, Name otherwise."""
+    rel = os.path.relpath(path, type_dir)
+    if rel.endswith("-meta.xml"):
+        rel = rel[: -len("-meta.xml")]
+    head, tail = os.path.split(rel)
+    if "." in tail:
+        tail = tail[: tail.rindex(".")]
+    return os.path.join(head, tail) if head else tail
+
+
 def deploy_phased(staging, alias, run_dir, sf, log, max_apex_rounds=12):
     """Returns (failures, removed_apex) where failures maps Type:Name to its
     problems and removed_apex maps a class/trigger name to the reason it was
-    left out."""
+    left out.
+
+    A deploy only counts when Salesforce reports Succeeded or SucceededPartial.
+    A Failed deploy commits nothing, even with --ignore-errors: every component
+    it lists as deployed is rolled back. So each phase leaves failing
+    components out and deploys again until a deploy commits."""
     failures = {}
     step = 0
+    parked_dir = os.path.join(run_dir, "left-out")
+    os.makedirs(parked_dir, exist_ok=True)
 
     def run(label, args):
         nonlocal step
-        step += 1
-        log(f"Deploy {step}: {label}")
-        doc = sf(["project", "deploy", "start", "--target-org", alias, *args, "--ignore-errors",
-                  "--ignore-conflicts", "--test-level", "NoTestRun", "--wait", "180"], staging)
-        with open(os.path.join(run_dir, f"deploy-{step}.json"), "w") as fh:
-            json.dump(doc, fh)
-        details = (doc.get("result") or {}).get("details") or {}
-        fails, succ = _component_lists(details)
+        for attempt in range(1, 4):
+            step += 1
+            log(f"Deploy {step}: {label}" + (f" (attempt {attempt})" if attempt > 1 else ""))
+            doc = sf(["project", "deploy", "start", "--target-org", alias, *args, "--ignore-errors",
+                      "--ignore-conflicts", "--test-level", "NoTestRun", "--wait", "180"], staging)
+            with open(os.path.join(run_dir, f"deploy-{step}.json"), "w") as fh:
+                json.dump(doc, fh)
+            result = doc.get("result") or {}
+            if result.get("status") or not TRANSIENT.search(json.dumps(doc)[:4000]):
+                break
+            log(f"  connection error, sending the deploy again in 60s: {(doc.get('message') or '')[:200]}")
+            time.sleep(60)
+        result = doc.get("result") or {}
+        status = result.get("status")
+        if not status and re.search(r"No source-backed components|NothingToDeploy", json.dumps(doc)[:2000]):
+            log("  nothing left to deploy")
+            return [], [], True
+        if not status:
+            raise RuntimeError(f"deploy returned no result: {json.dumps(doc)[:1500]}")
+        fails, succ = _component_lists(result.get("details") or {})
         ok = [s for s in succ if s.get("componentType") and s.get("fullName") != "package.xml"]
-        log(f"  {len(ok)} deployed, {len(fails)} failed")
-        return doc, fails, ok
+        committed = status in COMMITTED
+        log(f"  {status}: {len(ok)} {'deployed' if committed else 'would deploy (rolled back)'}, {len(fails)} failed")
+        return fails, ok, committed
 
-    def record(fails, ok):
-        for s in ok:
-            failures.pop(f"{s.get('componentType')}:{s.get('fullName')}", None)
+    def record(fails, ok, committed):
+        if committed:
+            for s in ok:
+                failures.pop(f"{s.get('componentType')}:{s.get('fullName')}", None)
         for f in fails:
             failures.setdefault(f"{f.get('componentType')}:{f.get('fullName')}", []).insert(0, f.get("problem", ""))
 
-    # 1. schema and data metadata. An object deploys as one component with its
-    # fields, rules and record types, so a failing child keeps the whole object
-    # out. Remove each failing child file and redeploy until objects go in.
-    child_dirs = {"CustomField": "fields", "ValidationRule": "validationRules", "RecordType": "recordTypes",
-                  "BusinessProcess": "businessProcesses", "FieldSet": "fieldSets", "SharingReason": "sharingReasons",
-                  "Index": "indexes", "ListView": "listViews", "WebLink": "webLinks", "CompactLayout": "compactLayouts"}
-    dropped_children = {}
-    parked_schema = os.path.join(run_dir, "schema-left-out")
-    os.makedirs(parked_schema, exist_ok=True)
-    # Failures a later round cannot fix: missing package namespaces, org
-    # limits, and setup records (users, groups, roles) a scratch org lacks.
-    hard = re.compile(r"namespace|maximum|exceeds|only \d+ are allowed|no User named|no Group named|no Role named|"
-                      r"global picklist cannot be resolved|Global value set|not available in this organization", re.I)
-    soft_parked = {}   # full name -> (parked path, original path, problem)
+    def move(src):
+        dst = os.path.join(parked_dir, os.path.relpath(src, staging))
+        os.makedirs(os.path.dirname(dst), exist_ok=True)
+        shutil.move(src, dst)
+        return (src, dst)
 
     def park(f):
-        typ, full = f.get("componentType"), f.get("fullName") or ""
-        obj, child = full.split(".", 1)
-        for base, dirs, files in os.walk(staging):
-            if os.path.basename(base) == child_dirs[typ] and os.path.basename(os.path.dirname(base)) == obj:
-                for fn in files:
-                    if fn.split(".")[0] == child:
-                        src = os.path.join(base, fn)
-                        dst = os.path.join(parked_schema, f"{obj}.{fn}")
-                        shutil.move(src, dst)
-                        return src, dst
-        return None, None
+        """Leave one failing component out of the next deploy. Returns a list
+        of (original, parked) paths that can be moved back, [] when the
+        component was fixed or removed in place, or None when it was not
+        found."""
+        typ, full, problem = f.get("componentType"), f.get("fullName") or "", f.get("problem") or ""
+        if typ in OBJECT_CHILD_DIRS and "." in full:
+            obj, child = full.split(".", 1)
+            for base, _, files in os.walk(staging):
+                if os.path.basename(base) == OBJECT_CHILD_DIRS[typ] and os.path.basename(os.path.dirname(base)) == obj:
+                    hits = [os.path.join(base, fn) for fn in files if fn.split(".")[0] == child]
+                    if hits:
+                        return [move(p) for p in hits]
+            return None
+        if typ == "CustomObject":
+            for base, dirs, _ in os.walk(staging):
+                if os.path.basename(base) == "objects" and full in dirs:
+                    obj_dir = os.path.join(base, full)
+                    meta = os.path.join(obj_dir, f"{full}.object-meta.xml")
+                    if "recordTypeTrackHistory" in problem and os.path.exists(meta):
+                        # History tracking of record type changes; no Apex-visible effect.
+                        text = open(meta, encoding="utf-8").read()
+                        new = _strip_tags(text, ["recordTypeTrackHistory"])
+                        if new != text:
+                            open(meta, "w", encoding="utf-8").write(new)
+                            return []
+                    if full.endswith(("__c", "__mdt", "__e", "__b", "__x")):
+                        return [move(obj_dir)]
+                    return [move(meta)] if os.path.exists(meta) else None
+            return None
+        if typ in XML_CHILD_TYPES and "." in full:
+            folder, tag = XML_CHILD_TYPES[typ]
+            parent, child = full.split(".", 1)
+            if typ == "CustomLabel":
+                parent, child = "CustomLabels", full
+            for path in _files(staging, "-meta.xml"):
+                if os.path.basename(os.path.dirname(path)) == folder and os.path.basename(path).split(".")[0] == parent:
+                    text = open(path, encoding="utf-8").read()
+                    pat = rf"\s*<{tag}>(?:(?!</{tag}>).)*?<fullName>{re.escape(child)}</fullName>.*?</{tag}>"
+                    new = re.sub(pat, "", text, count=1, flags=re.S)
+                    if new != text:
+                        open(path, "w", encoding="utf-8").write(new)
+                        return []
+            return None
+        if typ in FILE_TYPE_DIRS:
+            folder = FILE_TYPE_DIRS[typ]
+            for base, dirs, _ in os.walk(staging):
+                if os.path.basename(base) != folder or os.path.basename(os.path.dirname(base)) == "objects":
+                    continue
+                if typ == "StaticResource" and full in dirs:
+                    hits = [os.path.join(base, full)] + [p for p in _files(base, "-meta.xml") if _file_key(base, p) == full]
+                    return [move(p) for p in hits if os.path.exists(p)]
+                hits = [p for p in _files(base, "") if _file_key(base, p) == full]
+                if hits:
+                    return [move(p) for p in hits]
+            return None
+        return None
 
-    restored_once = False
-    for rnd in range(1, 9):
-        dirs1 = _type_dirs(staging, PHASE1)
-        if not dirs1:
-            break
-        _, fails, ok = run(f"schema and data metadata, round {rnd}", sum((["--source-dir", d] for d in dirs1), []))
-        record(fails, ok)
-        moved = 0
-        for f in fails:
-            typ, full = f.get("componentType"), f.get("fullName") or ""
-            if typ not in child_dirs or "." not in full:
-                continue
-            src, dst = park(f)
-            if not src:
-                continue
-            moved += 1
-            problem = f.get("problem", "")
-            if hard.search(problem):
-                dropped_children[full] = problem
-            else:
-                soft_parked[full] = (dst, src, problem)
-        log(f"  parked {moved} failing object children ({len(soft_parked)} to retry once their dependencies exist)")
-        if moved == 0:
-            # Objects went in. Bring back the children that failed only on
-            # deploy order and try them once more.
-            if soft_parked and not restored_once:
-                for full, (dst, src, _) in soft_parked.items():
-                    shutil.move(dst, src)
-                log(f"  restoring {len(soft_parked)} order-dependent children for another round")
-                soft_parked = {}
-                restored_once = True
-                continue
-            break
-    for full, (_, _, problem) in soft_parked.items():
-        dropped_children[full] = problem
+    def sources(dirs):
+        return sum((["--source-dir", d] for d in dirs), [])
+
+    def converge(label, type_names, strict, max_rounds=10):
+        """Deploy these folders until a deploy commits. A round that does not
+        commit leaves out every failing component. After the first commit, the
+        components left out for a reason a later round can fix come back once.
+        Returns {Type:Name: problem} for what stayed out."""
+        soft, hard, restored, retried = {}, {}, False, False
+        for rnd in range(1, max_rounds + 1):
+            dirs = _type_dirs(staging, type_names)
+            if not dirs:
+                break
+            fails, ok, committed = run(f"{label}, round {rnd}", sources(dirs))
+            record(fails, ok, committed)
+            if committed:
+                if soft and not restored:
+                    for _, (moves, _) in soft.items():
+                        for src, dst in reversed(moves):
+                            shutil.move(dst, src)
+                    log(f"  committed; bringing back {len(soft)} components left out for order or dependency reasons")
+                    soft, restored = {}, True
+                    continue
+                left = sorted({f"{f.get('componentType')}:{f.get('fullName')}" for f in fails if f.get("componentType")})
+                if left and not retried:
+                    retried = True
+                    fails2, ok2, committed2 = run(f"{label}, retry {len(left)} failed components",
+                                                  sum((["--metadata", k] for k in left), []))
+                    record(fails2, ok2, committed2)
+                break
+            moved, unfound = 0, []
+            for f in fails:
+                key = f"{f.get('componentType')}:{f.get('fullName')}"
+                if key in soft or key in hard:
+                    continue
+                res = park(f)
+                if res is None:
+                    unfound.append(f"{key}: {(f.get('problem') or '')[:120]}")
+                    continue
+                moved += 1
+                if res:
+                    problem = f.get("problem") or ""
+                    is_hard = HARD.search(problem) and not problem.startswith("Custom metadata type")
+                    (hard if restored or is_hard else soft)[key] = (res, problem)
+            log(f"  not committed; left out {moved} failing components ({len(soft)} to bring back after a commit)"
+                + (f"; {len(unfound)} not found in staging" if unfound else ""))
+            if moved == 0:
+                msg = f"{label}: deploy did not commit and no failing component could be left out: {unfound[:10]}"
+                if strict:
+                    raise RuntimeError(msg)
+                log("  warning: " + msg)
+                break
+        else:
+            msg = f"{label}: no committed deploy after {max_rounds} rounds"
+            if strict:
+                raise RuntimeError(msg)
+            log("  warning: " + msg)
+        out = {k: p for k, (_, p) in {**soft, **hard}.items()}
+        for k, p in out.items():
+            failures.setdefault(k, [p])
+        return out
+
+    # 1. schema and data metadata
+    schema_out = converge("schema and data metadata", PHASE1, strict=True)
     with open(os.path.join(run_dir, "schema-left-out.json"), "w") as fh:
-        json.dump(dropped_children, fh, indent=1)
+        json.dump(schema_out, fh, indent=1)
 
-    # 2. Apex, pruned until it compiles
-    removed = {}
-    parked = os.path.join(run_dir, "apex-left-out")
-    os.makedirs(parked, exist_ok=True)
-    for rnd in range(1, max_apex_rounds + 1):
-        dirs2 = _type_dirs(staging, PHASE2)
-        if not dirs2:
-            break
-        _, fails, ok = run(f"Apex round {rnd}", sum((["--source-dir", d] for d in dirs2), []))
-        record(fails, ok)
-        apex_fails = [f for f in fails if f.get("componentType") in ("ApexClass", "ApexTrigger", "ApexPage", "ApexComponent")]
-        if not apex_fails:
-            break
-        # A failed compile also lists unrelated classes with the first page
-        # error and no line number. Only remove components with a real compile
-        # error (a line number) and failing pages or components.
-        real = [f for f in apex_fails if f.get("lineNumber") or f.get("componentType") in ("ApexPage", "ApexComponent")]
-        if not real:
-            real = apex_fails
-        apex_fails = real
-        moved = 0
-        for f in apex_fails:
-            name, typ = f.get("fullName"), f.get("componentType")
-            ext = {"ApexClass": ".cls", "ApexTrigger": ".trigger", "ApexPage": ".page", "ApexComponent": ".component"}[typ]
-            for path in list(_files(staging, ext)):
-                if os.path.basename(path)[: -len(ext)] == name:
-                    for p in (path, path + "-meta.xml"):
-                        if os.path.exists(p):
-                            shutil.move(p, os.path.join(parked, os.path.basename(p)))
-                    removed.setdefault(name, f.get("problem", ""))
-                    moved += 1
-        log(f"  left out {moved} Apex files that failed; redeploying the rest")
-        if moved == 0:
-            break
+    # 2. Apex, pruned by root cause until it compiles
+    removed = _deploy_apex(staging, run, record, move, log, max_apex_rounds)
 
-    # 3. everything else, then one retry of what failed in this phase
-    dirs3 = _type_dirs(staging, {d for d in os.listdir(os.path.join(staging, _pkg_root(staging)))} - set(PHASE1) - set(PHASE2))
-    if dirs3:
-        _, fails, ok = run("Flows, workflows, permission sets and the rest", sum((["--source-dir", d] for d in dirs3), []))
-        record(fails, ok)
-        retry = sorted({f"{f.get('componentType')}:{f.get('fullName')}" for f in fails if f.get("componentType")})
-        if retry:
-            _, fails2, ok2 = run(f"retry {len(retry)} failed components", sum((["--metadata", k] for k in retry), []))
-            record(fails2, ok2)
+    # 3. everything else
+    root = os.path.join(staging, _pkg_root(staging))
+    rest = sorted(set(os.listdir(root)) - set(PHASE1) - set(PHASE2))
+    if rest:
+        converge("Flows, workflows, permission sets and the rest", rest, strict=False)
     return failures, removed
+
+
+CASCADE = [
+    re.compile(r"^Invalid type: (?:Schema\.)?(\w+)"),
+    re.compile(r"^Variable does not exist: (\w+)"),
+    re.compile(r"^Apex class '(\w+)' does not exist"),
+    re.compile(r"^Method does not exist or incorrect signature: .* from the type (\w+)"),
+    re.compile(r"^Page (\w+) does not exist"),
+    re.compile(r"^Component c:(\w+) does not exist"),
+]
+BROADCAST = [
+    (re.compile(r"^Page (\w+) does not exist"), lambda n: re.compile(rf"\bPage\.{n}\b", re.I), (".cls", ".trigger")),
+    (re.compile(r"^Component c:(\w+) does not exist"), lambda n: re.compile(rf"<c:{n}\b", re.I), (".page", ".component")),
+    (re.compile(r"^(\w+) does not exist"), lambda n: re.compile(rf"\b{n}\b", re.I), (".cls", ".trigger", ".page", ".component")),
+]
+
+
+def _deploy_apex(staging, run, record, move, log, max_rounds):
+    """Salesforce compiles every class in a deploy together. When one class
+    fails, classes that use it fail too ("Invalid type", "Variable does not
+    exist"), and a class can be listed with another file's error and no line
+    number. Only the root causes are left out each round: components with an
+    error of their own, and the files that actually reference a missing page,
+    component or object."""
+    removed = {}
+    for rnd in range(1, max_rounds + 1):
+        dirs = _type_dirs(staging, PHASE2)
+        if not dirs:
+            break
+        fails, ok, committed = run(f"Apex round {rnd}", sum((["--source-dir", d] for d in dirs), []))
+        record(fails, ok, committed)
+        apex_fails = [f for f in fails if f.get("componentType") in APEX_EXT]
+        if not apex_fails and committed:
+            break
+        if not apex_fails:
+            raise RuntimeError(f"Apex round {rnd} did not commit and listed no Apex failure")
+        failing = {f.get("fullName") for f in apex_fails}
+        files = {}
+        for typ, ext in APEX_EXT.items():
+            for path in _files(staging, ext):
+                files[(typ, os.path.basename(path)[: -len(ext)])] = path
+
+        def is_cascade(f):
+            problem = f.get("problem") or ""
+            for pat in CASCADE:
+                m = pat.match(problem)
+                if m and m.group(1) in failing and m.group(1) != f.get("fullName"):
+                    return True
+            return False
+
+        roots = {}
+        broadcast = {}
+        def own_error(f):
+            # A class or trigger listed without a line number carries another
+            # file's error, not its own.
+            return bool(f.get("lineNumber")) or f.get("componentType") in ("ApexPage", "ApexComponent")
+
+        for f in apex_fails:
+            key = (f.get("componentType"), f.get("fullName"))
+            if not own_error(f):
+                broadcast.setdefault(f.get("problem") or "", set()).add(key)
+            elif not is_cascade(f):
+                roots.setdefault(key, f.get("problem") or "")
+        # A problem with no line number on a class names something missing;
+        # find the files that reference it.
+        for problem in broadcast:
+            for pat, ref, exts in BROADCAST:
+                m = pat.match(problem)
+                if not m:
+                    continue
+                rx = ref(m.group(1))
+                for (typ, name), path in files.items():
+                    if path.endswith(exts) and rx.search(open(path, encoding="utf-8", errors="replace").read()):
+                        roots.setdefault((typ, name), problem)
+                break
+        # A class that fails only because of a component being left out this
+        # round cannot compile next round either, so it goes too.
+        names = {n for _, n in roots}
+        grew = True
+        while grew:
+            grew = False
+            for f in apex_fails:
+                key = (f.get("componentType"), f.get("fullName"))
+                if key in roots or not own_error(f):
+                    continue
+                for pat in CASCADE:
+                    m = pat.match(f.get("problem") or "")
+                    if m and m.group(1) in names:
+                        roots[key] = f"depends on {m.group(1)}, which was left out: {f.get('problem')}"
+                        names.add(key[1])
+                        grew = True
+                        break
+        if not roots:
+            # Only cascades left: a dependency cycle. Leave out the classes
+            # with a line-numbered error.
+            roots = {(f.get("componentType"), f.get("fullName")): f.get("problem") or ""
+                     for f in apex_fails if f.get("lineNumber")}
+        moved = 0
+        for (typ, name), problem in sorted(roots.items()):
+            path = files.get((typ, name))
+            if not path:
+                continue
+            for p in (path, path + "-meta.xml"):
+                if os.path.exists(p):
+                    move(p)
+            removed.setdefault(name, problem)
+            moved += 1
+        log(f"  left out {moved} Apex root-cause files of {len(failing)} failing; redeploying the rest")
+        if moved == 0:
+            log("  warning: no Apex root cause found; stopping Apex rounds")
+            break
+    return removed
 
 
 def _pkg_root(staging):
