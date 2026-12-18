@@ -29,7 +29,7 @@ test("dev server helpers share successful builds while isolating server state", 
   t.mock.method(childProcess, "spawnSync", (command, args, options) => {
     assert.equal(command, "go");
     assert.deepEqual(args.slice(0, 2), ["build", "-o"]);
-    assert.equal(args[3], "./cmd/glade");
+    assert.equal(args[3], "./cmd/localforce");
     assert.equal(options.cwd, repoRoot);
     const binary = args[2];
     builds.push(binary);

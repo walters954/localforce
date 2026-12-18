@@ -120,7 +120,7 @@ func paymentGateNamed(t *testing.T, run testreport.Run, class string) (string, s
 			if c.Problem != nil && (c.Status == testreport.StatusFail || c.Status == testreport.StatusRuntimeError) {
 				return "Exception", c.Problem.Type + ": " + c.Problem.NativeResultMessage()
 			}
-			t.Fatalf("Glade test status %s (%+v)", c.Status, c.Problem)
+			t.Fatalf("localforce test status %s (%+v)", c.Status, c.Problem)
 		}
 	}
 	t.Fatalf("Glade did not report %s.probe", class)

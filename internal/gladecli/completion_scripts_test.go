@@ -14,9 +14,9 @@ func TestRunCompletionShells(t *testing.T) {
 		shell string
 		want  []string
 	}{
-		{"bash", []string{"# bash completion for glade", "complete -F _glade_completion glade"}},
-		{" ZSH ", []string{"#compdef glade", "_describe -t commands 'glade commands' commands", "'*:file:_files'"}},
-		{"fish", []string{"complete -c glade"}},
+		{"bash", []string{"# bash completion for localforce", "complete -F _localforce_completion localforce"}},
+		{" ZSH ", []string{"#compdef localforce", "_describe -t commands 'localforce commands' commands", "'*:file:_files'"}},
+		{"fish", []string{"complete -c localforce"}},
 	}
 	for _, tt := range tests {
 		var buf bytes.Buffer
@@ -39,7 +39,7 @@ func TestRunCompletionShells(t *testing.T) {
 
 func TestRunCompletionRejectsBadArguments(t *testing.T) {
 	var buf bytes.Buffer
-	if err := runCompletion(nil, &buf); err == nil || !strings.Contains(err.Error(), "usage: glade completion") {
+	if err := runCompletion(nil, &buf); err == nil || !strings.Contains(err.Error(), "usage: localforce completion") {
 		t.Fatalf("no args: %v", err)
 	}
 	if err := runCompletion([]string{"bash", "zsh"}, &buf); err == nil {

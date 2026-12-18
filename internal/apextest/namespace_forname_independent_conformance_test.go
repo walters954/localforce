@@ -141,7 +141,7 @@ func TestNamespaceForNameIndependentNativeConformance(t *testing.T) {
 				org := orgFromIndex(index)
 				org.APIVersion = api
 				runner := newConformanceRunner(t, index, conformanceRunnerOptions{LinkProject: true, Org: &org})
-				// Like glade exec: anonymous Apex runs in the org's namespace.
+				// Like localforce exec: anonymous Apex runs in the org's namespace.
 				result, err := runner.execute(program, func(m *vm.VM) { m.SetCurrentNamespace(org.Namespace) })
 				if err != nil {
 					t.Fatalf("anonymous %s: execution error %v", api, err)

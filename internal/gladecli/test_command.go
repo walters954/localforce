@@ -187,7 +187,7 @@ func runTestWithProgress(ctx context.Context, args []string, w io.Writer, progre
 	var perfSnapshot apextest.PerfCounters
 	var historyWriteNS int64
 	var perfExecution runPerfExecution
-	parsed, err := flagparse.New("glade test").
+	parsed, err := flagparse.New("localforce test").
 		String("project", "p").
 		String("filter", "f").
 		String("class", "").
@@ -1719,7 +1719,7 @@ func selectorFailureRun(name, message, detail string) testreport.Run {
 	}
 }
 
-// nativeTestResultRows returns the "tests" rows of glade test --json. Each
+// nativeTestResultRows returns the "tests" rows of localforce test --json. Each
 // row is one native test result, so its message has the native result length.
 // The envelope's "data" run and every saved artifact keep the full message.
 func nativeTestResultRows(result testreport.Run) []map[string]any {
@@ -2695,7 +2695,7 @@ func runTopSlowClasses(result testreport.Run, limit int) []runPerfClass {
 	return classes
 }
 
-// applyTestMemoryLimits sets a default soft memory ceiling for `glade test`
+// applyTestMemoryLimits sets a default soft memory ceiling for `localforce test`
 // so the runtime returns memory under pressure instead of growing without
 // bound on the long-tail of a clone-heavy workload. Honours an existing
 // GOMEMLIMIT environment variable: if the user set one, the runtime will
@@ -2789,5 +2789,5 @@ func writeTestOrgSetupHint(w io.Writer, args []string, result testreport.Run) {
 			fmt.Fprintln(w, "  "+line)
 		}
 	}
-	fmt.Fprintln(w, "Run glade doctor for the evidence.")
+	fmt.Fprintln(w, "Run localforce doctor for the evidence.")
 }

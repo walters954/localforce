@@ -513,7 +513,7 @@ func printDevVFHelp(w io.Writer) {
 Start a local Visualforce preview development server with hot reload.
 
 Usage:
-  glade dev vf [--project <root>] [--port <port>|--addr <host:port>] [--ready-file <path>]
+  localforce dev vf [--project <root>] [--port <port>|--addr <host:port>] [--ready-file <path>]
 
 
 Listener and progress flags:
@@ -531,9 +531,9 @@ Preview feature:
   chrome, lifecycle, component-edge, getContent*, or PDF parity.
 
 Examples:
-  glade dev vf --project .
-  glade dev vf --port 8080
-  glade dev vf --addr 127.0.0.1:0 --ready-file /tmp/glade-vf-ready.json
+  localforce dev vf --project .
+  localforce dev vf --port 8080
+  localforce dev vf --addr 127.0.0.1:0 --ready-file /tmp/glade-vf-ready.json
 `)+"\n")
 }
 

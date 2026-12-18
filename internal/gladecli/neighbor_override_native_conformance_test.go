@@ -59,7 +59,7 @@ func testNeighborOverrides(t *testing.T, evidence string, probe int, sources map
 				}
 				var stdout, stderr bytes.Buffer
 				code := Run(context.Background(), []string{"exec", "--project", root, "--json", source}, &stdout, &stderr)
-				_, message, ok := strings.Cut(strings.TrimPrefix(stderr.String(), "glade: "), ": ")
+				_, message, ok := strings.Cut(strings.TrimPrefix(stderr.String(), "localforce: "), ": ")
 				if code == 0 || !ok || message != want+"\n" {
 					t.Fatalf("anonymous exit %d, diagnostics %q, want %q", code, stderr.String(), want)
 				}

@@ -30,7 +30,7 @@ func TestBuiltHelpMatchesAuthoritativeCheckedCommandCatalog(t *testing.T) {
 	live := parseBuiltCommandInventory(t, runBuiltGlade(t, bin, "help", "commands"))
 	checked := parseCompatibilityCommandCatalog(t, readRepoFile(t, root, "docs/COMPATIBILITY.md"))
 	if diff := diffStringSets(live, checked); diff != "" {
-		t.Fatalf("built `glade help commands` and docs/COMPATIBILITY.md command catalog differ:\n%s", diff)
+		t.Fatalf("built `localforce help commands` and docs/COMPATIBILITY.md command catalog differ:\n%s", diff)
 	}
 
 	for _, command := range siteCLIReferenceHeadingCommands(t, readRepoFile(t, root, "site/docs-src/reference/cli.md")) {
@@ -173,8 +173,8 @@ func TestAffectedSelectionClaimClassifier(t *testing.T) {
 
 func buildGladeForHelpContract(t *testing.T, root string) string {
 	t.Helper()
-	bin := filepath.Join(t.TempDir(), "glade")
-	cmd := exec.Command("go", "build", "-o", bin, "./cmd/glade")
+	bin := filepath.Join(t.TempDir(), "localforce")
+	cmd := exec.Command("go", "build", "-o", bin, "./cmd/localforce")
 	cmd.Dir = root
 	cmd.Env = append(os.Environ(), "GOMAXPROCS=2")
 	if output, err := cmd.CombinedOutput(); err != nil {
@@ -299,7 +299,7 @@ func parseBuiltHelpCommandPaths(t *testing.T, output string) []string {
 		switch section {
 		case "Usage":
 			fields := strings.Fields(line)
-			if len(fields) < 2 || fields[0] != "glade" {
+			if len(fields) < 2 || fields[0] != "localforce" {
 				continue
 			}
 			var command []string
@@ -337,7 +337,7 @@ func parseBuiltHelpCommandPaths(t *testing.T, output string) []string {
 func builtHelpRootCommand(output string) string {
 	for _, line := range strings.Split(output, "\n") {
 		fields := strings.Fields(line)
-		if len(fields) >= 2 && fields[0] == "glade" && helpCommandNamePattern.MatchString(fields[1]) {
+		if len(fields) >= 2 && fields[0] == "localforce" && helpCommandNamePattern.MatchString(fields[1]) {
 			return fields[1]
 		}
 	}

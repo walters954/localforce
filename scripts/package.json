@@ -1,7 +1,0 @@
-{
-  "name": "glade-release-scripts",
-  "private": true,
-  "dependencies": {
-    "wrangler": "4.171.0"
-  }
-}

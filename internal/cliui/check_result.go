@@ -19,7 +19,7 @@ type CheckResultInfo struct {
 
 func WriteCheckResult(w io.Writer, info CheckResultInfo) error {
 	t := NewTheme(w)
-	if _, err := fmt.Fprintln(w, "Glade check"); err != nil {
+	if _, err := fmt.Fprintln(w, "localforce check"); err != nil {
 		return err
 	}
 	if _, err := fmt.Fprintln(w); err != nil {
@@ -90,7 +90,7 @@ func WriteCheckResult(w io.Writer, info CheckResultInfo) error {
 	if _, err := fmt.Fprintln(w, "Try:"); err != nil {
 		return err
 	}
-	for _, step := range []string{"glade schema load --project .", "glade check --project ."} {
+	for _, step := range []string{"localforce schema load --project .", "localforce check --project ."} {
 		if _, err := fmt.Fprintln(w, "  "+step); err != nil {
 			return err
 		}

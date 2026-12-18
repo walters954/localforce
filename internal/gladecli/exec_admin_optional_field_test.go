@@ -15,7 +15,7 @@ import (
 	"github.com/glade-sh/glade/internal/storage"
 )
 
-// glade exec runs anonymous Apex as the default administrator. Without a field
+// localforce exec runs anonymous Apex as the default administrator. Without a field
 // grant an ordinary custom field is invisible to it: static references do not
 // compile and describe omits the field (native admin_optional_field_api_matrix
 // anonStatic*/anon* rows at 62.0-68.0). An Admin.profile field grant makes it

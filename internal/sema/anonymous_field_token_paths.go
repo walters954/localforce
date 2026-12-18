@@ -9,7 +9,7 @@ import (
 
 // semaAnonymousMissingCustomFieldTokenPath reports the native message for an
 // execute-anonymous field token path whose custom field the object does not
-// have in the anonymous view. glade exec removes custom fields the running
+// have in the anonymous view. localforce exec removes custom fields the running
 // administrator has no grant on (WithoutAnonymousHiddenFields), so a missing
 // field here is either absent or hidden. Native qualified_receivers
 // compile.tsv (anonymous, Flag__c deployed with no field grant, API 62.0 and

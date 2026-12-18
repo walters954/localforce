@@ -10,7 +10,7 @@ import (
 	"testing"
 )
 
-// The anonymous rows of setup_insert_row_refusal/org.tsv, through glade exec.
+// The anonymous rows of setup_insert_row_refusal/org.tsv, through localforce exec.
 // internal/apextest runs the isTest rows.
 func TestRunExecSetupInsertRowRefusalNativeConformance(t *testing.T) {
 	fixture := filepath.Join("..", "apextest", "testdata", "conformance", "setup_insert_row_refusal")

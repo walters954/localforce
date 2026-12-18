@@ -76,7 +76,7 @@ func runPluginsList(ctx context.Context, args []string, stdout io.Writer, config
 	if err := ctx.Err(); err != nil {
 		return err
 	}
-	jsonOut, err := parseJSONOnlyFlag("glade plugins list", args, stdout)
+	jsonOut, err := parseJSONOnlyFlag("localforce plugins list", args, stdout)
 	if err != nil {
 		return err
 	}
@@ -252,7 +252,7 @@ func runPluginsLink(ctx context.Context, args []string, stdout io.Writer, config
 		}
 	}
 	if executable == "" {
-		return flagparse.UsageError("usage: glade plugins link --exec <plugin-executable>")
+		return flagparse.UsageError("usage: localforce plugins link --exec <plugin-executable>")
 	}
 	plugin, err := pluginhost.NewStore(config.storeRoot).LinkExecutable(ctx, executable, "link:"+executable)
 	if err != nil {
@@ -315,7 +315,7 @@ func parsePluginsInstallArgs(args []string, w io.Writer) (pluginsInstallOptions,
 		}
 	}
 	if opts.target == "" {
-		return opts, flagparse.UsageError("usage: glade plugins install <plugin-name-or-archive> [--registry <url>] [--sha256 <hash>] [--yes]")
+		return opts, flagparse.UsageError("usage: localforce plugins install <plugin-name-or-archive> [--registry <url>] [--sha256 <hash>] [--yes]")
 	}
 	opts.progressMode = progressModeForFlags(false, progress, progressJSON, noProgress)
 	return opts, nil
@@ -415,7 +415,7 @@ func runPluginsAvailable(ctx context.Context, args []string, stdout, stderr io.W
 		return err
 	}
 	if len(filtered) != 0 {
-		return flagparse.UsageError("usage: glade plugins available")
+		return flagparse.UsageError("usage: localforce plugins available")
 	}
 	return runPluginsSearchWithMode(ctx, nil, stdout, stderr, progressMode, config)
 }
@@ -430,7 +430,7 @@ func runPluginsSearch(ctx context.Context, args []string, stdout, stderr io.Writ
 
 func runPluginsSearchWithMode(ctx context.Context, args []string, stdout, stderr io.Writer, progressMode cliui.ProgressMode, config pluginsCommandConfig) error {
 	if len(args) > 1 {
-		return flagparse.UsageError("usage: glade plugins search [query]")
+		return flagparse.UsageError("usage: localforce plugins search [query]")
 	}
 	query := ""
 	if len(args) == 1 {
@@ -469,7 +469,7 @@ func runPluginsInfo(ctx context.Context, args []string, stdout, stderr io.Writer
 		return err
 	}
 	if len(args) != 1 {
-		return flagparse.UsageError("usage: glade plugins info <name>")
+		return flagparse.UsageError("usage: localforce plugins info <name>")
 	}
 	ref, err := pluginhost.ParsePluginRef(args[0])
 	if err != nil {
@@ -513,16 +513,16 @@ func formatPluginRegistryFetchError(registryURL string, err error) error {
 	if registryURL != pluginhost.DefaultRegistryURL {
 		return err
 	}
-	return fmt.Errorf("default plugin registry is in preview and is not reachable at %s; set GLADE_PLUGIN_REGISTRY_URL for a configured registry, install a direct archive, or run `glade plugins link --exec <path>` for a local plugin; detail: %w", registryURL, err)
+	return fmt.Errorf("default plugin registry is in preview and is not reachable at %s; set GLADE_PLUGIN_REGISTRY_URL for a configured registry, install a direct archive, or run `localforce plugins link --exec <path>` for a local plugin; detail: %w", registryURL, err)
 }
 
 func runPluginsRemove(args []string, stdout io.Writer, config pluginsCommandConfig) error {
-	args, err := parseJSONOnlyFlags("glade plugins remove", args, stdout)
+	args, err := parseJSONOnlyFlags("localforce plugins remove", args, stdout)
 	if err != nil {
 		return err
 	}
 	if len(args) != 1 {
-		return flagparse.UsageError("usage: glade plugins remove <plugin-name>")
+		return flagparse.UsageError("usage: localforce plugins remove <plugin-name>")
 	}
 	if err := pluginhost.NewStore(config.storeRoot).Remove(args[0]); err != nil {
 		return err
@@ -532,12 +532,12 @@ func runPluginsRemove(args []string, stdout io.Writer, config pluginsCommandConf
 }
 
 func runPluginsWhich(args []string, stdout io.Writer, config pluginsCommandConfig) error {
-	args, err := parseJSONOnlyFlags("glade plugins which", args, stdout)
+	args, err := parseJSONOnlyFlags("localforce plugins which", args, stdout)
 	if err != nil {
 		return err
 	}
 	if len(args) != 1 {
-		return flagparse.UsageError("usage: glade plugins which <command>")
+		return flagparse.UsageError("usage: localforce plugins which <command>")
 	}
 	state, err := pluginhost.NewStore(config.storeRoot).ReadInstalled()
 	if err != nil {
@@ -553,7 +553,7 @@ func runPluginsWhich(args []string, stdout io.Writer, config pluginsCommandConfi
 }
 
 func runPluginsDoctor(ctx context.Context, args []string, stdout, stderr io.Writer, config pluginsCommandConfig) error {
-	jsonOut, progressMode, err := parseJSONProgressFlags("glade plugins doctor", args, stdout)
+	jsonOut, progressMode, err := parseJSONProgressFlags("localforce plugins doctor", args, stdout)
 	if err != nil {
 		return err
 	}

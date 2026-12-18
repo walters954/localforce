@@ -23,7 +23,7 @@ func TestNeighborPrivateOverrideNativeConformance(t *testing.T) {
 
 func TestPrivateSuperclassNeighborsNativeConformance(t *testing.T) {
 	const dir = "../sema/testdata/private_superclass_neighbors"
-	diagnosticPrefix := regexp.MustCompile(`^glade: GLADESEMA[0-9]+: [0-9]+:[0-9]+ `)
+	diagnosticPrefix := regexp.MustCompile(`^localforce: GLADESEMA[0-9]+: [0-9]+:[0-9]+ `)
 	rows := readSemaNativeTSV(t, dir, "org.tsv")
 	// The original captures at 52, 59–62, 64 and 67 covered subsets of the five routes.
 	want := map[string]bool{}

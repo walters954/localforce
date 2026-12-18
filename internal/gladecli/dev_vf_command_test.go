@@ -186,7 +186,7 @@ func TestRunDevVFHelpUsesVisualforceHelp(t *testing.T) {
 	for _, want := range []string{
 		"Start a local Visualforce preview development server",
 		"Preview feature:",
-		"glade dev vf [--project <root>] [--port <port>|--addr <host:port>] [--ready-file <path>]",
+		"localforce dev vf [--project <root>] [--port <port>|--addr <host:port>] [--ready-file <path>]",
 		"--ready-file /tmp/glade-vf-ready.json",
 	} {
 		if !strings.Contains(got, want) {

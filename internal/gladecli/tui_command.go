@@ -13,7 +13,7 @@ func runTUI(ctx context.Context, args []string, stdout io.Writer, _ io.Writer) e
 	if err := ctx.Err(); err != nil {
 		return err
 	}
-	parsed, err := flagparse.New("glade tui").
+	parsed, err := flagparse.New("localforce tui").
 		Bool("json", "j").
 		String("project", "p").
 		String("db", "").
@@ -74,7 +74,7 @@ func runTUI(ctx context.Context, args []string, stdout io.Writer, _ io.Writer) e
 }
 
 func runTUIView(ctx context.Context, args []string, board tui.Board, stdout io.Writer, stderr io.Writer) error {
-	parsed, err := flagparse.New("glade tui alias").
+	parsed, err := flagparse.New("localforce tui alias").
 		Bool("json", "j").
 		Bool("ui", "").
 		String("project", "p").
@@ -137,7 +137,7 @@ func hasUIFlag(args []string) bool {
 }
 
 func writeTUIDryRun(w io.Writer, opts tui.AppOptions) error {
-	if _, err := fmt.Fprintln(w, "Glade TUI"); err != nil {
+	if _, err := fmt.Fprintln(w, "localforce TUI"); err != nil {
 		return err
 	}
 	if _, err := fmt.Fprintf(w, "project: %s\n", opts.ProjectRoot); err != nil {

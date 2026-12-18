@@ -73,7 +73,7 @@ func TestExecContactMaskPreservesInferredContactSchema(t *testing.T) {
 	t.Run("other object declared", checkQueries)
 	const read = "Contact person = new Contact(LastName = 'Probe');\nBoolean flag = person.DoNotCall;"
 	var stdout, stderr bytes.Buffer
-	if code := Run(t.Context(), []string{"exec", "--project", root, read}, &stdout, &stderr); code != 1 || stderr.String() != "glade: GLADESEMA021: 2:23 Variable does not exist: DoNotCall\n" {
+	if code := Run(t.Context(), []string{"exec", "--project", root, read}, &stdout, &stderr); code != 1 || stderr.String() != "localforce: GLADESEMA021: 2:23 Variable does not exist: DoNotCall\n" {
 		t.Errorf("withheld Contact field exited %d: %s", code, &stderr)
 	}
 }
@@ -96,12 +96,12 @@ func TestExecContactVisibilityWithRetrievedField(t *testing.T) {
 			want string
 		}{
 			{"fls_control_read", 0, ""},
-			{"fls_optout_read", 1, "glade: GLADESEMA021: 2:23 Variable does not exist: HasOptedOutOfEmail\n"},
-			{"fls_donotcall_read", 1, "glade: GLADESEMA021: 2:23 Variable does not exist: DoNotCall\n"},
-			{"fls_optout_write", 1, "glade: GLADESEMA021: 2:8 Variable does not exist: HasOptedOutOfEmail\n"},
-			{"fls_donotcall_ctor", 1, "glade: GLADESEMA027: 1:18 Field does not exist: DoNotCall on Contact\n"},
-			{"fls_optout_soql", 1, "glade: 1:24\nSELECT Id, HasOptedOutOfEmail FROM Contact\n           ^\nERROR at Row:1:Column:12\nNo such column 'HasOptedOutOfEmail' on entity 'Contact'. If you are attempting to use a custom field, be sure to append the '__c' after the custom field name. Please reference your WSDL or the describe call for the appropriate names.\n"},
-			{"fls_donotcall_soql", 1, "glade: 1:24\nSELECT Id, DoNotCall FROM Contact WHERE DoNotCall\n           ^\nERROR at Row:1:Column:12\nNo such column 'DoNotCall' on entity 'Contact'. If you are attempting to use a custom field, be sure to append the '__c' after the custom field name. Please reference your WSDL or the describe call for the appropriate names.\n"},
+			{"fls_optout_read", 1, "localforce: GLADESEMA021: 2:23 Variable does not exist: HasOptedOutOfEmail\n"},
+			{"fls_donotcall_read", 1, "localforce: GLADESEMA021: 2:23 Variable does not exist: DoNotCall\n"},
+			{"fls_optout_write", 1, "localforce: GLADESEMA021: 2:8 Variable does not exist: HasOptedOutOfEmail\n"},
+			{"fls_donotcall_ctor", 1, "localforce: GLADESEMA027: 1:18 Field does not exist: DoNotCall on Contact\n"},
+			{"fls_optout_soql", 1, "localforce: 1:24\nSELECT Id, HasOptedOutOfEmail FROM Contact\n           ^\nERROR at Row:1:Column:12\nNo such column 'HasOptedOutOfEmail' on entity 'Contact'. If you are attempting to use a custom field, be sure to append the '__c' after the custom field name. Please reference your WSDL or the describe call for the appropriate names.\n"},
+			{"fls_donotcall_soql", 1, "localforce: 1:24\nSELECT Id, DoNotCall FROM Contact WHERE DoNotCall\n           ^\nERROR at Row:1:Column:12\nNo such column 'DoNotCall' on entity 'Contact'. If you are attempting to use a custom field, be sure to append the '__c' after the custom field name. Please reference your WSDL or the describe call for the appropriate names.\n"},
 		} {
 			t.Run(api+"/"+tc.id, func(t *testing.T) {
 				source, err := os.ReadFile(filepath.Join(fixture, "anonymous", tc.id+".apex"))

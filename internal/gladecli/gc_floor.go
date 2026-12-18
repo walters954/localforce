@@ -8,7 +8,7 @@ import (
 	"time"
 )
 
-// testGCFloorBytes is the heap size below which a standalone `glade test`
+// testGCFloorBytes is the heap size below which a standalone `localforce test`
 // process does not start a collection. A cold test process builds its org and
 // class catalog from nothing and the live heap climbs from a few MiB to several
 // hundred. With the default collector target every doubling is a full mark of
@@ -35,7 +35,7 @@ const (
 
 var testGCFloorEnabled bool
 
-// EnableTestGCFloor marks the process as a standalone `glade test` candidate.
+// EnableTestGCFloor marks the process as a standalone `localforce test` candidate.
 // It starts nothing: runTest installs the floor only on the route that runs
 // tests in this process. An explicit GOGC always wins. Library callers and test
 // binaries never call it and keep the runtime default.

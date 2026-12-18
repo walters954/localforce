@@ -109,7 +109,7 @@ func TestDataWeaveToolchainCLIInstalledJSON(t *testing.T) {
 	var stderr bytes.Buffer
 	args := []string{"test", "--project", project, "--class", "TypedCsvTransformTest", "--no-progress", "--no-cache", "--no-serve", "--json"}
 	if code := Run(context.Background(), args, &output, &stderr); code != 0 {
-		t.Fatalf("glade test exit=%d, stdout=%s stderr=%s", code, output.String(), stderr.String())
+		t.Fatalf("localforce test exit=%d, stdout=%s stderr=%s", code, output.String(), stderr.String())
 	}
 	var report struct {
 		Data struct {
@@ -133,10 +133,10 @@ func TestDataWeaveToolchainCLIOptionalForCheckTestAndExec(t *testing.T) {
 	if err := copySelectionFixture(fixture, project); err != nil {
 		t.Fatal(err)
 	}
-	const install = "glade toolchain install dataweave"
+	const install = "localforce toolchain install dataweave"
 	if warnings := checkDataWeaveToolchainWarnings(t, project); len(warnings) != 1 ||
 		warnings[0].Severity != diagnostic.Warning || !strings.Contains(warnings[0].Message, install) ||
-		!strings.Contains(warnings[0].Message, "glade toolchain status dataweave") {
+		!strings.Contains(warnings[0].Message, "localforce toolchain status dataweave") {
 		t.Fatalf("unavailable toolchain warnings: %+v", warnings)
 	}
 	writeTestFile(t, filepath.Join(project, "force-app/main/default/classes/OrdinaryApexTest.cls"), `
@@ -149,7 +149,7 @@ private class OrdinaryApexTest {
 	var stdout, stderr bytes.Buffer
 	args := []string{"test", "--project", project, "--no-progress", "--no-cache", "--no-serve", "--json"}
 	if code := Run(context.Background(), args, &stdout, &stderr); code != 1 {
-		t.Fatalf("glade test exit=%d, stdout=%s stderr=%s", code, stdout.String(), stderr.String())
+		t.Fatalf("localforce test exit=%d, stdout=%s stderr=%s", code, stdout.String(), stderr.String())
 	}
 	var report struct {
 		Data struct {
@@ -170,14 +170,14 @@ private class OrdinaryApexTest {
 	stderr.Reset()
 	args = []string{"exec", "--project", project, "System.assertEquals(2, 1 + 1);"}
 	if code := Run(context.Background(), args, &stdout, &stderr); code != 0 {
-		t.Fatalf("ordinary glade exec exit=%d: %s", code, stderr.String())
+		t.Fatalf("ordinary localforce exec exit=%d: %s", code, stderr.String())
 	}
 	stdout.Reset()
 	stderr.Reset()
 	args = []string{"exec", "--project", project,
 		`DataWeave.Script.createScript('incrementJsonNumber').execute(new Map<String,Object>{'payload' => '{"value":6}'});`}
 	if code := Run(context.Background(), args, &stdout, &stderr); code != 1 || !strings.Contains(stderr.String(), install) {
-		t.Fatalf("DataWeave glade exec exit=%d, stdout=%s stderr=%s", code, stdout.String(), stderr.String())
+		t.Fatalf("DataWeave localforce exec exit=%d, stdout=%s stderr=%s", code, stdout.String(), stderr.String())
 	}
 
 	workspace := t.TempDir()
@@ -208,7 +208,7 @@ func checkDataWeaveToolchainWarnings(t *testing.T, project string) []diagnostic.
 	var stdout, stderr bytes.Buffer
 	args := []string{"check", "--project", project, "--no-progress", "--json"}
 	if code := Run(context.Background(), args, &stdout, &stderr); code != 0 {
-		t.Fatalf("glade check exit=%d, stdout=%s stderr=%s", code, stdout.String(), stderr.String())
+		t.Fatalf("localforce check exit=%d, stdout=%s stderr=%s", code, stdout.String(), stderr.String())
 	}
 	var report struct {
 		Diagnostics []diagnostic.Diagnostic `json:"diagnostics"`

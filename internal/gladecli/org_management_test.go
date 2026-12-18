@@ -78,7 +78,7 @@ func TestOrgManagementUsesPinnedOwnerEnrollment(t *testing.T) {
 	if err := runOrgAuth(context.Background(), []string{cfg.Alias, "--project", cfg.Project, "--sf-config-dir", sfConfig, "--print"}, &printed, io.Discard); err != nil {
 		t.Fatal(err)
 	}
-	want := shellCommand("glade", "org", "auth", cfg.Alias, "--project", cfg.Project, "--expect-instance-url", origin, "--sf-config-dir", sfConfig) + "\n"
+	want := shellCommand("localforce", "org", "auth", cfg.Alias, "--project", cfg.Project, "--expect-instance-url", origin, "--sf-config-dir", sfConfig) + "\n"
 	if printed.String() != want {
 		t.Fatalf("managed auth command = %q, want %q", printed.String(), want)
 	}
@@ -133,7 +133,7 @@ func TestOrgAuthPrintRejectsReenrolledOrigin(t *testing.T) {
 	}
 	t.Setenv("PATH", bin)
 	// The fixture alias, relative project path and loopback URL need no shell quoting.
-	command, ok := strings.CutPrefix(printed.String(), "glade org ")
+	command, ok := strings.CutPrefix(printed.String(), "localforce org ")
 	if !ok {
 		t.Fatalf("unexpected printed command %q", printed.String())
 	}

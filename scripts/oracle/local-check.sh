@@ -23,7 +23,7 @@ done
 if [[ -z "$BIN" ]]; then
   BIN="$REPO_ROOT/bin/localforce"
   echo "==> Building $BIN"
-  (cd "$REPO_ROOT" && CGO_ENABLED=1 go build -o "$BIN" ./cmd/glade)
+  (cd "$REPO_ROOT" && CGO_ENABLED=1 go build -o "$BIN" ./cmd/localforce)
 fi
 
 EXPECTED="$PROJECT/oracle/expected.json"

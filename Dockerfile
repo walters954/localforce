@@ -27,7 +27,7 @@ RUN go mod download
 
 # Build with CGO enabled (the golang image ships a C toolchain).
 COPY . .
-RUN CGO_ENABLED=1 GOOS=linux go build -trimpath -o /out/glade ./cmd/glade
+RUN CGO_ENABLED=1 GOOS=linux go build -trimpath -o /out/localforce ./cmd/localforce
 
 FROM debian:bookworm-slim@sha256:e67eeead736ff7bbe258ef088bff683635c561b1fcfefad0806c1df4ab49ce0e
 RUN apt-get update \
@@ -35,7 +35,7 @@ RUN apt-get update \
     && rm -rf /var/lib/apt/lists/* \
     && groupadd -r glade && useradd -r -g glade glade \
     && install -d -o glade -g glade /var/lib/glade
-COPY --from=build /out/glade /usr/local/bin/glade
+COPY --from=build /out/localforce /usr/local/bin/localforce
 COPY THIRD_PARTY_NOTICES.md internal/vm/pdfassets/LICENSE-OFL.txt internal/vm/pdfassets/NOTICE.md /usr/share/doc/glade/
 WORKDIR /var/lib/glade
 USER glade
@@ -44,4 +44,4 @@ ENV PORT=8080 \
 EXPOSE 8080
 # Hardened public mode: per-run timeout, forced scratch + strict limits,
 # per-IP rate limiting, ephemeral org. See docs/PLAYGROUND_HOSTING.md.
-ENTRYPOINT ["sh", "-c", "exec /usr/local/bin/glade playground --examples --public --addr 0.0.0.0:${PORT:-8080}"]
+ENTRYPOINT ["sh", "-c", "exec /usr/local/bin/localforce playground --examples --public --addr 0.0.0.0:${PORT:-8080}"]

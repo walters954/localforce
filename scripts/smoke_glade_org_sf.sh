@@ -32,7 +32,7 @@ cd "${ROOT}"
 
 if [[ -z "${GLADE}" ]]; then
   GLADE="${TMP}/glade"
-  go build -o "${GLADE}" ./cmd/glade
+  go build -o "${GLADE}" ./cmd/localforce
 fi
 if [[ ! -f "${GLADE}" || ! -x "${GLADE}" ]]; then
   echo "glade executable is not executable: ${GLADE}" >&2

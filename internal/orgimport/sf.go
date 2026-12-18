@@ -133,7 +133,7 @@ func Import(ctx context.Context, runner SFRunner, opts ImportOptions) (ImportRes
 		runner = CommandRunner{}
 	}
 	if opts.Query == "" && len(opts.Objects) == 0 {
-		return ImportResult{}, fmt.Errorf("glade db import sf requires --object or --query")
+		return ImportResult{}, fmt.Errorf("localforce db import sf requires --object or --query")
 	}
 	result := ImportResult{
 		TargetOrg: opts.TargetOrg,

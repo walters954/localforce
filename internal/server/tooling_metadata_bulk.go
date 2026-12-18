@@ -672,7 +672,7 @@ func writeUnsupportedToolingTestRun(w http.ResponseWriter, r *http.Request, endp
 	if _, ok := decodeOptionalJSONObject(w, r); !ok {
 		return
 	}
-	writeSalesforceError(w, errUnsupportedFeature, "Tooling "+endpoint+" is not implemented in the local server; use glade test for local Apex test execution")
+	writeSalesforceError(w, errUnsupportedFeature, "Tooling "+endpoint+" is not implemented in the local server; use localforce test for local Apex test execution")
 }
 
 func decodeOptionalJSONObject(w http.ResponseWriter, r *http.Request) (map[string]json.RawMessage, bool) {
@@ -712,7 +712,7 @@ func writeUnsupportedMetadataREST(w http.ResponseWriter, r *http.Request, versio
 			writeMethodNotAllowed(w, http.MethodGet)
 			return
 		}
-		writeSalesforceError(w, errUnsupportedFeature, "Metadata REST component read and discovery are not implemented in the local server; use source files and glade inspect/check for local metadata state")
+		writeSalesforceError(w, errUnsupportedFeature, "Metadata REST component read and discovery are not implemented in the local server; use source files and localforce inspect/check for local metadata state")
 	case len(parts) == 1 && parts[0] == "retrieveRequest":
 		if !methodAllowed(r, http.MethodPost) {
 			writeMethodNotAllowed(w, http.MethodPost)
@@ -742,7 +742,7 @@ func writeUnsupportedMetadataREST(w http.ResponseWriter, r *http.Request, versio
 		if _, ok := decodeOptionalJSONObject(w, r); !ok {
 			return
 		}
-		writeSalesforceError(w, errUnsupportedFeature, "Metadata REST deploy requests are not implemented in the local server; use source files and glade check/test for local validation")
+		writeSalesforceError(w, errUnsupportedFeature, "Metadata REST deploy requests are not implemented in the local server; use source files and localforce check/test for local validation")
 	case len(parts) == 2 && parts[0] == "deployRequest":
 		if !methodAllowed(r, http.MethodGet) {
 			writeMethodNotAllowed(w, http.MethodGet)
@@ -808,7 +808,7 @@ func (s *Server) handleMetadataREST(w http.ResponseWriter, r *http.Request, vers
 			return
 		}
 		if !s.Source.hasData() {
-			writeSalesforceError(w, errUnsupportedFeature, "Metadata REST component read and discovery are not implemented in the local server; use source files and glade inspect/check for local metadata state")
+			writeSalesforceError(w, errUnsupportedFeature, "Metadata REST component read and discovery are not implemented in the local server; use source files and localforce inspect/check for local metadata state")
 			return
 		}
 		writeJSON(w, http.StatusOK, s.metadataComponentsPayload(parts[1], ""))
@@ -818,7 +818,7 @@ func (s *Server) handleMetadataREST(w http.ResponseWriter, r *http.Request, vers
 			return
 		}
 		if !s.Source.hasData() {
-			writeSalesforceError(w, errUnsupportedFeature, "Metadata REST component read and discovery are not implemented in the local server; use source files and glade inspect/check for local metadata state")
+			writeSalesforceError(w, errUnsupportedFeature, "Metadata REST component read and discovery are not implemented in the local server; use source files and localforce inspect/check for local metadata state")
 			return
 		}
 		component, ok := s.Source.componentBy[metadataComponentKey(parts[1], parts[2])]

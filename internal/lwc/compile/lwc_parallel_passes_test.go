@@ -131,7 +131,7 @@ func TestLWCParallelPassesMatchNative(t *testing.T) {
 	runtimeTest := runtimePackage.Scripts["test"]
 	if !strings.Contains(runtimeTest, "--test-concurrency=${GLADE_LWCRUNTIME_TEST_CONCURRENCY:-2}") ||
 		!strings.Contains(runtimeTest, "GLADE_LWCRUNTIME_TEST_BINARY=bin/glade") ||
-		!strings.Contains(runtimeTest, "go build -o bin/glade ./cmd/glade") {
+		!strings.Contains(runtimeTest, "go build -o bin/glade ./cmd/localforce") {
 		t.Fatalf("LWC runtime test command must use bounded passes and one shared CLI build; got %q", runtimeTest)
 	}
 }

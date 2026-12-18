@@ -116,7 +116,7 @@ func TestTestOneShotCacheStatusExplainsParallelMethodBypass(t *testing.T) {
 	})
 	for _, want := range []string{
 		"bypassed for parallel methods with more than one worker",
-		"glade test serve",
+		"localforce test serve",
 	} {
 		if !strings.Contains(got, want) {
 			t.Fatalf("status missing %q: %s", want, got)
@@ -152,7 +152,7 @@ func TestTestWizardReportsFreshCacheAndOneShotParallelBypass(t *testing.T) {
 	}
 	for _, want := range []string{
 		"cache: fresh\n",
-		"one-shot cache: bypassed for parallel methods with more than one worker; the startup cache will not be read or written for this run. Use glade test serve --project " + root,
+		"one-shot cache: bypassed for parallel methods with more than one worker; the startup cache will not be read or written for this run. Use localforce test serve --project " + root,
 	} {
 		if !strings.Contains(output.String(), want) {
 			t.Fatalf("wizard output missing %q:\n%s", want, output.String())
@@ -199,7 +199,7 @@ private class CacheHintTest {
 		var stdout, stderr bytes.Buffer
 		args := []string{"test", "--project", root, "--progress", "--no-serve", "--parallelism", "1"}
 		if code := Run(ctx, args, &stdout, &stderr); code != 0 {
-			t.Fatalf("glade test exit code = %d, stdout=%q stderr=%q", code, stdout.String(), stderr.String())
+			t.Fatalf("localforce test exit code = %d, stdout=%q stderr=%q", code, stdout.String(), stderr.String())
 		}
 		if fresh := strings.Contains(stderr.String(), "startup cache: fresh"); fresh != wantFresh {
 			t.Errorf("progress reported a fresh startup cache = %t, want %t:\n%s", fresh, wantFresh, stderr.String())

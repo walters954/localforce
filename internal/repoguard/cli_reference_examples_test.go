@@ -24,7 +24,7 @@ func TestCLIReferenceExamples(t *testing.T) {
 	// These examples use literal arguments with double quotes around Apex or SOQL.
 	run := func(t *testing.T, dir, line string) []byte {
 		t.Helper()
-		reader := csv.NewReader(strings.NewReader(strings.TrimPrefix(line, "glade ")))
+		reader := csv.NewReader(strings.NewReader(strings.TrimPrefix(strings.TrimPrefix(line, "glade "), "localforce ")))
 		reader.Comma = ' '
 		args, err := reader.Read()
 		if err != nil {
@@ -78,7 +78,7 @@ func TestCLIReferenceExamples(t *testing.T) {
 			t.Run(strings.TrimSpace(prefix), func(t *testing.T) {
 				out := run(t, project, example(t, examples, "glade db "+prefix))
 				if prefix == "seed --wizard" {
-					run(t, project, example(t, string(out), "glade db seed "))
+					run(t, project, example(t, string(out), "localforce db seed "))
 				}
 			})
 		}

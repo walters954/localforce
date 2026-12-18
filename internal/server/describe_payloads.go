@@ -1292,7 +1292,7 @@ func isMetadataReadDiscoveryRoute(name string) bool {
 func metadataReadDiscoveryUnsupportedMessage(name string) string {
 	switch name {
 	case "components":
-		return "Metadata REST component discovery is not implemented in the local server; use source files and glade inspect/check for local metadata state"
+		return "Metadata REST component discovery is not implemented in the local server; use source files and localforce inspect/check for local metadata state"
 	case "describe", "describeMetadata":
 		return "Metadata REST describeMetadata is not implemented in the local server; use SObject describe and project metadata files for local shape information"
 	case "listMetadata":

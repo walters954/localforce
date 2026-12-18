@@ -23,10 +23,10 @@ func runInspectGraph(ctx context.Context, args []string, w io.Writer, progressW 
 		return err
 	}
 	if len(args) > 0 && isHelpArg(args[0]) {
-		fmt.Fprintln(w, "usage: glade inspect graph [--project <root>] [--json]")
+		fmt.Fprintln(w, "usage: localforce inspect graph [--project <root>] [--json]")
 		return nil
 	}
-	parsed, err := flagparse.New("glade inspect graph").
+	parsed, err := flagparse.New("localforce inspect graph").
 		String("project", "p").
 		Bool("json", "j").
 		Bool("progress", "").
@@ -173,9 +173,9 @@ func enterpriseReportStatusError(report enterprise.Report, message string) error
 
 func parseEnterpriseReportOptions(command string, args []string) (enterpriseReportOptions, error) {
 	if len(args) > 0 && isHelpArg(args[0]) {
-		return enterpriseReportOptions{}, usageErrorf("usage: glade report %s [--project <root>] [--format json|html|md] [--out <path>]", command)
+		return enterpriseReportOptions{}, usageErrorf("usage: localforce report %s [--project <root>] [--format json|html|md] [--out <path>]", command)
 	}
-	parsed, err := flagparse.New("glade report "+command).
+	parsed, err := flagparse.New("localforce report "+command).
 		String("project", "p").
 		String("format", "").
 		Bool("json", "j").
@@ -225,15 +225,15 @@ func validateEnterpriseReportOptions(command string, opts enterpriseReportOption
 	switch command {
 	case "assess":
 		if sinceSet || opts.TracePath != "" || opts.FailOnAPIBreak {
-			return flagparse.UsageError("glade report assess only accepts --project, --format, --out, --include-metadata, --include-tests, and --strict")
+			return flagparse.UsageError("localforce report assess only accepts --project, --format, --out, --include-metadata, --include-tests, and --strict")
 		}
 	case "cruft":
 		if opts.IncludeMetadata || opts.IncludeTests || opts.Strict || sinceSet || opts.TracePath != "" || opts.FailOnAPIBreak {
-			return flagparse.UsageError("glade report cruft only accepts --project, --format, and --out")
+			return flagparse.UsageError("localforce report cruft only accepts --project, --format, and --out")
 		}
 	case "refactor-proof":
 		if opts.IncludeMetadata || opts.IncludeTests || opts.Strict {
-			return flagparse.UsageError("glade report refactor-proof only accepts --project, --format, --out, --since, --trace, and --fail-on-api-break")
+			return flagparse.UsageError("localforce report refactor-proof only accepts --project, --format, --out, --since, --trace, and --fail-on-api-break")
 		}
 	}
 	return nil
@@ -292,6 +292,6 @@ func writeEnterpriseReport(w io.Writer, report enterprise.Report, format, out, c
 }
 
 func enterpriseCommandLine(root, command string, args []string) string {
-	parts := append([]string{"glade", root, command}, args...)
+	parts := append([]string{"localforce", root, command}, args...)
 	return strings.Join(parts, " ")
 }

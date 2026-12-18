@@ -38,7 +38,7 @@ const manifestSchemaVersion = 1
 // Generation 41 rebuilds snapshots with custom object deployment ordinals.
 const DAPCacheVersion = Version + 18
 
-// SubdirTest is the on-disk cache directory used by glade test.
+// SubdirTest is the on-disk cache directory used by localforce test.
 const SubdirTest = ".glade/test"
 
 // SubdirDAP is the on-disk cache used by the DAP/debug path.

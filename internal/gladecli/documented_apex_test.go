@@ -240,7 +240,7 @@ func runDocumentedPassingTest(t *testing.T, args []string) {
 	t.Helper()
 	var stdout, stderr bytes.Buffer
 	if exit := Run(t.Context(), args, &stdout, &stderr); exit != 0 {
-		t.Fatalf("glade %s exited %d: %s%s", strings.Join(args, " "), exit, stdout.String(), stderr.String())
+		t.Fatalf("localforce %s exited %d: %s%s", strings.Join(args, " "), exit, stdout.String(), stderr.String())
 	}
 	var report struct {
 		Data struct {

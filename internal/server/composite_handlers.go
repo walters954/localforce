@@ -390,7 +390,7 @@ func (s *Server) handleExecuteAnonymous(w http.ResponseWriter, r *http.Request, 
 		return
 	}
 	// Anonymous Apex runs against the project's classes in the org namespace,
-	// as glade exec does (native: namespace_anonymous_owner rows).
+	// as localforce exec does (native: namespace_anonymous_owner rows).
 	machine := vm.New(nil)
 	if s.runtime != nil {
 		machine = s.runtime.CloneRuntime(nil)

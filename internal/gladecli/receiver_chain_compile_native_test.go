@@ -37,7 +37,7 @@ func TestReceiverChainCompileNativePresentation(t *testing.T) {
 				}
 				if route == "anonymous" {
 					code, stderr := runNeighborAnonymous(t, api, versionDir, "run.apex", "")
-					wantStderr := fmt.Sprintf("glade: GLADESEMA027: %s %s\n", position, want)
+					wantStderr := fmt.Sprintf("localforce: GLADESEMA027: %s %s\n", position, want)
 					if code == 0 || stderr != wantStderr {
 						t.Fatalf("exec exit=%d stderr=%q, want %q", code, stderr, wantStderr)
 					}
@@ -143,7 +143,7 @@ func TestRunExecLocatesRejectedObjectField(t *testing.T) {
 	t.Run("anonymous", func(t *testing.T) {
 		var stdout, stderr bytes.Buffer
 		if code := Run(context.Background(), []string{"exec", "--project", root, body}, &stdout, &stderr); code != 1 ||
-			stderr.String() != "glade: GLADESEMA027: 3:37 "+want+"\n" {
+			stderr.String() != "localforce: GLADESEMA027: 3:37 "+want+"\n" {
 			t.Fatalf("exit=%d stdout=%q stderr=%q, want %q at 3:37", code, stdout.String(), stderr.String(), want)
 		}
 	})

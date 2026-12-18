@@ -61,12 +61,12 @@ func TestSetMutationHelperNativeConformance(t *testing.T) {
 func conformanceCLI(t *testing.T) string {
 	t.Helper()
 	binary := filepath.Join(t.TempDir(), "glade")
-	build := exec.Command("go", "build", "-o", binary, "../../cmd/glade")
+	build := exec.Command("go", "build", "-o", binary, "../../cmd/localforce")
 	if _, err := exec.LookPath("cp"); err == nil {
-		build = exec.Command("go", "run", "-exec", "cp", "../../cmd/glade", binary)
+		build = exec.Command("go", "run", "-exec", "cp", "../../cmd/localforce", binary)
 	}
 	if out, err := build.CombinedOutput(); err != nil {
-		t.Fatalf("build glade: %v: %s", err, out)
+		t.Fatalf("build localforce: %v: %s", err, out)
 	}
 	return binary
 }
@@ -98,7 +98,7 @@ func TestSetMutationAnonymousHelperNativeConformance(t *testing.T) {
 			cmd.Env = append(os.Environ(), "GLADE_HOME="+filepath.Join(root, "glade-home"))
 			out, err := cmd.CombinedOutput()
 			if err != nil {
-				t.Fatalf("glade exec: %v: %s", err, out)
+				t.Fatalf("localforce exec: %v: %s", err, out)
 			}
 			var result struct {
 				Data struct {
@@ -171,9 +171,9 @@ func TestOrgLimitsAnonymousHelperNativeConformance(t *testing.T) {
 		t.Fatal(err)
 	}
 	binary := filepath.Join(t.TempDir(), "glade")
-	build := exec.Command("go", "build", "-o", binary, "../../cmd/glade")
+	build := exec.Command("go", "build", "-o", binary, "../../cmd/localforce")
 	if out, err := build.CombinedOutput(); err != nil {
-		t.Fatalf("build glade: %v: %s", err, out)
+		t.Fatalf("build localforce: %v: %s", err, out)
 	}
 	for _, line := range strings.Split(strings.TrimSpace(string(data)), "\n") {
 		row := strings.SplitN(line, "\t", 4)
@@ -200,7 +200,7 @@ func TestOrgLimitsAnonymousHelperNativeConformance(t *testing.T) {
 			cmd.Env = append(os.Environ(), "GLADE_HOME="+filepath.Join(root, "glade-home"))
 			out, err := cmd.CombinedOutput()
 			if err != nil {
-				t.Fatalf("glade exec: %v: %s", err, out)
+				t.Fatalf("localforce exec: %v: %s", err, out)
 			}
 			var result struct {
 				Data struct {

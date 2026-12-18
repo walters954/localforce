@@ -107,7 +107,7 @@ type Options struct {
 	// log, and the report has no debug section.
 	debugSink func(class, method string, lines []string)
 	// CodeCoverage records Apex code coverage for each test, class and
-	// trigger, and for the run (glade test --code-coverage).
+	// trigger, and for the run (localforce test --code-coverage).
 	CodeCoverage bool
 	// CoverageGate applies a deployment coverage rule, RunLocalTests or
 	// RunSpecifiedTests, to the run's coverage. It implies CodeCoverage.
@@ -1157,7 +1157,7 @@ func invokeSnapshotValidationHook(stage string) {
 }
 
 // semanticCompileError runs the same non-performance semantic analysis used
-// by `glade check` (sema.AnalyzeWithOptions with SuppressPerformanceDiagnostics)
+// by `localforce check` (sema.AnalyzeWithOptions with SuppressPerformanceDiagnostics)
 // before any test discovery, caching, or method compilation, so invalid Apex
 // never executes as a test. index.Diagnostics (parse/index errors) are
 // already included in the analyzer's Result.Diagnostics, so this is the one
@@ -6471,10 +6471,10 @@ func StandardOrgSeed() storage.OrgState {
 }
 
 // EnsureStandardObjectSpread materializes the full standard schema catalog,
-// the starting point of every `glade test` org. Network and NetworkMember wait
+// the starting point of every `localforce test` org. Network and NetworkMember wait
 // for the Communities feature. Callers apply the project feature shape
 // afterward, which removes any object the declared features turn off.
-// `glade exec` uses it so anonymous Apex sees the same standard objects.
+// `localforce exec` uses it so anonymous Apex sees the same standard objects.
 func EnsureStandardObjectSpread(org *storage.OrgState) {
 	storage.EnsureStandardObjectSpread(org)
 }

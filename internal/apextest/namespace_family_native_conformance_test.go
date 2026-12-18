@@ -161,7 +161,7 @@ func (r namespaceFamilyReplay) run(t *testing.T, rows []namespaceFamilyRow, apis
 						continue
 					}
 					runner := newConformanceRunner(t, index, conformanceRunnerOptions{LinkProject: true, Org: &org})
-					// Like glade exec: anonymous Apex runs in the org's namespace.
+					// Like localforce exec: anonymous Apex runs in the org's namespace.
 					result, err := runner.execute(program, func(m *vm.VM) { m.SetCurrentNamespace(org.Namespace) })
 					if err != nil {
 						t.Errorf("%s anonymous %s: execution error %v; native %q", row.Case, api, err, observed)

@@ -179,7 +179,7 @@ func TestAdminOptionalFieldAPIMatrixNativeConformance(t *testing.T) {
 							if strings.HasPrefix(name, "anonStaticInsert") {
 								src = staticInsert
 							}
-							// The glade exec compile route: project semantics.
+							// The localforce exec compile route: project semantics.
 							got := map[string]any{"result": "compiled"}
 							machine := runner.newMachine()
 							visible := sema.WithoutAnonymousHiddenFields(index, machine.AnonymousPolicyHiddenFields(api, src))

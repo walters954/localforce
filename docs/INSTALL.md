@@ -203,7 +203,7 @@ Prerequisites:
 ```bash
 git clone https://github.com/glade-sh/glade.git
 cd glade
-CGO_ENABLED=1 go build -o bin/glade ./cmd/glade
+CGO_ENABLED=1 go build -o bin/glade ./cmd/localforce
 ./bin/glade version
 ```
 
@@ -226,8 +226,8 @@ required for these local commands:
 During development, run commands directly from source without creating a binary:
 
 ```bash
-go run ./cmd/glade version
-go run ./cmd/glade check --project path/to/sfdx-project
+go run ./cmd/localforce version
+go run ./cmd/localforce check --project path/to/sfdx-project
 ```
 
 If you want `glade` on your `PATH`:
@@ -432,7 +432,7 @@ For LWC previews, see [LWC_LOCAL_SHELL.md](LWC_LOCAL_SHELL.md).
 - run: sudo apt-get update && sudo apt-get install -y build-essential
 - name: Build Glade
   working-directory: .glade-source
-  run: CGO_ENABLED=1 go build -o "$RUNNER_TEMP/glade" ./cmd/glade
+  run: CGO_ENABLED=1 go build -o "$RUNNER_TEMP/glade" ./cmd/localforce
 - name: Check and test the Salesforce project
   run: |
     if [ ! -f glade.yml ]; then

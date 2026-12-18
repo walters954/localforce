@@ -6,7 +6,7 @@ import "strings"
 // per-test rows and ApexCodeCoverageAggregate rows. Native rows show that a
 // run of a test class replaces every per-test row of that class, so an earlier
 // method's row can vanish, while aggregates only grow: a later run never
-// uncovers a line. glade test reports one run against a fresh org; Store
+// uncovers a line. localforce test reports one run against a fresh org; Store
 // replays a sequence of runs the way an org accumulates them.
 type Store struct {
 	executable map[string][]int

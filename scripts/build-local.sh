@@ -1,8 +1,8 @@
 #!/usr/bin/env bash
-# Build a working glade binary for the host platform and stage it for handing
+# Build a working localforce binary for the host platform and stage it for handing
 # off to a few machines before a public release.
 #
-# IMPORTANT: glade's Apex parser is a generated tree-sitter grammar and REQUIRES
+# IMPORTANT: the Apex parser is a generated tree-sitter grammar and REQUIRES
 # CGO. This script builds with CGO enabled, so it produces binaries only for the
 # current OS/arch. To distribute to a different OS/arch, run this script on a
 # machine of that platform (or build from source there).
@@ -15,9 +15,9 @@ LDFLAGS="-s -w -X github.com/glade-sh/glade/internal/gladecli.Version=${VERSION}
 
 goos="$(go env GOOS)"
 goarch="$(go env GOARCH)"
-name="glade_${VERSION}_${goos}_${goarch}"
-binary="glade"
-[[ "${goos}" == "windows" ]] && binary="glade.exe"
+name="localforce_${VERSION}_${goos}_${goarch}"
+binary="localforce"
+[[ "${goos}" == "windows" ]] && binary="localforce.exe"
 
 mkdir -p "${DIST_DIR}"
 stage="$(mktemp -d)"
@@ -26,7 +26,7 @@ trap 'rm -rf "${stage}"' EXIT
 echo "building ${name} (CGO enabled) ..."
 (
   cd "${ROOT}"
-  CGO_ENABLED=1 go build -trimpath -ldflags "${LDFLAGS}" -o "${stage}/${binary}" ./cmd/glade
+  CGO_ENABLED=1 go build -trimpath -ldflags "${LDFLAGS}" -o "${stage}/${binary}" ./cmd/localforce
 )
 
 # Verify the parser is actually wired up (catches accidental no-CGO builds).
@@ -55,4 +55,4 @@ archive="${name}.tar.gz"
 mv "${stage}/${binary}" "${stage}/${archive}" "${stage}/${archive}.sha256" "${DIST_DIR}/"
 
 echo "wrote ${DIST_DIR}/${archive} (+ .sha256)"
-echo "verify on the target with: glade version && glade doctor"
+echo "verify on the target with: localforce version && localforce doctor"

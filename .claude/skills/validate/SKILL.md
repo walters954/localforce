@@ -13,7 +13,7 @@ change crosses a package boundary. Run each step once per exact tree.
 Use the Go version in `go.mod`, a C compiler and `CGO_ENABLED=1`.
 
     go version
-    CGO_ENABLED=1 go build -o ./bin/glade ./cmd/glade
+    CGO_ENABLED=1 go build -o ./bin/glade ./cmd/localforce
     ./bin/glade doctor --json
 
 Read `parserOK` in the doctor output. A no-CGO build does not prove that

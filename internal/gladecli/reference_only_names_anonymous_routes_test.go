@@ -15,7 +15,7 @@ import (
 
 // context-org.tsv records a named helper called from native Tooling
 // executeAnonymous. Inside the helper, Type.forName stays null at API 62 and
-// 67, so glade exec and an anonymous DAP launch must not use the named-test
+// 67, so localforce exec and an anonymous DAP launch must not use the named-test
 // reflection boundary.
 func referenceOnlyAnonymousContextRows(t *testing.T) (string, [][]string) {
 	t.Helper()

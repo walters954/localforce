@@ -5,26 +5,53 @@ import (
 	"os"
 	"os/exec"
 	"path/filepath"
+	"sort"
 	"strconv"
 	"strings"
 	"testing"
+
+	"gopkg.in/yaml.v3"
 )
 
-// TestCIShardCountsBalanceOnCheckedInDurations guards the CI shard counts
-// Each package's checked-in duration table, planned at the count CI
-// uses, must put no shard more than 20% over the mean estimate. Rerun after a
-// table refresh; a failure means the count or the table needs another look.
+// TestCIShardCountsBalanceOnCheckedInDurations guards the CI shard counts.
+// scripts/ci-shard-test.sh plans each sharded package with cishard, weighted
+// by the package's checked-in testdata/shard_durations.json. Planned at the
+// count the go-test matrix in .github/workflows/ci.yml uses, no shard may be
+// more than 20% over the mean estimate. Rerun after a table refresh; a failure
+// means the count or the table needs another look. apextest is left out: it
+// shards itself through GLADE_APEXTEST_SHARD.
 func TestCIShardCountsBalanceOnCheckedInDurations(t *testing.T) {
-	for _, tc := range []struct {
+	data, err := os.ReadFile(filepath.Join("..", ".github", "workflows", "ci.yml"))
+	if err != nil {
+		t.Fatal(err)
+	}
+	var workflow ciWorkflow
+	if err := yaml.Unmarshal(data, &workflow); err != nil {
+		t.Fatal(err)
+	}
+	counts := map[string]int{}
+	for _, row := range workflow.Jobs["go-test"].Strategy.Matrix.Include {
+		if row.Package != "remaining" && row.Package != "./internal/apextest" {
+			counts[strings.TrimPrefix(row.Package, "./internal/")] = row.Shards
+		}
+	}
+	var cases []struct {
 		pkg    string
 		shards int
-	}{
-		{"apextest", 16},
-		{"vm", 3},
-		{"gladecli", 2},
-		{"sema", 2},
-		{"visualforce", 4},
-	} {
+	}
+	for pkg, shards := range counts {
+		if _, err := os.Stat(filepath.Join("..", "internal", pkg, "testdata", "shard_durations.json")); err == nil {
+			cases = append(cases, struct {
+				pkg    string
+				shards int
+			}{pkg, shards})
+		}
+	}
+	if len(cases) == 0 {
+		t.Fatal("no sharded package has a checked-in duration table")
+	}
+	sort.Slice(cases, func(i, j int) bool { return cases[i].pkg < cases[j].pkg })
+	for _, tc := range cases {
 		t.Run(tc.pkg, func(t *testing.T) {
 			raw, err := os.ReadFile(filepath.Join("..", "internal", tc.pkg, "testdata", "shard_durations.json"))
 			if err != nil {

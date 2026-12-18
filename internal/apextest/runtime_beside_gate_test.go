@@ -264,7 +264,7 @@ func TestRuntimeBesideGateBuildPanicIsFailSafe(t *testing.T) {
 				t.Fatalf("sequential summary = %#v", sequential.Summary())
 			}
 			line := log.String()
-			if strings.Count(line, "\n") != 1 || !strings.HasPrefix(line, "glade: runtime build ") || !strings.Contains(line, tc.state) ||
+			if strings.Count(line, "\n") != 1 || !strings.HasPrefix(line, "localforce: runtime build ") || !strings.Contains(line, tc.state) ||
 				!strings.Contains(line, "nil pointer dereference") || !strings.Contains(line, "TestRuntimeBesideGateBuildPanicIsFailSafe") {
 				t.Fatalf("panic log = %q", line)
 			}

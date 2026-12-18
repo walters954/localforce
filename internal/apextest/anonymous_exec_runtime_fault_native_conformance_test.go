@@ -29,7 +29,7 @@ func TestExecAnonymousRuntimeFaultNativeConformance(t *testing.T) {
 				}
 				var stderr bytes.Buffer
 				code := gladecli.Run(t.Context(), []string{"exec", "--project", root, string(body)}, io.Discard, &stderr)
-				if want := "glade: " + row["outcome"] + "\n"; code != 1 || stderr.String() != want {
+				if want := "localforce: " + row["outcome"] + "\n"; code != 1 || stderr.String() != want {
 					t.Errorf("exit %d, stderr %q, want exit 1 and %q", code, &stderr, want)
 				}
 			})

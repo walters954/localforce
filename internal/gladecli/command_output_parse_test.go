@@ -235,7 +235,7 @@ func TestCommandJSONCanceledLineKeepsLiteralFlagValue(t *testing.T) {
 func TestCommandJSONHelpKeepsLiteralFlagValue(t *testing.T) {
 	var stdout, stderr bytes.Buffer
 	code := Run(t.Context(), []string{"editor", "install", "vscode", "--vsix", "--json", "--help"}, &stdout, &stderr)
-	if code != 0 || !strings.HasPrefix(stdout.String(), "glade editor") {
+	if code != 0 || !strings.HasPrefix(stdout.String(), "localforce editor") {
 		t.Fatalf("exit=%d, want text help; stdout=%s stderr=%s", code, &stdout, &stderr)
 	}
 	stdout.Reset()

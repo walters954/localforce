@@ -154,7 +154,7 @@ func ownedOverloadDispatchAnonymousConformance(t *testing.T, api string, capture
 				if err != nil {
 					t.Fatal(err)
 				}
-				want := "glade: FamilyProbeTransportException: GLADE_FAMILY_ROWS|" + string(payload) + "\n"
+				want := "localforce: FamilyProbeTransportException: GLADE_FAMILY_ROWS|" + string(payload) + "\n"
 				if stderr.String() != want {
 					t.Fatalf("anonymous runtime=%q native=%q", stderr.String(), want)
 				}
@@ -185,7 +185,7 @@ func ownedOverloadDispatchAnonymousConformance(t *testing.T, api string, capture
 			}
 			got := ownedOverloadCompileObservation(t, analysis.Diagnostics, wantCode, true)
 			for _, item := range analysis.Diagnostics {
-				if item.Severity == diagnostic.Error && stderr.String() != "glade: "+item.Code+": "+item.Message+"\n" {
+				if item.Severity == diagnostic.Error && stderr.String() != "localforce: "+item.Code+": "+item.Message+"\n" {
 					t.Fatalf("anonymous CLI/analyzer diagnostic differs: %q / %+v", stderr.String(), item)
 				}
 			}

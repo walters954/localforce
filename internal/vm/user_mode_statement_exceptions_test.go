@@ -76,7 +76,7 @@ func TestUserModeStatementExceptionVersions(t *testing.T) {
 					}
 					want := "Assertion Failed: RESULT => " + row[col+1]
 					if c.Problem.Message != want {
-						t.Errorf("org.tsv:%d\nnative: %s\n glade: %s", i+2, want, c.Problem.Message)
+						t.Errorf("org.tsv:%d\nnative: %s\n localforce: %s", i+2, want, c.Problem.Message)
 					}
 				})
 			}

@@ -137,7 +137,7 @@ func (w *completedResultStopWriter) WriteString(s string) (int, error) {
 func assertCompletedResultOutput(t *testing.T, data []byte, format, status string, total int) {
 	t.Helper()
 	if format == "console" {
-		if strings.Contains(string(data), "Test run stopped") || !strings.Contains(string(data), "Glade test") {
+		if strings.Contains(string(data), "Test run stopped") || !strings.Contains(string(data), "localforce test") {
 			t.Fatalf("completed console report changed to a stop: %s", data)
 		}
 		if total > 0 && !strings.Contains(string(data), "DiscoveryTest.passes") {

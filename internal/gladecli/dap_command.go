@@ -146,7 +146,7 @@ func handleDAPLaunch(ctx context.Context, handler *dap.Handler, launch dap.Launc
 		org = dbOrg
 		if persist {
 			// Opening applies project metadata in memory only. Commit it now,
-			// as glade exec does, so the session delta has a baseline that
+			// as localforce exec does, so the session delta has a baseline that
 			// matches SQLite and edits made while paused survive.
 			opened := storage.SnapshotRuntimeOrg(&org)
 			if err := loadedStore.SaveIfChanged(opened); err != nil {
@@ -216,7 +216,7 @@ func handleDAPLaunch(ctx context.Context, handler *dap.Handler, launch dap.Launc
 		}
 		machine.EnableTestContext()
 	} else {
-		// An anonymous launch is an anonymous transaction, as in glade exec.
+		// An anonymous launch is an anonymous transaction, as in localforce exec.
 		machine.SetToolingExecuteAnonymous(true)
 	}
 	if err := apextest.RegisterCompiledProjectRuntimeForRequest(machine, runtime); err != nil {
@@ -330,7 +330,7 @@ func (t *dapStartupTrace) mark(name string) {
 		return
 	}
 	now := time.Now()
-	fmt.Fprintf(os.Stderr, "glade dap startup: %s step=%s total=%s\n", name, now.Sub(t.last).Round(time.Millisecond), now.Sub(t.start).Round(time.Millisecond))
+	fmt.Fprintf(os.Stderr, "localforce dap startup: %s step=%s total=%s\n", name, now.Sub(t.last).Round(time.Millisecond), now.Sub(t.start).Round(time.Millisecond))
 	t.last = now
 }
 
@@ -339,7 +339,7 @@ func (t *dapStartupTrace) done() {
 		return
 	}
 	now := time.Now()
-	fmt.Fprintf(os.Stderr, "glade dap startup: done step=%s total=%s\n", now.Sub(t.last).Round(time.Millisecond), now.Sub(t.start).Round(time.Millisecond))
+	fmt.Fprintf(os.Stderr, "localforce dap startup: done step=%s total=%s\n", now.Sub(t.last).Round(time.Millisecond), now.Sub(t.start).Round(time.Millisecond))
 }
 
 func launchSource(launch dap.LaunchRequest) (string, error) {

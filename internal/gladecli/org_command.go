@@ -57,7 +57,7 @@ func runOrg(ctx context.Context, args []string, w io.Writer, progressW io.Writer
 	}
 	args = orgArgsWithLeadingJSON(args)
 	if len(args) == 0 || isHelpArg(args[0]) {
-		return flagparse.UsageError("usage: glade org create|list|status|start|auth|token|suggest ...")
+		return flagparse.UsageError("usage: localforce org create|list|status|start|auth|token|suggest ...")
 	}
 	switch args[0] {
 	case "create":
@@ -75,7 +75,7 @@ func runOrg(ctx context.Context, args []string, w io.Writer, progressW io.Writer
 	case "token":
 		return runOrgToken(ctx, args[1:], w)
 	default:
-		return flagparse.UsageError("usage: glade org create|list|status|start|auth|token|suggest ...")
+		return flagparse.UsageError("usage: localforce org create|list|status|start|auth|token|suggest ...")
 	}
 }
 
@@ -117,7 +117,7 @@ func runOrgSuggest(args []string, w io.Writer) error {
 		case "--json", "-j":
 			jsonOut = requestJSONOutput(w, true)
 		case "--help", "-h":
-			_, err := fmt.Fprintln(w, "usage: glade org suggest [--project <root>] [--json]")
+			_, err := fmt.Fprintln(w, "usage: localforce org suggest [--project <root>] [--json]")
 			return err
 		default:
 			return usageErrorf("unknown flag %q", args[i])
@@ -163,7 +163,7 @@ func runOrgSuggest(args []string, w io.Writer) error {
 
 func runOrgCreate(args []string, w, stderr io.Writer) error {
 	if len(args) == 0 {
-		return flagparse.UsageError("usage: glade org create <alias> [--project <root>] [--db <path>] [--addr <host:port>] [--json]")
+		return flagparse.UsageError("usage: localforce org create <alias> [--project <root>] [--db <path>] [--addr <host:port>] [--json]")
 	}
 	alias := args[0]
 	if err := validateOrgAlias(alias); err != nil {
@@ -326,7 +326,7 @@ func runOrgStart(ctx context.Context, args []string, w io.Writer, progressW io.W
 
 func runOrgAuth(ctx context.Context, args []string, w, stderr io.Writer) error {
 	if len(args) == 0 {
-		return flagparse.UsageError("usage: glade org auth <alias> [--sf-config-dir <path>] [--print]")
+		return flagparse.UsageError("usage: localforce org auth <alias> [--sf-config-dir <path>] [--print]")
 	}
 	alias := args[0]
 	if err := validateOrgAlias(alias); err != nil {
@@ -377,14 +377,14 @@ func runOrgAuth(ctx context.Context, args []string, w, stderr io.Writer) error {
 		// An enrolled listener has a separate TLS management origin. Resolve
 		// its owner record again and check the selected origin at execution.
 		if endpoint.managementOrigin != "" {
-			command := []string{"glade", "org", "auth", alias, "--project", projectRoot, "--expect-instance-url", endpoint.origin}
+			command := []string{"localforce", "org", "auth", alias, "--project", projectRoot, "--expect-instance-url", endpoint.origin}
 			if sfConfigDir != "" {
 				command = append(command, "--sf-config-dir", sfConfigDir)
 			}
 			_, err := fmt.Fprintln(w, shellCommand(command...))
 			return err
 		}
-		tokenCommand := shellCommand("glade", "org", "token", alias, "--project", projectRoot, "--expect-instance-url", endpoint.origin)
+		tokenCommand := shellCommand("localforce", "org", "token", alias, "--project", projectRoot, "--expect-instance-url", endpoint.origin)
 		tokenEnv := shellEnvAssignment("SF_ACCESS_TOKEN", orgIDOrDefault(cfg)+"!") + `"$token"`
 		env := []string{tokenEnv}
 		if sfConfigDir != "" {
@@ -548,7 +548,7 @@ func orgEndpointForAuth(cfg orgConfig, expectedInstanceURL string) (orgEndpoint,
 		return orgEndpoint{}, err
 	}
 	if expectedInstanceURL != "" && endpoint.origin != expectedInstanceURL {
-		return orgEndpoint{}, errors.New("local org instance URL has changed; run glade org auth again")
+		return orgEndpoint{}, errors.New("local org instance URL has changed; run localforce org auth again")
 	}
 	return endpoint, nil
 }
@@ -608,7 +608,7 @@ func orgEndpointForConfig(cfg orgConfig) (orgEndpoint, error) {
 		if !orgCapabilityEndpointAllowed(cfg.InstanceURL) {
 			return orgEndpoint{}, fmt.Errorf("refusing to send GLADE_SERVER_CAPABILITY to org URL %q: only loopback http(s) URLs without credentials are allowed", cfg.InstanceURL)
 		}
-		return orgEndpoint{}, errors.New("start the org with glade org start to use owner credentials (GLADE_SERVER_CAPABILITY_ADDR alone cannot verify the listener)")
+		return orgEndpoint{}, errors.New("start the org with localforce org start to use owner credentials (GLADE_SERVER_CAPABILITY_ADDR alone cannot verify the listener)")
 	}
 	return orgEndpoint{origin: cfg.InstanceURL}, nil
 }
@@ -724,7 +724,7 @@ func takeExpectedInstanceURL(args []string, index *int) (string, error) {
 
 func parseOrgAliasProject(command string, args []string, w io.Writer) (orgAliasProject, error) {
 	if len(args) == 0 {
-		return orgAliasProject{}, usageErrorf("usage: glade org %s <alias> [--project <root>]", command)
+		return orgAliasProject{}, usageErrorf("usage: localforce org %s <alias> [--project <root>]", command)
 	}
 	target := orgAliasProject{alias: args[0], project: "."}
 	if err := validateOrgAlias(target.alias); err != nil {
@@ -762,7 +762,7 @@ func parseOrgAliasProject(command string, args []string, w io.Writer) (orgAliasP
 
 func parseOrgAliasProjectAndJSON(command string, args []string, w io.Writer) (string, string, bool, error) {
 	if len(args) == 0 {
-		return "", "", false, usageErrorf("usage: glade org %s <alias> [--project <root>] [--json]", command)
+		return "", "", false, usageErrorf("usage: localforce org %s <alias> [--project <root>] [--json]", command)
 	}
 	alias := args[0]
 	if err := validateOrgAlias(alias); err != nil {
