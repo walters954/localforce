@@ -166,6 +166,30 @@ class PhasedDeployTest(unittest.TestCase):
         self.assertNotIn("CustomMetadata:Cfg.One", failures)
         self.assertEqual(removed, {})
 
+    def test_resume_reads_the_running_deploy_then_brings_back_saved_custom_metadata(self):
+        self.write("objects/Thing__c/Thing__c.object-meta.xml")
+        parked = os.path.join(self.run_dir, "left-out", "Cfg.One.md-meta.xml")
+        os.makedirs(os.path.dirname(parked))
+        with open(parked, "w") as fh:
+            fh.write("x")
+        original = os.path.join(self.root, "customMetadata", "Cfg.One.md-meta.xml")
+        resume = {"step": 3, "job": "0Af000000000001", "parked": {
+            "CustomMetadata:Cfg.One": {"files": [[original, parked]], "problem": "Custom metadata type Cfg__mdt is not available in this organization.", "restore": True},
+            "CustomField:Thing__c.Ns__c": {"files": [], "problem": "Cannot create a new component with the namespace: X", "restore": False}}}
+        calls = []
+
+        def fake_sf(args, cwd, check=False, timeout=None):
+            calls.append(args)
+            return script.pop(0)
+        script = [_deploy_doc("SucceededPartial"), _deploy_doc("Succeeded")]
+        self.staging_mod.deploy_phased(self.staging, "a", self.run_dir, fake_sf, lambda m: None, resume=resume)
+        self.assertEqual(calls[0][:3], ["project", "deploy", "resume"])
+        self.assertEqual(calls[1][:3], ["project", "deploy", "start"])
+        self.assertTrue(os.path.exists(original))
+        self.assertTrue(os.path.exists(os.path.join(self.run_dir, "deploy-5.json")))
+        with open(os.path.join(self.run_dir, "schema-state.json")) as fh:
+            self.assertEqual(list(json.load(fh)), ["CustomField:Thing__c.Ns__c"])
+
     def test_object_level_record_type_history_error_is_fixed_in_place(self):
         self.write("objects/Case/Case.object-meta.xml",
                    "<CustomObject><recordTypeTrackHistory>true</recordTypeTrackHistory></CustomObject>")

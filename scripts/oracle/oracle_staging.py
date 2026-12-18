@@ -24,9 +24,11 @@ a single bad class stops every class in that deploy:
 
 A deploy with status Failed commits nothing, even with --ignore-errors, so
 phases 1 and 3 leave failing components out and deploy again until a deploy
-reports Succeeded or SucceededPartial. Components left out for a reason a later
-round can fix (deploy order, a type created in the same deploy) come back once
-after the first commit.
+reports Succeeded or SucceededPartial. Custom metadata records left out because
+their type was in the same failed deploy come back once after the first commit.
+The rest stay out: they fail on a missing namespace, an org limit, or a
+dependency on one of those. schema-state.json records what is out, so a stopped
+run can continue on the same org with --existing-org.
 """
 
 import json
@@ -189,10 +191,11 @@ XML_CHILD_TYPES = {
     "SharingOwnerRule": ("sharingRules", "sharingOwnerRules"), "MatchingRule": ("matchingRules", "matchingRules"),
     "AssignmentRule": ("assignmentRules", "assignmentRule"), "CustomLabel": ("labels", "labels"),
 }
-# Failures a later round cannot fix: missing package namespaces, org limits, and
-# setup records (users, groups, roles) a scratch org lacks.
-HARD = re.compile(r"namespace|maximum|exceeds|only \d+ are allowed|no User named|no Group named|no Role named|"
-                  r"global picklist cannot be resolved|Global value set|not available in this organization", re.I)
+# The one failure a later round fixes by itself: a custom metadata record whose
+# type is created by the same deploy. Every other failure in a deploy that does
+# not commit is a missing namespace, an org limit, or a dependency on one of
+# those, and fails again when brought back.
+RESTORABLE = re.compile(r"^Custom metadata type \S+ is not available in this organization")
 
 
 def _file_key(type_dir, path):
@@ -207,7 +210,7 @@ def _file_key(type_dir, path):
     return os.path.join(head, tail) if head else tail
 
 
-def deploy_phased(staging, alias, run_dir, sf, log, max_apex_rounds=12):
+def deploy_phased(staging, alias, run_dir, sf, log, max_apex_rounds=12, resume=None):
     """Returns (failures, removed_apex) where failures maps Type:Name to its
     problems and removed_apex maps a class/trigger name to the reason it was
     left out.
@@ -215,19 +218,28 @@ def deploy_phased(staging, alias, run_dir, sf, log, max_apex_rounds=12):
     A deploy only counts when Salesforce reports Succeeded or SucceededPartial.
     A Failed deploy commits nothing, even with --ignore-errors: every component
     it lists as deployed is rolled back. So each phase leaves failing
-    components out and deploys again until a deploy commits."""
+    components out and deploys again until a deploy commits.
+
+    resume continues a stopped run on the same org and staging folder:
+    {"step": last deploy-N written, "job": a deploy still running or None,
+    "parked": the saved schema-state.json}."""
+    resume = resume or {}
     failures = {}
-    step = 0
+    step = resume.get("step", 0)
     parked_dir = os.path.join(run_dir, "left-out")
     os.makedirs(parked_dir, exist_ok=True)
 
-    def run(label, args):
+    def run(label, args, job=None):
         nonlocal step
         for attempt in range(1, 4):
             step += 1
             log(f"Deploy {step}: {label}" + (f" (attempt {attempt})" if attempt > 1 else ""))
-            doc = sf(["project", "deploy", "start", "--target-org", alias, *args, "--ignore-errors",
-                      "--ignore-conflicts", "--test-level", "NoTestRun", "--wait", "180"], staging)
+            if job:
+                cmd = ["project", "deploy", "resume", "--job-id", job, "--wait", "180"]
+            else:
+                cmd = ["project", "deploy", "start", "--target-org", alias, *args, "--ignore-errors",
+                       "--ignore-conflicts", "--test-level", "NoTestRun", "--wait", "180"]
+            doc = sf(cmd, staging)
             with open(os.path.join(run_dir, f"deploy-{step}.json"), "w") as fh:
                 json.dump(doc, fh)
             result = doc.get("result") or {}
@@ -322,25 +334,37 @@ def deploy_phased(staging, alias, run_dir, sf, log, max_apex_rounds=12):
     def sources(dirs):
         return sum((["--source-dir", d] for d in dirs), [])
 
-    def converge(label, type_names, strict, max_rounds=10):
+    def converge(label, type_names, strict, max_rounds=15, state_path=None, initial=None, job=None):
         """Deploy these folders until a deploy commits. A round that does not
-        commit leaves out every failing component. After the first commit, the
-        components left out for a reason a later round can fix come back once.
-        Returns {Type:Name: problem} for what stayed out."""
+        commit leaves out every failing component. After the first commit,
+        custom metadata records left out because their type did not exist yet
+        come back once. Returns {Type:Name: problem} for what stayed out."""
         soft, hard, restored, retried = {}, {}, False, False
+        for key, entry in (initial or {}).items():
+            moves = [tuple(m) for m in entry["files"]]
+            (soft if entry.get("restore") else hard)[key] = (moves, entry["problem"])
+
+        def save():
+            if state_path:
+                state = {k: {"files": m, "problem": p, "restore": k in soft} for k, (m, p) in {**hard, **soft}.items()}
+                with open(state_path, "w") as fh:
+                    json.dump(state, fh, indent=1)
+
         for rnd in range(1, max_rounds + 1):
             dirs = _type_dirs(staging, type_names)
             if not dirs:
                 break
-            fails, ok, committed = run(f"{label}, round {rnd}", sources(dirs))
+            fails, ok, committed = run(f"{label}, round {rnd}", sources(dirs), job=job if rnd == 1 else None)
             record(fails, ok, committed)
             if committed:
                 if soft and not restored:
                     for _, (moves, _) in soft.items():
                         for src, dst in reversed(moves):
+                            os.makedirs(os.path.dirname(src), exist_ok=True)
                             shutil.move(dst, src)
                     log(f"  committed; bringing back {len(soft)} components left out for order or dependency reasons")
                     soft, restored = {}, True
+                    save()
                     continue
                 left = sorted({f"{f.get('componentType')}:{f.get('fullName')}" for f in fails if f.get("componentType")})
                 if left and not retried:
@@ -361,8 +385,8 @@ def deploy_phased(staging, alias, run_dir, sf, log, max_apex_rounds=12):
                 moved += 1
                 if res:
                     problem = f.get("problem") or ""
-                    is_hard = HARD.search(problem) and not problem.startswith("Custom metadata type")
-                    (hard if restored or is_hard else soft)[key] = (res, problem)
+                    (soft if not restored and RESTORABLE.match(problem) else hard)[key] = (res, problem)
+            save()
             log(f"  not committed; left out {moved} failing components ({len(soft)} to bring back after a commit)"
                 + (f"; {len(unfound)} not found in staging" if unfound else ""))
             if moved == 0:
@@ -382,7 +406,9 @@ def deploy_phased(staging, alias, run_dir, sf, log, max_apex_rounds=12):
         return out
 
     # 1. schema and data metadata
-    schema_out = converge("schema and data metadata", PHASE1, strict=True)
+    schema_out = converge("schema and data metadata", PHASE1, strict=True,
+                          state_path=os.path.join(run_dir, "schema-state.json"),
+                          initial=resume.get("parked"), job=resume.get("job"))
     with open(os.path.join(run_dir, "schema-left-out.json"), "w") as fh:
         json.dump(schema_out, fh, indent=1)
 

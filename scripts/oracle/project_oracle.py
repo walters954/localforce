@@ -366,7 +366,13 @@ def main():
         if created.get("status") != 0:
             sys.exit(f"scratch org creation failed: {json.dumps(created)[:1500]}")
     try:
-        if resume_job:
+        state_path = os.path.join(run_dir, "schema-state.json")
+        if args.existing_org and os.path.exists(state_path):
+            steps = [int(m.group(1)) for f in os.listdir(run_dir) for m in [re.match(r"deploy-(\d+)\.json$", f)] if m]
+            resume = {"step": max(steps or [0]), "job": resume_job, "parked": json.load(open(state_path))}
+            log(f"Continuing the phased deploy after deploy {resume['step']} with {len(resume['parked'])} components left out")
+            failures, removed = oracle_staging.deploy_phased(staging, alias, run_dir, sf, log, resume=resume)
+        elif resume_job:
             failures = deploy_passes(staging, alias, args.max_passes, run_dir, resume_job=resume_job)
             removed = {}
         else:
