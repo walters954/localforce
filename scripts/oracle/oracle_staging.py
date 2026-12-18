@@ -386,8 +386,14 @@ def deploy_phased(staging, alias, run_dir, sf, log, max_apex_rounds=12, resume=N
                 if res:
                     problem = f.get("problem") or ""
                     (soft if not restored and RESTORABLE.match(problem) else hard)[key] = (res, problem)
+            # Salesforce reports one level of a dependency chain per deploy.
+            # Leave out the whole chain now instead of one level per round.
+            deps = _dependents(staging, list(hard), move)
+            for key, res, problem in deps:
+                hard[key] = (res, problem)
             save()
-            log(f"  not committed; left out {moved} failing components ({len(soft)} to bring back after a commit)"
+            log(f"  not committed; left out {moved} failing components and {len(deps)} that refer to them "
+                f"({len(soft)} to bring back after a commit)"
                 + (f"; {len(unfound)} not found in staging" if unfound else ""))
             if moved == 0:
                 msg = f"{label}: deploy did not commit and no failing component could be left out: {unfound[:10]}"
@@ -421,6 +427,72 @@ def deploy_phased(staging, alias, run_dir, sf, log, max_apex_rounds=12, resume=N
     if rest:
         converge("Flows, workflows, permission sets and the rest", rest, strict=False)
     return failures, removed
+
+
+NOT_REFERENCES = re.compile(r"<(fullName|label|description|inlineHelpText|errorMessage)>.*?</\1>", re.S)
+
+
+def _dependents(staging, parked_keys, move):
+    """Fields and validation rules still in staging whose formula, roll-up,
+    lookup or controlling field refers to a left-out field or object, repeated
+    until nothing new is found. Moves them out with move(path) and returns
+    [(key, [(original, parked)], problem)]. Matching is by API name, so a
+    formula that uses a same-named field on another object is left out too."""
+    files = []
+    for base, _, names in os.walk(staging):
+        kind = {"fields": "CustomField", "validationRules": "ValidationRule"}.get(os.path.basename(base))
+        if not kind:
+            continue
+        obj = os.path.basename(os.path.dirname(base))
+        for fn in names:
+            path = os.path.join(base, fn)
+            with open(path, encoding="utf-8", errors="replace") as fh:
+                text = NOT_REFERENCES.sub("", fh.read())
+            files.append([kind, obj, fn.split(".")[0], path, text])
+
+    # Relationship name -> objects it points to, from the lookup fields, so
+    # "Rel__r.Field" or "Account.Field" in a formula counts only when Rel__r
+    # points at the left-out field's object.
+    rel_targets = {}
+    for kind, obj, name, path, text in files:
+        if kind == "CustomField":
+            for target in re.findall(r"<referenceTo>(\w+)</referenceTo>", text):
+                rel = name[:-3] + "__r" if name.endswith("__c") else name
+                rel_targets.setdefault(rel, set()).add(target)
+    for std, target in (("Owner", "User"), ("CreatedBy", "User"), ("LastModifiedBy", "User")):
+        rel_targets.setdefault(std, set()).add(target)
+
+    def refers(key, obj, text):
+        typ, full = key.split(":", 1)
+        if typ == "CustomObject":
+            return re.search(rf"\b{re.escape(full)}\b", text)
+        if typ != "CustomField" or "." not in full:
+            return False
+        target, field = full.split(".", 1)
+        alt = "|".join([re.escape(field)] + ([re.escape(field[:-3] + "__r")] if field.endswith("__c") else []))
+        if obj == target and re.search(rf"(?<![\w.$])(?:{alt})\b", text):
+            return True
+        for m in re.finditer(rf"(\w+)\.(?:{alt})\b", text):
+            rel = m.group(1)
+            if rel == target or target in rel_targets.get(rel, ()):
+                return True
+        return False
+
+    out, queue = [], list(parked_keys)
+    while queue:
+        key = queue.pop()
+        if not key.startswith(("CustomField:", "CustomObject:")):
+            continue
+        for entry in files:
+            kind, obj, name, path, text = entry
+            if not path:
+                continue
+            dep = f"{kind}:{obj}.{name}"
+            if dep != key and refers(key, obj, text):
+                out.append((dep, [move(path)], f"refers to {key.split(':', 1)[1]}, which was left out"))
+                entry[3] = None
+                queue.append(dep)
+    return out
 
 
 CASCADE = [

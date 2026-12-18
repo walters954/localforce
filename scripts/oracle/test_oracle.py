@@ -190,6 +190,22 @@ class PhasedDeployTest(unittest.TestCase):
         with open(os.path.join(self.run_dir, "schema-state.json")) as fh:
             self.assertEqual(list(json.load(fh)), ["CustomField:Thing__c.Ns__c"])
 
+    def test_dependents_follow_formulas_and_relationships_not_same_named_fields(self):
+        self.write("objects/Account/fields/Gone__c.field-meta.xml", "<CustomField><fullName>Gone__c</fullName></CustomField>")
+        self.write("objects/Account/fields/UsesGone__c.field-meta.xml", "<CustomField><formula>Gone__c * 2</formula></CustomField>")
+        self.write("objects/Account/fields/UsesUses__c.field-meta.xml", "<CustomField><formula>UsesGone__c + 1</formula></CustomField>")
+        self.write("objects/Case/fields/Acct__c.field-meta.xml", "<CustomField><referenceTo>Account</referenceTo></CustomField>")
+        self.write("objects/Case/fields/ViaLookup__c.field-meta.xml", "<CustomField><formula>Acct__r.Gone__c</formula></CustomField>")
+        self.write("objects/Case/fields/ViaStd__c.field-meta.xml", "<CustomField><formula>Account.UsesGone__c</formula></CustomField>")
+        self.write("objects/Case/fields/OwnGone__c.field-meta.xml", "<CustomField><formula>Gone__c</formula></CustomField>")
+        self.write("objects/Case/fields/Gone__c.field-meta.xml", "<CustomField><fullName>Gone__c</fullName></CustomField>")
+        self.write("objects/Team__c/fields/Roll__c.field-meta.xml", "<CustomField><summaryForeignKey>Opp__c.Gone__c</summaryForeignKey></CustomField>")
+        os.remove(os.path.join(self.root, "objects/Account/fields/Gone__c.field-meta.xml"))
+        moved = []
+        deps = self.staging_mod._dependents(self.staging, ["CustomField:Account.Gone__c"], lambda p: moved.append(p) or (p, p))
+        self.assertEqual(sorted(d[0] for d in deps), ["CustomField:Account.UsesGone__c", "CustomField:Account.UsesUses__c",
+                                                     "CustomField:Case.ViaLookup__c", "CustomField:Case.ViaStd__c"])
+
     def test_object_level_record_type_history_error_is_fixed_in_place(self):
         self.write("objects/Case/Case.object-meta.xml",
                    "<CustomObject><recordTypeTrackHistory>true</recordTypeTrackHistory></CustomObject>")
