@@ -233,6 +233,28 @@ def run_tests(alias, staging, run_dir, run_id=None):
     return res
 
 
+def run_tests_sync(alias, staging, run_dir, classes):
+    """Run each test class on its own with --synchronous. For when the org's
+    async test queue does not start a RunLocalTests run. Same result rows as
+    the async run; a class that cannot run is logged and skipped."""
+    tests = []
+    names = sorted(classes)
+    log(f"Running {len(names)} test classes one at a time (synchronous)")
+    for i, name in enumerate(names, 1):
+        doc = sf(["apex", "run", "test", "--target-org", alias, "--class-names", name, "--synchronous"], staging)
+        rows = (doc.get("result") or {}).get("tests") or []
+        if not rows:
+            log(f"  {name}: no test results ({(doc.get('message') or '')[:200]})")
+        tests += rows
+        if i % 10 == 0 or i == len(names):
+            log(f"  {i}/{len(names)} classes, {len(tests)} methods, "
+                f"{sum((t.get('Outcome') or '') != 'Pass' for t in tests)} not passing")
+    res = {"status": 0, "result": {"summary": {"mode": "synchronous per class"}, "tests": tests}}
+    with open(os.path.join(run_dir, "tests.json"), "w") as fh:
+        json.dump(res, fh)
+    return res
+
+
 def normalize_tests(res):
     rows = []
     for t in (res.get("result") or {}).get("tests") or []:
@@ -266,7 +288,10 @@ def source_test_classes(staging):
 
 def write_output(out_path, run_dir, staging, scratch_def, sfdx, failures, deployed, res):
     rows = normalize_tests(res)
-    wanted = source_test_classes(staging)
+    # Classes that could not deploy were moved out of staging; count them too.
+    wanted = set()
+    for root in (staging, os.path.join(run_dir, "left-out"), os.path.join(run_dir, "apex-left-out")):
+        wanted |= source_test_classes(root)
     not_deployed = []
     for name in sorted(wanted - deployed):
         reasons = failures.get(f"ApexClass:{name}") or ["not deployed (a dependency failed to deploy)"]
@@ -343,6 +368,9 @@ def main():
     ap.add_argument("--resume-tests", action="store_true",
                     help="with --existing-org: skip the deploy, wait for the org's latest test run "
                          "(or start RunLocalTests), then write --out")
+    ap.add_argument("--sync-tests", action="store_true",
+                    help="run each deployed test class with --synchronous instead of one RunLocalTests run "
+                         "(use when the org's async test queue stays Queued)")
     args = ap.parse_args()
     if args.from_run:
         rebuild_from_run(args)
@@ -399,7 +427,10 @@ def main():
             failures = json.load(open(os.path.join(run_dir, "failures.json")))
             deployed = set(json.load(open(os.path.join(run_dir, "deployed-classes.json"))))
             require_test_classes(alias, staging)
-            res = run_tests(alias, staging, run_dir, run_id=latest_test_run(alias, staging))
+            if args.sync_tests:
+                res = run_tests_sync(alias, staging, run_dir, deployed & source_test_classes(staging))
+            else:
+                res = run_tests(alias, staging, run_dir, run_id=latest_test_run(alias, staging))
             write_output(args.out, run_dir, staging, scratch_def, sfdx, failures, deployed, res)
             return
         state_path = os.path.join(run_dir, "schema-state.json")
@@ -423,7 +454,10 @@ def main():
         with open(os.path.join(run_dir, "failures.json"), "w") as fh:
             json.dump(failures, fh)
         require_test_classes(alias, staging)
-        res = run_tests(alias, staging, run_dir)
+        if args.sync_tests:
+            res = run_tests_sync(alias, staging, run_dir, deployed & source_test_classes(staging))
+        else:
+            res = run_tests(alias, staging, run_dir)
         write_output(args.out, run_dir, staging, scratch_def, sfdx, failures, deployed, res)
     finally:
         if args.keep_org:
