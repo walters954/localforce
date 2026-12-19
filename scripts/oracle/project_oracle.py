@@ -186,20 +186,44 @@ def require_test_classes(alias, staging):
     return count
 
 
-def run_tests(alias, staging, run_dir):
-    log("Running RunLocalTests (async)")
-    doc = sf(["apex", "run", "test", "--target-org", alias, "--test-level", "RunLocalTests"], staging, check=True)
-    run_id = doc["result"]["testRunId"]
+def latest_test_run(alias, staging):
+    doc = sf(["data", "query", "--target-org", alias, "--query",
+              "SELECT AsyncApexJobId FROM ApexTestRunResult ORDER BY CreatedDate DESC LIMIT 1"], staging)
+    recs = (doc.get("result") or {}).get("records") or []
+    return recs[0]["AsyncApexJobId"] if recs else None
+
+
+def run_tests(alias, staging, run_dir, run_id=None):
+    if run_id:
+        log(f"Waiting for the running test run {run_id}")
+    else:
+        log("Running RunLocalTests (async)")
+        doc = sf(["apex", "run", "test", "--target-org", alias, "--test-level", "RunLocalTests"], staging, check=True)
+        run_id = doc["result"]["testRunId"]
     deadline = time.time() + 4 * 3600
+    errors = 0
+    last = None
     while True:
         st = sf(["data", "query", "--target-org", alias, "--query",
-                 f"SELECT Status, ClassesCompleted, ClassesEnqueued, MethodsFailed, MethodsCompleted FROM AsyncApexJob WHERE Id IN (SELECT AsyncApexJobId FROM ApexTestRunResult WHERE AsyncApexJobId = '{run_id}')"], staging)
-        recs = (st.get("result") or {}).get("records") or []
-        if recs:
-            r = recs[0]
-            log(f"  status {r.get('Status')} classes {r.get('ClassesCompleted')}/{r.get('ClassesEnqueued')} methods {r.get('MethodsCompleted')} failed {r.get('MethodsFailed')}")
-            if r.get("Status") in ("Completed", "Failed", "Aborted"):
-                break
+                 "SELECT Status, ClassesCompleted, ClassesEnqueued, MethodsCompleted, MethodsFailed "
+                 f"FROM ApexTestRunResult WHERE AsyncApexJobId = '{run_id}'"], staging)
+        if st.get("status") != 0:
+            errors += 1
+            log(f"  status query failed ({errors}): {(st.get('message') or json.dumps(st))[:300]}")
+            if errors >= 10:
+                raise RuntimeError("could not read the test run status 10 times in a row")
+        else:
+            errors = 0
+            recs = (st.get("result") or {}).get("records") or []
+            if recs:
+                r = recs[0]
+                line = (f"  {r.get('Status')}: classes {r.get('ClassesCompleted')}/{r.get('ClassesEnqueued')}, "
+                        f"methods {r.get('MethodsCompleted')}, failed {r.get('MethodsFailed')}")
+                if line != last:
+                    log(line)
+                    last = line
+                if r.get("Status") in ("Completed", "Failed", "Aborted"):
+                    break
         if time.time() > deadline:
             raise RuntimeError("test run did not finish in 4 hours")
         time.sleep(45)
@@ -316,6 +340,9 @@ def main():
     ap.add_argument("--existing-org", help="resume with a scratch org this script created earlier (alias)")
     ap.add_argument("--existing-run", help="run folder of that earlier attempt (holds staging/)")
     ap.add_argument("--from-run", help="rebuild --out from a finished run folder; no org access")
+    ap.add_argument("--resume-tests", action="store_true",
+                    help="with --existing-org: skip the deploy, wait for the org's latest test run "
+                         "(or start RunLocalTests), then write --out")
     args = ap.parse_args()
     if args.from_run:
         rebuild_from_run(args)
@@ -366,6 +393,15 @@ def main():
         if created.get("status") != 0:
             sys.exit(f"scratch org creation failed: {json.dumps(created)[:1500]}")
     try:
+        if args.resume_tests:
+            if not args.existing_org:
+                sys.exit("--resume-tests needs --existing-org and --existing-run")
+            failures = json.load(open(os.path.join(run_dir, "failures.json")))
+            deployed = set(json.load(open(os.path.join(run_dir, "deployed-classes.json"))))
+            require_test_classes(alias, staging)
+            res = run_tests(alias, staging, run_dir, run_id=latest_test_run(alias, staging))
+            write_output(args.out, run_dir, staging, scratch_def, sfdx, failures, deployed, res)
+            return
         state_path = os.path.join(run_dir, "schema-state.json")
         if args.existing_org and os.path.exists(state_path):
             steps = [int(m.group(1)) for f in os.listdir(run_dir) for m in [re.match(r"deploy-(\d+)\.json$", f)] if m]
