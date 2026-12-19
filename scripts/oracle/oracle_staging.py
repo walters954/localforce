@@ -367,6 +367,15 @@ def deploy_phased(staging, alias, run_dir, sf, log, max_apex_rounds=12, resume=N
                     save()
                     continue
                 left = sorted({f"{f.get('componentType')}:{f.get('fullName')}" for f in fails if f.get("componentType")})
+                for f in fails:
+                    # Fixes made in place (no file moves) are safe after a commit.
+                    if f.get("componentType") == "CustomObject" and "recordTypeTrackHistory" in (f.get("problem") or ""):
+                        for meta in _files(staging, f"{f.get('fullName')}.object-meta.xml"):
+                            if os.path.basename(meta) != f"{f.get('fullName')}.object-meta.xml":
+                                continue
+                            text = open(meta, encoding="utf-8").read()
+                            if "<recordTypeTrackHistory>" in text:
+                                open(meta, "w", encoding="utf-8").write(_strip_tags(text, ["recordTypeTrackHistory"]))
                 if left and not retried:
                     retried = True
                     fails2, ok2, committed2 = run(f"{label}, retry {len(left)} failed components",
@@ -496,6 +505,7 @@ def _dependents(staging, parked_keys, move):
 
 
 CASCADE = [
+    re.compile(r"^Dependent class is invalid and needs recompilation:\s*Class (\w+)"),
     re.compile(r"^Invalid type: (?:Schema\.)?(\w+)"),
     re.compile(r"^Variable does not exist: (\w+)"),
     re.compile(r"^Apex class '(\w+)' does not exist"),
@@ -585,6 +595,16 @@ def _deploy_apex(staging, run, record, move, log, max_rounds):
                         names.add(key[1])
                         grew = True
                         break
+        # Files that use a page or component being left out would fail next
+        # round with a shared "does not exist" error; leave them out now.
+        for typ, name in [k for k in roots if k[0] in ("ApexPage", "ApexComponent")]:
+            rx = (re.compile(rf"\bPage\.{name}\b", re.I) if typ == "ApexPage"
+                  else re.compile(rf"<c:{name}\b", re.I))
+            for key, path in files.items():
+                if key not in roots and key != (typ, name):
+                    with open(path, encoding="utf-8", errors="replace") as fh:
+                        if rx.search(fh.read()):
+                            roots[key] = f"uses {typ} {name}, which was left out"
         if not roots:
             # Only cascades left: a dependency cycle. Leave out the classes
             # with a line-numbered error.
