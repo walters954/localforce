@@ -54,7 +54,7 @@ func api68RunCases(run testreport.Run) []testreport.Case {
 	return cases
 }
 
-// With ApexIntegrationTests on, glade test discovers each @IntegrationTest
+// With ApexIntegrationTests on, localforce test discovers each @IntegrationTest
 // method, runs @BeforeClass as data setup visible to every method and runs
 // @TearDown after each passing method. The report does not show whether
 // teardown also ran after the failing method; its own failure is kept.

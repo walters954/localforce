@@ -103,7 +103,7 @@ func TestWriteCLIError(t *testing.T) {
 	if err := WriteCLIError(&buf, errors.New("bad flag")); err != nil {
 		t.Fatal(err)
 	}
-	if !strings.Contains(buf.String(), "glade: bad flag") || !strings.Contains(buf.String(), "Run glade help for usage.") {
+	if !strings.Contains(buf.String(), "localforce: bad flag") || !strings.Contains(buf.String(), "Run localforce help for usage.") {
 		t.Fatalf("output = %q", buf.String())
 	}
 	if err := WriteCLIError(&failAfterWriter{}, errors.New("x")); err == nil {
@@ -204,11 +204,11 @@ func TestWriteHelpTopics(t *testing.T) {
 		want string
 	}{
 		"help":      {func(b *bytes.Buffer) error { return WriteHelp(b) }, "Start here:"},
-		"commands":  {func(b *bytes.Buffer) error { return WriteCommandsHelp(b) }, "Glade commands"},
+		"commands":  {func(b *bytes.Buffer) error { return WriteCommandsHelp(b) }, "localforce commands"},
 		"workflows": {func(b *bytes.Buffer) error { return WriteWorkflowsHelp(b) }, "Local check loop:"},
-		"support":   {func(b *bytes.Buffer) error { return WriteSupportHelp(b) }, "Glade support"},
+		"support":   {func(b *bytes.Buffer) error { return WriteSupportHelp(b) }, "localforce support"},
 		"exit":      {func(b *bytes.Buffer) error { return WriteExitCodesHelp(b) }, "Exit codes"},
-		"test":      {func(b *bytes.Buffer) error { return WriteTestHelp(b) }, "glade test"},
+		"test":      {func(b *bytes.Buffer) error { return WriteTestHelp(b) }, "localforce test"},
 		"nocmd":     {func(b *bytes.Buffer) error { return WriteCommandHelp(b, nil) }, "Start here:"},
 		"unknown":   {func(b *bytes.Buffer) error { return WriteCommandHelp(b, []string{"zzz"}) }, "Start here:"},
 	}
@@ -264,7 +264,7 @@ func TestWriteCommandHelpSections(t *testing.T) {
 	if err := WriteCommandHelp(&buf, []string{"completion"}); err != nil {
 		t.Fatal(err)
 	}
-	if !strings.Contains(buf.String(), "glade completion") || !strings.Contains(buf.String(), "Install:") ||
+	if !strings.Contains(buf.String(), "localforce completion") || !strings.Contains(buf.String(), "Install:") ||
 		!strings.Contains(buf.String(), "Usage:") {
 		t.Fatalf("output = %q", buf.String())
 	}
@@ -273,7 +273,7 @@ func TestWriteCommandHelpSections(t *testing.T) {
 		if err := WriteCommandHelp(&b, []string{ref.Name}); err != nil {
 			t.Fatalf("%s: %v", ref.Name, err)
 		}
-		if !strings.Contains(b.String(), "glade "+ref.Name) {
+		if !strings.Contains(b.String(), "localforce "+ref.Name) {
 			t.Errorf("%s: header missing", ref.Name)
 		}
 	}

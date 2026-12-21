@@ -406,7 +406,7 @@ consume_platform_payload() {
 		dataweave_sha256="$(shasum -a 256 <"${dataweave_path}" | awk '{print $1}')"
 		platform_ldflags="${LDFLAGS} -X github.com/glade-sh/glade/internal/dataweave.ReleaseURL=https://github.com/glade-sh/glade/releases/download/${VERSION}/${dataweave_asset}"
 		platform_ldflags+=" -X github.com/glade-sh/glade/internal/dataweave.ReleaseSHA256=${dataweave_sha256}"
-		CGO_ENABLED=1 go build -trimpath -ldflags "${platform_ldflags}" -o "${platform_root}/${binary}" ./cmd/glade
+		CGO_ENABLED=1 go build -trimpath -ldflags "${platform_ldflags}" -o "${platform_root}/${binary}" ./cmd/localforce
 	)
 	if [[ "${goos}" == "darwin" ]]; then
 		local macos_min

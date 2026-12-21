@@ -18,7 +18,7 @@ import (
 var updateInstaller string
 
 func runUpdate(ctx context.Context, args []string, stdout, stderr io.Writer) error {
-	parsed, err := flagparse.New("glade update").
+	parsed, err := flagparse.New("localforce update").
 		Bool("dry-run", "").
 		Bool("json", "j").
 		Parse(args)
@@ -37,7 +37,7 @@ func runUpdate(ctx context.Context, args []string, stdout, stderr io.Writer) err
 	}
 
 	installCommand := updateInstallCommandForExecutable(executable)
-	fmt.Fprintf(stdout, "glade %s\n", Version)
+	fmt.Fprintf(stdout, "localforce %s\n", Version)
 	fmt.Fprintln(stdout, "update command:")
 	fmt.Fprintf(stdout, "  %s\n", installCommand)
 	if parsed.Bool("dry-run") {
@@ -45,7 +45,7 @@ func runUpdate(ctx context.Context, args []string, stdout, stderr io.Writer) err
 	}
 
 	if os.Getenv("GLADE_UPDATE_ALLOW_SHELL") != "1" {
-		fmt.Fprintln(stdout, "Set GLADE_UPDATE_ALLOW_SHELL=1 to run this command from glade update.")
+		fmt.Fprintln(stdout, "Set GLADE_UPDATE_ALLOW_SHELL=1 to run this command from localforce update.")
 		return nil
 	}
 

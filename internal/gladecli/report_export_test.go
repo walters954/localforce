@@ -151,7 +151,7 @@ func TestHistoricalZIPRecoversSiblingsFromTruncatedResults(t *testing.T) {
 	const key = "archive-recovery-fixture"
 	t.Setenv("SF_SESSION_ID", key)
 	const sibling = "\x00intact sibling\xff\r\n"
-	const summary = "# Saved summary\n\n  Probe.test\n  System.AssertException: expected\n\nNext:\n\nArtifacts:\n" + `{"` + key + `":1}` + "\n\nNext:\n  glade test failed\n"
+	const summary = "# Saved summary\n\n  Probe.test\n  System.AssertException: expected\n\nNext:\n\nArtifacts:\n" + `{"` + key + `":1}` + "\n\nNext:\n  localforce test failed\n"
 	archive := exportHistoricalZIP(t, map[string]string{
 		"results.json":         `{"suites":[{"cases":[{"reason":"assertion","problem":{"message":"expected {\"` + key + `\":1}"`,
 		"summary.md":           summary,
@@ -237,7 +237,7 @@ func TestHistoricalZIPRedactsReportsIndependently(t *testing.T) {
 	const assertionSummary = "\r\n  Probe.test\r\n  System.AssertException: Assertion Failed: custom notes\r\n\r\n" +
 		"Followup: Expected: {\r\n" + `    "` + key + `":1}, Actual: {}` + "\r\n"
 	const assertionStack = "\r\n  Class.Probe.test: line 3, column 1\r\n\r\n" +
-		`  /work/Example{"` + key + `":4}.cls:3` + "\r\n\r\nNext:\r\n  glade test failed\r\n"
+		`  /work/Example{"` + key + `":4}.cls:3` + "\r\n\r\nNext:\r\n  localforce test failed\r\n"
 	const compileSummary = "Compile errors excluded 1 class:\r\n" +
 		`  Example  Unexpected {"` + key + `":2}` + "\r\n"
 	const runtimeSummary = `  System.TypeException: Unexpected {"` + key + `":3}` + "\r\n"
@@ -344,8 +344,8 @@ func TestHistoricalZIPRedactsReportsIndependently(t *testing.T) {
 			t.Fatal(err)
 		}
 		writeTestFile(t, run.Path("results.json"), "{")
-		for _, summary := range []string{problem + "\n\n" + labels + "  glade test failed\n",
-			"Glade test\n\n1 selected, 0 passed, 1 failed\n" + problem + "\n\n\n" + labels + "  glade test --watch\n  glade test failed\n"} {
+		for _, summary := range []string{problem + "\n\n" + labels + "  localforce test failed\n",
+			"localforce test\n\n1 selected, 0 passed, 1 failed\n" + problem + "\n\n\n" + labels + "  localforce test --watch\n  localforce test failed\n"} {
 			writeTestFile(t, run.Path("summary.md"), summary)
 			if exportRunFiles(t, root, io.Discard)["summary.md"] != strings.ReplaceAll(summary, key, "[REDACTED]") {
 				t.Error("ZIP retained an assertion key in a complete artifact footer lookalike")

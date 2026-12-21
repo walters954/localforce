@@ -27,7 +27,7 @@ func TestDataWeaveUnavailableReportsUnsupported(t *testing.T) {
 	machine.SetOrg(&org)
 	_, err = machine.Execute(program)
 	var runtimeErr *RuntimeError
-	if !errors.As(err, &runtimeErr) || runtimeErr.Type != "UnsupportedFeature" || !strings.Contains(err.Error(), "glade toolchain install dataweave --engine-from") {
+	if !errors.As(err, &runtimeErr) || runtimeErr.Type != "UnsupportedFeature" || !strings.Contains(err.Error(), "localforce toolchain install dataweave --engine-from") {
 		t.Fatalf("error = %v, want unsupported feature with DataWeave installation guidance", err)
 	}
 	if !errors.Is(err, gladehome.ErrDataWeaveToolchainMissing) {
@@ -50,8 +50,8 @@ func TestDataWeaveExecutionErrorGuidance(t *testing.T) {
 				t.Fatalf("error = %#v, want unsupported feature with original cause", err)
 			}
 			if message := err.Error(); !strings.Contains(message, want) ||
-				!strings.Contains(message, "glade toolchain status dataweave") ||
-				!strings.Contains(message, "glade toolchain install dataweave") ||
+				!strings.Contains(message, "localforce toolchain status dataweave") ||
+				!strings.Contains(message, "localforce toolchain install dataweave") ||
 				strings.Contains(message, privateDetail) {
 				t.Fatalf("unexpected public message %q", message)
 			}

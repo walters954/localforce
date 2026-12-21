@@ -109,7 +109,7 @@ func logRuntimeBuildPanic(out io.Writer, p *runtimeBuildPanic, abandoned bool) {
 		kind = "exited without a result"
 	}
 	typeName := truncateRuntimeBuildPanicText(fmt.Sprintf("%T", p.value), 256)
-	_, _ = fmt.Fprintf(out, "glade: runtime build %d beside the semantic gate %s (%s): type=%s value=%q stack=%q\n", p.build, kind, state, typeName, value, stack)
+	_, _ = fmt.Fprintf(out, "localforce: runtime build %d beside the semantic gate %s (%s): type=%s value=%q stack=%q\n", p.build, kind, state, typeName, value, stack)
 }
 
 func truncateRuntimeBuildPanicText(text string, limit int) string {

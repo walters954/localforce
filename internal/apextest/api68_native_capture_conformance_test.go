@@ -123,7 +123,7 @@ func api68ReplayFamilies(t *testing.T, root string, gaps map[string]string, part
 			key := name + "/" + row.id
 			if partial, ok := partialGaps[key]; ok {
 				if !partial.segment.MatchString(want) || !partial.segment.MatchString(got) {
-					t.Errorf("%s partial gap segment is missing\n  native: %s\n  glade:  %s", key, want, got)
+					t.Errorf("%s partial gap segment is missing\n  native: %s\n  localforce:  %s", key, want, got)
 				}
 				want = partial.segment.ReplaceAllString(want, "$1")
 				got = partial.segment.ReplaceAllString(got, "$1")
@@ -139,9 +139,9 @@ func api68ReplayFamilies(t *testing.T, root string, gaps map[string]string, part
 				}
 				continue
 			}
-			mismatches = append(mismatches, fmt.Sprintf("%s\n  native: %s\n  glade:  %s", key, want, got))
+			mismatches = append(mismatches, fmt.Sprintf("%s\n  native: %s\n  localforce:  %s", key, want, got))
 			if !gap {
-				t.Errorf("%s (%s %s)\n  native: %s\n  glade:  %s", key, row.route, row.api, want, got)
+				t.Errorf("%s (%s %s)\n  native: %s\n  localforce:  %s", key, row.route, row.api, want, got)
 			}
 		}
 	}

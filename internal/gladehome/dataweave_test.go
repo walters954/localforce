@@ -31,7 +31,7 @@ func TestDataWeaveLocationAndMissingInstallation(t *testing.T) {
 	t.Setenv("GLADE_HOME", filepath.Join(base, "home"))
 	check(filepath.Join(base, "home"))
 	status := DataWeaveStatus()
-	if status.OK || status.EngineVersion != dataweave.EngineVersion || !strings.Contains(status.Detail, "glade toolchain install dataweave --engine-from") {
+	if status.OK || status.EngineVersion != dataweave.EngineVersion || !strings.Contains(status.Detail, "localforce toolchain install dataweave --engine-from") {
 		t.Fatalf("status=%+v", status)
 	}
 	if _, err := DataWeaveRuntime(); !errors.Is(err, ErrDataWeaveToolchainMissing) {

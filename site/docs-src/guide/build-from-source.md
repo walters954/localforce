@@ -24,7 +24,7 @@ On macOS, install Xcode Command Line Tools. On Debian or Ubuntu, install
 ```bash
 git clone https://github.com/glade-sh/glade.git
 cd glade
-CGO_ENABLED=1 go build -o bin/glade ./cmd/glade
+CGO_ENABLED=1 go build -o bin/glade ./cmd/localforce
 ./bin/glade version
 ./bin/glade doctor --json
 ```

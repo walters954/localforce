@@ -298,7 +298,7 @@ func (r *Runner) Run(ctx context.Context, req RunRequest) (RunResult, error) {
 	result.CompileMS = millisSince(compileStart)
 
 	machine.SetContext(ctx)
-	// Playground runs are anonymous transactions, like glade exec.
+	// Playground runs are anonymous transactions, like localforce exec.
 	machine.SetToolingExecuteAnonymous(true)
 	machine.SetTraceEnabled(true)
 	machine.SetDebugOutputLimit(req.OutputLimit)

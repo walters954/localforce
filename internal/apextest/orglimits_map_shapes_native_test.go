@@ -22,7 +22,7 @@ func TestOrgLimitsMapShapesNativeConformance(t *testing.T) {
 		t.Fatal(err)
 	}
 	binary := filepath.Join(t.TempDir(), "glade")
-	cmd := exec.Command("go", "build", "-o", binary, "../../cmd/glade")
+	cmd := exec.Command("go", "build", "-o", binary, "../../cmd/localforce")
 	if out, err := cmd.CombinedOutput(); err != nil {
 		t.Fatalf("build: %v: %s", err, out)
 	}

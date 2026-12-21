@@ -106,10 +106,10 @@ func TestOrgCapabilityRefusesReplacementListener(t *testing.T) {
 	replacement.Start()
 	defer replacement.Close()
 
-	if token, err := requestOrgAccessToken(t.Context(), cfg, selected.URL); err == nil || !strings.Contains(err.Error(), "glade org start") || token != "" {
+	if token, err := requestOrgAccessToken(t.Context(), cfg, selected.URL); err == nil || !strings.Contains(err.Error(), "localforce org start") || token != "" {
 		t.Fatalf("expected token refusal requiring owner enrollment, got %v", err)
 	}
-	if status := checkOrgStatus(t.Context(), cfg); status.Status != "stopped" || !strings.Contains(status.Error, "glade org start") {
+	if status := checkOrgStatus(t.Context(), cfg); status.Status != "stopped" || !strings.Contains(status.Error, "localforce org start") {
 		t.Fatalf("expected stopped status requiring owner enrollment, got %+v", status)
 	}
 }
@@ -124,7 +124,7 @@ func TestOrgTokenDoesNotSendEnvCapabilityToUnenrolledLoopback(t *testing.T) {
 	}))
 	defer srv.Close()
 	tok, err := requestOrgAccessToken(context.Background(), orgConfig{InstanceURL: srv.URL, UserID: "u"}, "")
-	if err == nil || !strings.Contains(err.Error(), "glade org start") || !strings.Contains(err.Error(), "GLADE_SERVER_CAPABILITY_ADDR") || tok != "" || hits != 0 {
+	if err == nil || !strings.Contains(err.Error(), "localforce org start") || !strings.Contains(err.Error(), "GLADE_SERVER_CAPABILITY_ADDR") || tok != "" || hits != 0 {
 		t.Fatalf("token %q err %v hits %d, want owner-enrollment refusal without contact", tok, err, hits)
 	}
 }

@@ -39,7 +39,7 @@ func TestWriteTextRendersSummaryHotEventsAndNextStep(t *testing.T) {
 	}
 	text := out.String()
 	for _, want := range []string{
-		"Glade debug profile\n",
+		"localforce debug profile\n",
 		"Events: 42\n",
 		"SOQL queries    2 query / 30 rows",
 		"DML statements  1 statement / 5 rows",
@@ -49,7 +49,7 @@ func TestWriteTextRendersSummaryHotEventsAndNextStep(t *testing.T) {
 		"Heap            2048 bytes",
 		"Hot events:",
 		"a.very.long.event.n... ",
-		"Next:\n  glade debug explain --log  run.log  --project .\n",
+		"Next:\n  localforce debug explain --log  run.log  --project .\n",
 	} {
 		if !strings.Contains(text, want) {
 			t.Errorf("output missing %q:\n%s", want, text)

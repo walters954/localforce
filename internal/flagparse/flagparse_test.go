@@ -27,7 +27,7 @@ func TestParserHandlesAliasesPositionalsAndDoubleDash(t *testing.T) {
 }
 
 func TestParserCollectsRepeatedStringValues(t *testing.T) {
-	parser := New("glade config init").
+	parser := New("localforce config init").
 		String("package-dir", "").
 		String("feature", "")
 
@@ -47,7 +47,7 @@ func TestParserCollectsRepeatedStringValues(t *testing.T) {
 }
 
 func TestParserSuggestsClosestFlag(t *testing.T) {
-	parser := New("glade test").
+	parser := New("localforce test").
 		String("filter", "").
 		String("project", "p")
 
@@ -64,7 +64,7 @@ func TestParserSuggestsClosestFlag(t *testing.T) {
 }
 
 func TestParserRejectsMissingValues(t *testing.T) {
-	parser := New("glade doctor").String("project", "p")
+	parser := New("localforce doctor").String("project", "p")
 	_, err := parser.Parse([]string{"-p"})
 	if err == nil {
 		t.Fatal("expected error")
@@ -75,7 +75,7 @@ func TestParserRejectsMissingValues(t *testing.T) {
 }
 
 func TestParserRejectsFlagTokenAsValue(t *testing.T) {
-	parser := New("glade check").
+	parser := New("localforce check").
 		String("project", "p").
 		Bool("json", "j")
 
@@ -89,7 +89,7 @@ func TestParserRejectsFlagTokenAsValue(t *testing.T) {
 }
 
 func TestParserRejectsSingleDashLongFlagTypo(t *testing.T) {
-	parser := New("glade check").
+	parser := New("localforce check").
 		String("project", "p").
 		AllowPositionals(true)
 

@@ -215,8 +215,8 @@ func TestOrgObjectDeletesDropObjectNameCache(t *testing.T) {
 func TestReleaseBuildProducesParserCapableArtifacts(t *testing.T) {
 	root := repoRoot(t)
 	text := readRepoFile(t, root, "scripts/release-build.sh")
-	if !regexp.MustCompile(`(?m)^\s*CGO_ENABLED=1 go build [^\n]+ \./cmd/glade[ \t]*$`).MatchString(text) {
-		t.Fatal("scripts/release-build.sh must build cmd/glade with CGO enabled for the Apex parser")
+	if !regexp.MustCompile(`(?m)^\s*CGO_ENABLED=1 go build [^\n]+ \./cmd/localforce[ \t]*$`).MatchString(text) {
+		t.Fatal("scripts/release-build.sh must build cmd/localforce with CGO enabled for the Apex parser")
 	}
 	if !strings.Contains(text, "doctor --json") || !strings.Contains(text, `"parserOK": true`) {
 		t.Fatal("scripts/release-build.sh must verify doctor --json reports parserOK true")

@@ -79,6 +79,6 @@ func TestExecQualifiedClassLiteralNativeConformance(t *testing.T) {
 	}
 	want := fmt.Sprintf("compile %s:%s %s", row[8], row[9], row[7])
 	if got := replaySavedCompilation(t, tc, row[2], want); got != want {
-		t.Fatalf("glade exec %q, native %q", got, want)
+		t.Fatalf("localforce exec %q, native %q", got, want)
 	}
 }

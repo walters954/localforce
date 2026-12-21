@@ -53,7 +53,7 @@ func requireJSONDiagnostic(t *testing.T, result commandJSONResult, message strin
 func requireCommandJSONFailure(t *testing.T, output []byte, command, stderr string) {
 	t.Helper()
 	result := requireCommandJSON(t, output, command, 1)
-	want := strings.TrimPrefix(strings.TrimSuffix(stderr, "\n"), "glade: ")
+	want := strings.TrimPrefix(strings.TrimSuffix(stderr, "\n"), "localforce: ")
 	if result.Status != "failed" || len(result.Diagnostics) != 1 || result.Diagnostics[0].Message != want {
 		t.Fatalf("wanted failed result with diagnostic %q, got %s", want, output)
 	}
@@ -98,7 +98,7 @@ func TestCommandExitAndJSONContract(t *testing.T) {
 		{name: "invalid coverage gate", command: "test", status: "failed", args: projectArgs("test", "--coverage-gate", "RunAllTests"), wantCode: 2, diagnostic: "--coverage-gate", stderr: "--coverage-gate"},
 		{name: "invalid playground run timeout", command: "playground", status: "failed", args: []string{"playground", "--once", "--run-timeout", "invalid"}, wantCode: 2, diagnostic: "--run-timeout", stderr: "--run-timeout"},
 		{name: "invalid playground rate", command: "playground", status: "failed", args: []string{"playground", "--once", "--rate-per-minute", "invalid"}, wantCode: 2, diagnostic: "--rate-per-minute", stderr: "--rate-per-minute"},
-		{name: "missing operand", command: "exec", status: "failed", args: []string{"exec"}, wantCode: 2, diagnostic: "usage: glade exec", stderr: "usage: glade exec"},
+		{name: "missing operand", command: "exec", status: "failed", args: []string{"exec"}, wantCode: 2, diagnostic: "usage: localforce exec", stderr: "usage: localforce exec"},
 		{name: "unknown explanation", command: "explain", status: "failed", args: []string{"explain", "UNKNOWN_SYNTHETIC_CODE"}, wantCode: 2, diagnostic: "unknown error code", stderr: "unknown error code"},
 		{name: "compile diagnostics", command: "check", status: "failed", args: []string{"check", "--project", compileRoot}, wantCode: 1, diagnostic: "UnknownSyntheticType"},
 		{name: "anonymous compile error", command: "exec", status: "failed", args: []string{"exec", "UnknownSyntheticType value;"}, wantCode: 1, diagnostic: "UnknownSyntheticType", stderr: "UnknownSyntheticType"},

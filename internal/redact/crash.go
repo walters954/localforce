@@ -17,7 +17,7 @@ import (
 // functions have finished. A reader in the crashing process cannot finish
 // filtering that output. Only on such a crash, start the same image with a
 // private argv[0] and send the runtime's stderr to its input.
-const tracebackReaderName = "glade: native traceback reader"
+const tracebackReaderName = "localforce: native traceback reader"
 
 var absoluteStackDirectory = regexp.MustCompile(`(?m)^\t(?:/|[A-Za-z]:[/\\]|\\\\)(?:[^\r\n]*[/\\])?`)
 
@@ -68,7 +68,7 @@ func RunWithCrashReport(stderr *os.File, command func() int) (code int) {
 	defer func() {
 		if native {
 			// Start the runtime traceback after recovering the private value.
-			panic("glade: fatal error")
+			panic("localforce: fatal error")
 		}
 	}()
 	returned := false
@@ -78,7 +78,7 @@ func RunWithCrashReport(stderr *os.File, command func() int) (code int) {
 		}
 		value := recover() // nil is possible with GODEBUG=panicnil=1.
 		r := New()
-		fmt.Fprintln(stderr, "glade: panic:", r.DiagnosticText(fmt.Sprint(value)))
+		fmt.Fprintln(stderr, "localforce: panic:", r.DiagnosticText(fmt.Sprint(value)))
 		mode := os.Getenv("GOTRACEBACK")
 		level, _ := strconv.ParseUint(mode, 10, 32)
 		switch {

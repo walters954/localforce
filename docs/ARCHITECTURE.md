@@ -23,6 +23,11 @@ Glade's own package-level map is in
 what localforce is for, how it proves it is right, and which subsystems matter
 most.
 
+The executable entry point is `cmd/localforce`; `go build ./cmd/localforce`
+produces the `localforce` binary. The Go packages under `internal/` keep
+Glade's names (for example `internal/gladecli`) and the module path is still
+`github.com/glade-sh/glade`.
+
 ## Goal
 
 Run existing Apex tests offline and get the same result Salesforce would give.

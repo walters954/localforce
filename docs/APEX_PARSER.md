@@ -67,7 +67,7 @@ of a parse result.
 Build and run with CGO enabled:
 
 ```sh
-CGO_ENABLED=1 go build -o glade ./cmd/glade
+CGO_ENABLED=1 go build -o glade ./cmd/localforce
 ```
 
 The playground container (`Dockerfile`) builds with `CGO_ENABLED=1` and runs on a
@@ -110,7 +110,7 @@ CGO_ENABLED=0 go test -count=1 ./...
 Run project-level smoke checks from the repository root:
 
 ```sh
-go run ./cmd/glade check --project path/to/project --json
+go run ./cmd/localforce check --project path/to/project --json
 # Requires an installed or locally linked compat plugin.
 glade plugins install @glade/compat
 glade compat replay testdata/replay/selector-service-domain

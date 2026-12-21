@@ -22,7 +22,7 @@ func TestToolchainInstallProjectTwoProcessesColdShare(t *testing.T) {
 		}
 		var stdout, stderr bytes.Buffer
 		if code := Run(context.Background(), args, &stdout, &stderr); code != 0 {
-			return fmt.Errorf("glade toolchain install exited %d: %s%s", code, &stdout, &stderr)
+			return fmt.Errorf("localforce toolchain install exited %d: %s%s", code, &stdout, &stderr)
 		}
 		return nil
 	})

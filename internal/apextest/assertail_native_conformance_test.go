@@ -15,7 +15,7 @@ import (
 	"github.com/glade-sh/glade/internal/storage"
 )
 
-// The anonymous rows run on an org the way glade exec builds it.
+// The anonymous rows run on an org the way localforce exec builds it.
 func applyConformanceScratchCountry(t *testing.T, org *storage.OrgState, root string) {
 	t.Helper()
 	loaded, err := project.Load(root)

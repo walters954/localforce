@@ -50,23 +50,23 @@ type CommandHelp struct {
 var commandReferences = []CommandHelp{
 	{
 		Name:        "version",
-		Description: "Print the glade version.",
-		Usage:       []string{"glade version [--json]"},
+		Description: "Print the localforce version.",
+		Usage:       []string{"localforce version [--json]"},
 		Flags:       []FlagHelp{{Name: "--json", Aliases: []string{"-j"}, Description: "Write version, Go runtime, OS, and architecture as JSON."}},
-		Examples:    []string{"glade version", "glade version --json"},
+		Examples:    []string{"localforce version", "localforce version --json"},
 	},
 	{
 		Name:        "update",
 		Description: "Update the Glade binary and bundled assets.",
-		Usage:       []string{"glade update [--dry-run]"},
+		Usage:       []string{"localforce update [--dry-run]"},
 		Flags:       []FlagHelp{{Name: "--dry-run", Description: "Print the update command without running it."}},
 		Notes:       []string{"Running the update command requires GLADE_UPDATE_ALLOW_SHELL=1."},
-		Examples:    []string{"glade update --dry-run", "GLADE_UPDATE_ALLOW_SHELL=1 glade update"},
+		Examples:    []string{"localforce update --dry-run", "GLADE_UPDATE_ALLOW_SHELL=1 localforce update"},
 	},
 	{
 		Name:        "doctor",
 		Description: "Print environment and project configuration status.",
-		Usage:       []string{"glade doctor [--project <root>] [--json]"},
+		Usage:       []string{"localforce doctor [--project <root>] [--json]"},
 		Flags: []FlagHelp{
 			{Name: "--project", Aliases: []string{"-p"}, Value: "<root>", Description: "Project root. Defaults to current directory."},
 			{Name: "--json", Aliases: []string{"-j"}, Description: "Write doctor status as JSON."},
@@ -75,16 +75,16 @@ var commandReferences = []CommandHelp{
 			"Ready means Apex check and test prerequisites passed; Salesforce is not contacted.",
 			"A missing LWC toolchain is an advisory for Apex and blocks LWC compilation and Lightning runtime routes.",
 		},
-		Examples: []string{"glade doctor", "glade doctor --project . --json"},
+		Examples: []string{"localforce doctor", "localforce doctor --project . --json"},
 	},
 	{
 		Name:        "toolchain",
 		Description: "Install or inspect local runtime toolchains.",
 		Usage: []string{
-			"glade toolchain install [--from <glade-checkout>]",
-			"glade toolchain status [--json]",
-			"glade toolchain install dataweave [--engine-from <executable-or-directory>] [--json]",
-			"glade toolchain status dataweave [--json]",
+			"localforce toolchain install [--from <glade-checkout>]",
+			"localforce toolchain status [--json]",
+			"localforce toolchain install dataweave [--engine-from <executable-or-directory>] [--json]",
+			"localforce toolchain status dataweave [--json]",
 		},
 		Subcommands: []SubcommandHelp{
 			{Name: "install", Description: "Install LWC assets or the opt-in DataWeave toolchain."},
@@ -99,15 +99,15 @@ var commandReferences = []CommandHelp{
 			"The native DataWeave helper runs local Apex transformations after an explicit installation.",
 			"The toolchain installs to the Glade data directory, normally ~/.local/share/glade.",
 			"GLADE_HOME selects an active toolchain root; the shell installer also uses it as its destination.",
-			"Without --from, glade toolchain install searches the current directory and its ancestors for a checkout. Use --from <glade-checkout> to install from a checkout elsewhere.",
+			"Without --from, localforce toolchain install searches the current directory and its ancestors for a checkout. Use --from <glade-checkout> to install from a checkout elsewhere.",
 			"XDG_DATA_HOME overrides the base directory for the global toolchain.",
 		},
-		Examples: []string{"glade toolchain status", "glade toolchain install --from path/to/glade"},
+		Examples: []string{"localforce toolchain status", "localforce toolchain install --from path/to/glade"},
 	},
 	{
 		Name:        "config",
 		Description: "Inspect, validate, and create glade.yml.",
-		Usage:       []string{"glade config show [--project <root>] [--json]", "glade config validate [--project <root>]", "glade config init [--project <root>] [--yes] [--force] [--namespace <name>] [--package-dir <path>] [--feature <name>]"},
+		Usage:       []string{"localforce config show [--project <root>] [--json]", "localforce config validate [--project <root>]", "localforce config init [--project <root>] [--yes] [--force] [--namespace <name>] [--package-dir <path>] [--feature <name>]"},
 		Subcommands: []SubcommandHelp{
 			{Name: "show", Description: "Print resolved glade.yml and SFDX project settings."},
 			{Name: "validate", Description: "Validate glade.yml syntax and supported keys."},
@@ -122,12 +122,12 @@ var commandReferences = []CommandHelp{
 			{Name: "--package-dir", Value: "<path>", Description: "Package directory. Repeat for more than one."},
 			{Name: "--feature", Value: "<name>", Description: "Org feature. Repeat for more than one."},
 		},
-		Examples: []string{"glade config show --project .", "glade config validate --project .", "glade config init --project . --yes"},
+		Examples: []string{"localforce config show --project .", "localforce config validate --project .", "localforce config init --project . --yes"},
 	},
 	{
 		Name:        "init",
 		Description: "Create a glade.yml starter file.",
-		Usage:       []string{"glade init [--project <root>] [--yes] [--force] [--namespace <name>] [--package-dir <path>] [--feature <name>]"},
+		Usage:       []string{"localforce init [--project <root>] [--yes] [--force] [--namespace <name>] [--package-dir <path>] [--feature <name>]"},
 		Flags: []FlagHelp{
 			{Name: "--project", Aliases: []string{"-p"}, Value: "<root>", Description: "Project root. Defaults to current directory."},
 			{Name: "--yes", Aliases: []string{"-y"}, Description: "Accept inferred defaults."},
@@ -136,29 +136,29 @@ var commandReferences = []CommandHelp{
 			{Name: "--package-dir", Value: "<path>", Description: "Package directory. Repeat for more than one."},
 			{Name: "--feature", Value: "<name>", Description: "Org feature. Repeat for more than one."},
 		},
-		Examples: []string{"glade init --project . --yes", "glade init --namespace pkg --package-dir force-app"},
+		Examples: []string{"localforce init --project . --yes", "localforce init --namespace pkg --package-dir force-app"},
 	},
 	{
 		Name:        "parse",
 		Description: "Parse Apex source files.",
-		Usage:       []string{"glade parse <paths...> [--json] [--progress|--progress-json|--no-progress]"},
+		Usage:       []string{"localforce parse <paths...> [--json] [--progress|--progress-json|--no-progress]"},
 		Flags: []FlagHelp{
 			{Name: "--json", Description: "Write parsed files and diagnostics as JSON."},
 			{Name: "--progress", Description: "Show progress on stderr; uses a progress bar on TTY and line output when redirected."},
 			{Name: "--progress-json", Description: "Print NDJSON progress events to stderr."},
 			{Name: "--no-progress", Description: "Disable progress."},
 		},
-		Examples: []string{"glade parse force-app/main/default/classes/RefinementService.cls", "glade parse force-app --progress", "glade parse force-app --json"},
+		Examples: []string{"localforce parse force-app/main/default/classes/RefinementService.cls", "localforce parse force-app --progress", "localforce parse force-app --json"},
 	},
 	{
 		Name:        "inspect",
 		Description: "Inspect indexed project symbols and code intelligence.",
 		Usage: []string{
-			"glade inspect symbols [--project <root>] [--kind <kind>] [--full-paths] [--json]",
-			"glade inspect graph [--project <root>] [--json]",
-			"glade inspect definition [--project <root>] --symbol <name> [--json]",
-			"glade inspect definition [--project <root>] --file <path> --line <n> --column <n> [--json]",
-			"glade inspect references [--project <root>] --symbol <name> [--include-declaration] [--json]",
+			"localforce inspect symbols [--project <root>] [--kind <kind>] [--full-paths] [--json]",
+			"localforce inspect graph [--project <root>] [--json]",
+			"localforce inspect definition [--project <root>] --symbol <name> [--json]",
+			"localforce inspect definition [--project <root>] --file <path> --line <n> --column <n> [--json]",
+			"localforce inspect references [--project <root>] --symbol <name> [--include-declaration] [--json]",
 		},
 		Subcommands: []SubcommandHelp{
 			{Name: "symbols", Description: "Print indexed Apex, trigger, and metadata symbols."},
@@ -181,21 +181,21 @@ var commandReferences = []CommandHelp{
 			{Name: "--json", Description: "Write structured output. For inspect symbols, this includes the complete index."},
 		},
 		Examples: []string{
-			"glade inspect symbols --project .",
-			"glade inspect symbols --project . --kind class",
-			"glade inspect definition --project . --symbol RefinementService",
-			"glade inspect definition --project . --file force-app/main/default/classes/RefinementService.cls --line 2 --column 25",
-			"glade inspect references --project . --symbol RefinementService.createFileRow --json",
-			"glade inspect references --project . --symbol Account.Name --include-declaration",
-			"glade inspect graph --project . --json",
+			"localforce inspect symbols --project .",
+			"localforce inspect symbols --project . --kind class",
+			"localforce inspect definition --project . --symbol RefinementService",
+			"localforce inspect definition --project . --file force-app/main/default/classes/RefinementService.cls --line 2 --column 25",
+			"localforce inspect references --project . --symbol RefinementService.createFileRow --json",
+			"localforce inspect references --project . --symbol Account.Name --include-declaration",
+			"localforce inspect graph --project . --json",
 		},
 	},
 	{
 		Name:        "schema",
 		Description: "Load local Salesforce metadata schema.",
 		Usage: []string{
-			"glade schema load [--project <root>] [--json] [--progress|--progress-json|--no-progress]",
-			"glade schema import describe --input <describe.json> [--output <schema.json>] [--project-cache <root>]",
+			"localforce schema load [--project <root>] [--json] [--progress|--progress-json|--no-progress]",
+			"localforce schema import describe --input <describe.json> [--output <schema.json>] [--project-cache <root>]",
 		},
 		Subcommands: []SubcommandHelp{
 			{Name: "load", Description: "Load and print local schema information."},
@@ -203,17 +203,17 @@ var commandReferences = []CommandHelp{
 		},
 		Flags: projectProgressFlags("Write schema as JSON."),
 		Examples: []string{
-			"glade schema load --project .",
-			"glade schema load --project . --progress",
-			"glade schema import describe --input reports/org-describe.json --output local.schema.json --project-cache .",
+			"localforce schema load --project .",
+			"localforce schema load --project . --progress",
+			"localforce schema import describe --input reports/org-describe.json --output local.schema.json --project-cache .",
 		},
 	},
 	{
 		Name:        "refactor",
 		Description: "Plan and apply safe source refactors.",
 		Usage: []string{
-			"glade refactor rename [--project <root>] --symbol <name> --to <name> [--dry-run|--write] [--json]",
-			"glade refactor rename [--project <root>] --file <path> --line <n> --column <n> --to <name> [--dry-run|--write] [--json]",
+			"localforce refactor rename [--project <root>] --symbol <name> --to <name> [--dry-run|--write] [--json]",
+			"localforce refactor rename [--project <root>] --file <path> --line <n> --column <n> --to <name> [--dry-run|--write] [--json]",
 		},
 		Subcommands: []SubcommandHelp{
 			{Name: "rename", Description: "Rename an Apex or schema symbol with codeintel references."},
@@ -234,14 +234,14 @@ var commandReferences = []CommandHelp{
 			{Name: "--json", Description: "Write structured output."},
 		},
 		Examples: []string{
-			"glade refactor rename --project . --symbol RefinementService --to FileRefinementService --dry-run --json",
-			"glade refactor rename --project . --file force-app/main/default/classes/RefinementService.cls --line 2 --column 25 --to createRefinedFileRow --dry-run",
+			"localforce refactor rename --project . --symbol RefinementService --to FileRefinementService --dry-run --json",
+			"localforce refactor rename --project . --file force-app/main/default/classes/RefinementService.cls --line 2 --column 25 --to createRefinedFileRow --dry-run",
 		},
 	},
 	{
 		Name:        "check",
 		Description: "Run semantic checks over a project.",
-		Usage:       []string{"glade check [--project <root>] [--format text|json|sarif|github] [--output <path>] [--no-cache] [--cpu-profile <path>] [--mem-profile <path>] [--perf-json <path>] [--progress|--progress-json|--no-progress]"},
+		Usage:       []string{"localforce check [--project <root>] [--format text|json|sarif|github] [--output <path>] [--no-cache] [--cpu-profile <path>] [--mem-profile <path>] [--perf-json <path>] [--progress|--progress-json|--no-progress]"},
 		Flags: append(projectProgressFlags("Write semantic result as JSON."),
 			FlagHelp{Name: "--format", Value: "<mode>", Description: "Output format: text, json, sarif, or github."},
 			FlagHelp{Name: "--output", Value: "<path>", Description: "Write the selected output format to a file."},
@@ -250,12 +250,12 @@ var commandReferences = []CommandHelp{
 			FlagHelp{Name: "--mem-profile", Value: "<path>", Description: "Write a heap profile after this check run."},
 			FlagHelp{Name: "--perf-json", Value: "<path>", Description: "Write opt-in check performance counters as JSON."},
 		),
-		Examples: []string{"glade check --project .", "glade check --project . --format sarif --output glade.sarif", "glade check --project . --format github"},
+		Examples: []string{"localforce check --project .", "localforce check --project . --format sarif --output glade.sarif", "localforce check --project . --format github"},
 	},
 	{
 		Name:        "exec",
 		Description: "Execute anonymous Apex.",
-		Usage:       []string{"glade exec [--project <root>] [--db <path>] [--dry-run] [--json] [--trace <path>] [--debug-log <path>] [--limit-mode <mode>] '<anonymous apex>'"},
+		Usage:       []string{"localforce exec [--project <root>] [--db <path>] [--dry-run] [--json] [--trace <path>] [--debug-log <path>] [--limit-mode <mode>] '<anonymous apex>'"},
 		Flags: append([]FlagHelp{
 			{Name: "--project", Aliases: []string{"-p"}, Value: "<root>", Description: "SFDX project root used for metadata and local org shape."},
 			{Name: "--db", Value: "<path>", Description: "SQLite local org path for DB-backed anonymous Apex execution."},
@@ -268,12 +268,12 @@ var commandReferences = []CommandHelp{
 			{Name: "--limit-mode", Value: "<mode>", Description: "Governor limit mode: permissive or strict."},
 		}, governorFlagHelp()...),
 		Notes:    governorNotes(),
-		Examples: []string{`glade exec "System.debug('hello');"`, `glade exec --debug-log raw --log-out reports/exec.log "System.debug('hello');"`, `glade exec --json "Integer x = 1;"`, `glade exec --project . --db .glade/envs/dev.sqlite "insert new Account(Name = 'Local');"`},
+		Examples: []string{`localforce exec "System.debug('hello');"`, `localforce exec --debug-log raw --log-out reports/exec.log "System.debug('hello');"`, `localforce exec --json "Integer x = 1;"`, `localforce exec --project . --db .glade/envs/dev.sqlite "insert new Account(Name = 'Local');"`},
 	},
 	{
 		Name:        "debug",
 		Description: "Parse, profile, explain, analyze for editors, and synthesize from Salesforce debug logs.",
-		Usage:       []string{"glade debug parse --log <path> [--json]", "glade debug profile --log <path> [--json] [--format text|markdown]", "glade debug explain --log <path> [--project <root>] [--min-confidence <n>] [--json]", "glade debug editor --log <path> [--project <root>] [--min-confidence <n>] [--max-candidates <n>] [--json]", "glade debug repro --log <path> [--project <root>] [--min-confidence <n>]", "glade debug replay --log <path> [--project <root>] [--min-confidence <n>] [--entry-index <n>] [--json]"},
+		Usage:       []string{"localforce debug parse --log <path> [--json]", "localforce debug profile --log <path> [--json] [--format text|markdown]", "localforce debug explain --log <path> [--project <root>] [--min-confidence <n>] [--json]", "localforce debug editor --log <path> [--project <root>] [--min-confidence <n>] [--max-candidates <n>] [--json]", "localforce debug repro --log <path> [--project <root>] [--min-confidence <n>]", "localforce debug replay --log <path> [--project <root>] [--min-confidence <n>] [--entry-index <n>] [--json]"},
 		Subcommands: []SubcommandHelp{
 			{Name: "parse", Description: "Parse a Salesforce debug log; always writes parsed-log JSON."},
 			{Name: "profile", Description: "Profile a parsed debug log."},
@@ -300,12 +300,12 @@ var commandReferences = []CommandHelp{
 			"Use Database: INFO for SOQL/DML setup evidence and System: DEBUG for System.debug branch markers.",
 			"Use Apex Profiling: INFO for limits, Callout: INFO for HTTP paths, Validation/Workflow: INFO when automation changes data, Visualforce: INFO only for Visualforce entry points, and NBA/Wave/other feature categories: NONE unless used.",
 		},
-		Examples: []string{"glade debug profile --log apex.log", "glade debug explain --log apex.log --project .", "glade debug editor --log apex.log --project . --json", "glade debug replay --log apex.log --project . --json"},
+		Examples: []string{"localforce debug profile --log apex.log", "localforce debug explain --log apex.log --project .", "localforce debug editor --log apex.log --project . --json", "localforce debug replay --log apex.log --project . --json"},
 	},
 	{
 		Name:        "editor",
 		Description: "Install and check editor integrations.",
-		Usage:       []string{"glade editor install vscode [--vsix <path>] [--editor <code|cursor|windsurf>] [--force]", "glade editor doctor vscode [--editor <code|cursor|windsurf>] [--json]"},
+		Usage:       []string{"localforce editor install vscode [--vsix <path>] [--editor <code|cursor|windsurf>] [--force]", "localforce editor doctor vscode [--editor <code|cursor|windsurf>] [--json]"},
 		Subcommands: []SubcommandHelp{
 			{Name: "install", Description: "Install an editor extension package."},
 			{Name: "doctor", Description: "Check editor and glade executable paths."},
@@ -316,23 +316,23 @@ var commandReferences = []CommandHelp{
 			{Name: "--force", Description: "Force extension installation."},
 			{Name: "--json", Description: "Write editor doctor status as JSON."},
 		},
-		Examples: []string{"glade editor doctor vscode", "glade editor install vscode --force"},
+		Examples: []string{"localforce editor doctor vscode", "localforce editor install vscode --force"},
 	},
 	{
 		Name:        "dap",
 		Description: "Run the Debug Adapter Protocol server over stdio.",
-		Usage:       []string{"glade dap [--project <root>] [--db <path>] [--dry-run]"},
+		Usage:       []string{"localforce dap [--project <root>] [--db <path>] [--dry-run]"},
 		Flags: []FlagHelp{
 			{Name: "--project", Value: "<root>", Description: "Default project root for launch requests."},
 			{Name: "--db", Value: "<path>", Description: "SQLite local org path for DB-backed debug sessions."},
 			{Name: "--dry-run", Description: "Debug against the selected local org and discard changes made by Apex."},
 		},
-		Examples: []string{"glade dap --project .", "glade dap --project . --db .glade/envs/dev.sqlite"},
+		Examples: []string{"localforce dap --project .", "localforce dap --project . --db .glade/envs/dev.sqlite"},
 	},
 	{
 		Name:        "test",
 		Description: "Discover and run supported Apex tests.",
-		Usage:       []string{"glade test [--project <root>] [flags]", "glade test changed [--project <root>] [--since <ref>]", "glade test failed [--project <root>]", "glade test serve [--project <root>] [serve flags]", "glade test daemon status|stop [--project <root>]", "glade test clear-cache [--project <root>]"},
+		Usage:       []string{"localforce test [--project <root>] [flags]", "localforce test changed [--project <root>] [--since <ref>]", "localforce test failed [--project <root>]", "localforce test serve [--project <root>] [serve flags]", "localforce test daemon status|stop [--project <root>]", "localforce test clear-cache [--project <root>]"},
 		Subcommands: []SubcommandHelp{
 			{Name: "changed", Description: "Run tests affected since a git ref. Defaults to HEAD."},
 			{Name: "failed", Description: "Rerun tests that failed in the last run."},
@@ -383,7 +383,7 @@ var commandReferences = []CommandHelp{
 			{Name: "--watch", Description: "Watch source files and emit NDJSON events."},
 			{Name: "--watch-once", Description: "Run one watch cycle and exit."},
 			{Name: "--changed-since", Value: "<ref>", Description: "Select tests affected since a git ref."},
-			{Name: "--since", Value: "<ref>", Description: "Git ref for glade test changed. Defaults to HEAD."},
+			{Name: "--since", Value: "<ref>", Description: "Git ref for localforce test changed. Defaults to HEAD."},
 			{Name: "--debounce", Value: "<dur>", Description: "Watch debounce interval. Defaults to 200ms."},
 			{Name: "--watch-backend", Value: "<mode>", Description: "Watch backend: auto, native, or poll."},
 			{Name: "--parallel-methods", Description: "Run test methods in parallel."},
@@ -394,12 +394,12 @@ var commandReferences = []CommandHelp{
 			{Name: "--limit-mode", Value: "<mode>", Description: "Use strict or permissive governor limits (default strict)."},
 		}, governorFlagHelp()...),
 		Notes:    governorNotes(),
-		Examples: []string{"glade test serve --project .", "glade test --project . --class RefinementServiceTest", "glade test --project . --class RefinementServiceTest --method createsAndLabelsFileRow", "glade test --project . --class-file tests.txt"},
+		Examples: []string{"localforce test serve --project .", "localforce test --project . --class RefinementServiceTest", "localforce test --project . --class RefinementServiceTest --method createsAndLabelsFileRow", "localforce test --project . --class-file tests.txt"},
 	},
 	{
 		Name:        "tui",
 		Description: "Open the terminal UI for project, test, data, and plugin workflows.",
-		Usage:       []string{"glade tui [--project <root>] [--env <name>|--db <path>] [--view <project|tests|data|plugins>] [--target-org <alias>] [--object <Object>]"},
+		Usage:       []string{"localforce tui [--project <root>] [--env <name>|--db <path>] [--view <project|tests|data|plugins>] [--target-org <alias>] [--object <Object>]"},
 		Flags: []FlagHelp{
 			{Name: "--project", Value: "<root>", Description: "Project root. Defaults to current directory."},
 			{Name: "--env", Value: "<name>", Description: "Project local data environment for the data board. Defaults to dev."},
@@ -411,12 +411,12 @@ var commandReferences = []CommandHelp{
 			{Name: "--object", Value: "<Object>", Description: "Default object for the data import action."},
 			{Name: "--no-ui", Description: "Validate options and print the selected TUI target without launching."},
 		},
-		Examples: []string{"glade tui --project .", "glade tui --project . --view tests", "glade tui --project . --view data", "glade tui --project . --env qa --view data", "glade tui --project . --view data --target-org devhub --object Account"},
+		Examples: []string{"localforce tui --project .", "localforce tui --project . --view tests", "localforce tui --project . --view data", "localforce tui --project . --env qa --view data", "localforce tui --project . --view data --target-org devhub --object Account"},
 	},
 	{
 		Name:        "dev",
 		Description: "Run the human-focused local development cockpit.",
-		Usage:       []string{"glade dev [--project <root>]", "glade dev test [--project <root>] [--class <pattern>|--test <pattern>|--changed|--failed] [--out <runs-dir>]", "glade dev watch [--project <root>] [--out <runs-dir>]", "glade dev vf [--project <root>] [--port <port>|--addr <host:port>] [--ready-file <path>]", "glade dev lwc [--project <root>] [--db <path>] [--port <port>|--addr <host:port>] [--ready-file <path>]"},
+		Usage:       []string{"localforce dev [--project <root>]", "localforce dev test [--project <root>] [--class <pattern>|--test <pattern>|--changed|--failed] [--out <runs-dir>]", "localforce dev watch [--project <root>] [--out <runs-dir>]", "localforce dev vf [--project <root>] [--port <port>|--addr <host:port>] [--ready-file <path>]", "localforce dev lwc [--project <root>] [--db <path>] [--port <port>|--addr <host:port>] [--ready-file <path>]"},
 		Subcommands: []SubcommandHelp{
 			{Name: "test", Description: "Run a saved human-friendly test workflow."},
 			{Name: "watch", Description: "Watch and save run artifacts."},
@@ -438,12 +438,12 @@ var commandReferences = []CommandHelp{
 			{Name: "--watch", Description: "Watch during dev test."},
 			{Name: "--watch-once", Description: "Run one watch cycle and exit."},
 		},
-		Examples: []string{"glade dev --project .", "glade dev test --project . --class refund", "glade dev test --project . --failed"},
+		Examples: []string{"localforce dev --project .", "localforce dev test --project . --class refund", "localforce dev test --project . --failed"},
 	},
 	{
 		Name:        "report",
 		Description: "List saved run reports and generate enterprise reports.",
-		Usage:       []string{"glade report assess [--project <root>] [--format json|html|md] [--out <path>]", "glade report cruft [--project <root>] [--format json|html|md] [--out <path>]", "glade report refactor-proof [--project <root>] [--since <ref>] [--format json|html|md] [--out <path>]", "glade report list [--runs-dir <path>]", "glade report show latest [--runs-dir <path>] [--json]", "glade report github latest [--runs-dir <path>]", "glade report export latest --output <path> [--format zip|html] [--runs-dir <path>]", "glade report clean [--runs-dir <path>] [--keep <n>]"},
+		Usage:       []string{"localforce report assess [--project <root>] [--format json|html|md] [--out <path>]", "localforce report cruft [--project <root>] [--format json|html|md] [--out <path>]", "localforce report refactor-proof [--project <root>] [--since <ref>] [--format json|html|md] [--out <path>]", "localforce report list [--runs-dir <path>]", "localforce report show latest [--runs-dir <path>] [--json]", "localforce report github latest [--runs-dir <path>]", "localforce report export latest --output <path> [--format zip|html] [--runs-dir <path>]", "localforce report clean [--runs-dir <path>] [--keep <n>]"},
 		Subcommands: []SubcommandHelp{
 			{Name: "assess", Description: "Generate an enterprise assessment report."},
 			{Name: "cruft", Description: "Generate a conservative cruft report."},
@@ -472,64 +472,64 @@ var commandReferences = []CommandHelp{
 			{Name: "--json", Description: "Write latest report metadata and results as JSON."},
 			{Name: "--keep", Value: "<n>", Description: "Number of newest reports to keep. Defaults to 10."},
 		},
-		Examples: []string{"glade report assess --project . --format html --out reports/glade-assessment.html", "glade report cruft --project . --format json", "glade report refactor-proof --project . --since origin/main --format json", "glade report show latest --json"},
+		Examples: []string{"localforce report assess --project . --format html --out reports/glade-assessment.html", "localforce report cruft --project . --format json", "localforce report refactor-proof --project . --since origin/main --format json", "localforce report show latest --json"},
 	},
 	{
 		Name:        "lsp",
 		Description: "Run the Language Server Protocol server over stdio.",
-		Usage:       []string{"glade lsp [--project <root>] [--diagnostics-once]"},
+		Usage:       []string{"localforce lsp [--project <root>] [--diagnostics-once]"},
 		Flags: []FlagHelp{
 			{Name: "--project", Value: "<root>", Description: "Project root. Defaults to current directory."},
 			{Name: "--diagnostics-once", Description: "Write one diagnostics batch and exit."},
 		},
-		Examples: []string{"glade lsp --project . --diagnostics-once"},
+		Examples: []string{"localforce lsp --project . --diagnostics-once"},
 	},
 	{
 		Name:        "profile",
 		Description: "Analyze Glade native trace output.",
-		Usage:       []string{"glade profile analyze <trace.json> [--json] [--format text|markdown|pprof]"},
+		Usage:       []string{"localforce profile analyze <trace.json> [--json] [--format text|markdown|pprof]"},
 		Subcommands: []SubcommandHelp{{Name: "analyze", Description: "Analyze a Glade native trace JSON file."}},
 		Flags: []FlagHelp{
 			{Name: "--json", Description: "Write profile report as JSON."},
 			{Name: "--format", Value: "<mode>", Description: "Profile output format: text, markdown, or pprof."},
 		},
-		Examples: []string{"glade profile analyze trace.json", "glade profile analyze trace.json --json", "glade profile analyze trace.json --format markdown"},
+		Examples: []string{"localforce profile analyze trace.json", "localforce profile analyze trace.json --json", "localforce profile analyze trace.json --format markdown"},
 	},
 	{
 		Name:        "examples",
 		Description: "List and inspect bundled playground examples.",
-		Usage:       []string{"glade examples [--tag <tag>]", "glade examples show <id>", "glade examples run <id>"},
+		Usage:       []string{"localforce examples [--tag <tag>]", "localforce examples show <id>", "localforce examples run <id>"},
 		Flags:       []FlagHelp{{Name: "--tag", Value: "<tag>", Description: "Filter examples by tag."}},
-		Notes:       []string{"Materialize a testable demo with: glade playground --example refinement-service --once"},
-		Examples:    []string{"glade examples", "glade examples show refinement-service", "glade examples run refinement-service"},
+		Notes:       []string{"Materialize a testable demo with: localforce playground --example refinement-service --once"},
+		Examples:    []string{"localforce examples", "localforce examples show refinement-service", "localforce examples run refinement-service"},
 	},
 	{
 		Name:        "explain",
 		Description: "Explain Glade diagnostic codes.",
-		Usage:       []string{"glade explain <error-code>"},
-		Examples:    []string{"glade explain GLADESEMA002"},
+		Usage:       []string{"localforce explain <error-code>"},
+		Examples:    []string{"localforce explain GLADESEMA002"},
 	},
 	{
 		Name:        "support",
 		Description: "Print commands and artifacts useful for support reports.",
-		Usage:       []string{"glade support"},
-		Examples:    []string{"glade support"},
+		Usage:       []string{"localforce support"},
+		Examples:    []string{"localforce support"},
 	},
 	{
 		Name:        "plugins",
 		Description: "Find, install, and manage Glade plugins.",
 		Usage: []string{
-			"glade plugins list [--json]",
-			"glade plugins available [--progress|--progress-json|--no-progress]",
-			"glade plugins search [query] [--progress|--progress-json|--no-progress]",
-			"glade plugins info <name> [--progress|--progress-json|--no-progress]",
-			"glade plugins install <plugin-name-or-archive> [--registry <url>] [--sha256 <hash>] [--yes] [--progress|--progress-json|--no-progress]",
-			"glade plugins link --exec <plugin-executable>",
-			"glade plugins remove <plugin-name>",
-			"glade plugins which <command>",
-			"glade plugins doctor [--json] [--progress|--progress-json|--no-progress]",
-			"glade plugins lock [--include-linked]",
-			"glade plugins restore [--progress|--progress-json|--no-progress]",
+			"localforce plugins list [--json]",
+			"localforce plugins available [--progress|--progress-json|--no-progress]",
+			"localforce plugins search [query] [--progress|--progress-json|--no-progress]",
+			"localforce plugins info <name> [--progress|--progress-json|--no-progress]",
+			"localforce plugins install <plugin-name-or-archive> [--registry <url>] [--sha256 <hash>] [--yes] [--progress|--progress-json|--no-progress]",
+			"localforce plugins link --exec <plugin-executable>",
+			"localforce plugins remove <plugin-name>",
+			"localforce plugins which <command>",
+			"localforce plugins doctor [--json] [--progress|--progress-json|--no-progress]",
+			"localforce plugins lock [--include-linked]",
+			"localforce plugins restore [--progress|--progress-json|--no-progress]",
 		},
 		Subcommands: []SubcommandHelp{
 			{Name: "list", Description: "List installed plugins."},
@@ -556,24 +556,24 @@ var commandReferences = []CommandHelp{
 			{Name: "--no-progress", Aliases: []string{"--quiet"}, Description: "Disable progress."},
 		},
 		Examples: []string{
-			"glade plugins available",
-			"glade plugins install @glade/compat",
-			"glade plugins install @glade/performance",
-			"glade plugins list --json",
-			"glade plugins link --exec ./glade-plugin-quality",
-			"glade plugins lock",
-			"glade plugins restore",
+			"localforce plugins available",
+			"localforce plugins install @glade/compat",
+			"localforce plugins install @glade/performance",
+			"localforce plugins list --json",
+			"localforce plugins link --exec ./glade-plugin-quality",
+			"localforce plugins lock",
+			"localforce plugins restore",
 		},
 	},
 	{
 		Name:        "package",
 		Description: "Build, inspect, validate, diff, and capture managed package artifacts.",
 		Usage: []string{
-			"glade package build --project <root> --namespace <namespace> --output <artifact> [--version <version>] [--json] [--progress|--progress-json|--no-progress]",
-			"glade package info <artifact.json> [--json]",
-			"glade package validate <artifact.json> [--json]",
-			"glade package diff <from.json> <to.json> [--json]",
-			"glade package capture --target-org <alias> --namespace <namespace> --output <artifact> [--config-snippet]",
+			"localforce package build --project <root> --namespace <namespace> --output <artifact> [--version <version>] [--json] [--progress|--progress-json|--no-progress]",
+			"localforce package info <artifact.json> [--json]",
+			"localforce package validate <artifact.json> [--json]",
+			"localforce package diff <from.json> <to.json> [--json]",
+			"localforce package capture --target-org <alias> --namespace <namespace> --output <artifact> [--config-snippet]",
 		},
 		Subcommands: []SubcommandHelp{
 			{Name: "build", Description: "Build a package artifact JSON file."},
@@ -595,21 +595,21 @@ var commandReferences = []CommandHelp{
 			{Name: "--no-progress", Description: "Disable progress."},
 		},
 		Notes: []string{
-			"`glade package capture` requires the @glade/orgpackage plugin. Install it with `glade plugins install @glade/orgpackage` or link a local plugin executable.",
-			"Capture dispatches to `glade orgpackage capture`; base Glade keeps artifact loading, validation, diffing, and local runtime behavior.",
+			"`localforce package capture` requires the @glade/orgpackage plugin. Install it with `localforce plugins install @glade/orgpackage` or link a local plugin executable.",
+			"Capture dispatches to `localforce orgpackage capture`; base Glade keeps artifact loading, validation, diffing, and local runtime behavior.",
 		},
 		Examples: []string{
-			"glade package build --project . --namespace pkg --output pkg.json --progress",
-			"glade package info pkg.json --json",
-			"glade package diff old.json new.json",
-			"glade plugins install @glade/orgpackage",
-			"glade package capture --target-org packaging --namespace pkg --output .glade/packages/pkg.glade-package.json --config-snippet",
+			"localforce package build --project . --namespace pkg --output pkg.json --progress",
+			"localforce package info pkg.json --json",
+			"localforce package diff old.json new.json",
+			"localforce plugins install @glade/orgpackage",
+			"localforce package capture --target-org packaging --namespace pkg --output .glade/packages/pkg.glade-package.json --config-snippet",
 		},
 	},
 	{
 		Name:        "server",
 		Description: "Start the local Salesforce-compatible API baseline.",
-		Usage:       []string{"glade server [--addr <host:port>] [--project <root>] [--db <path>] [--limit-mode <mode>]"},
+		Usage:       []string{"localforce server [--addr <host:port>] [--project <root>] [--db <path>] [--limit-mode <mode>]"},
 		Flags: append([]FlagHelp{
 			{Name: "--allow-public-demo", Description: "Allow access to a network-exposed disposable demo without a capability or issued credential."},
 			{Name: "--progress", Description: "Show progress on stderr."},
@@ -621,19 +621,19 @@ var commandReferences = []CommandHelp{
 			{Name: "--limit-mode", Value: "<mode>", Description: "Governor limit mode: permissive or strict."},
 		}, governorFlagHelp()...),
 		Notes:    governorNotes(),
-		Examples: []string{"glade server --project .", "glade server --db .glade/org.sqlite"},
+		Examples: []string{"localforce server --project .", "localforce server --db .glade/org.sqlite"},
 	},
 	{
 		Name:        "org",
 		Description: "Create, inspect, start, and authenticate local Glade org targets.",
 		Usage: []string{
-			"glade org create <alias> [--project <root>] [--db <path>] [--addr <host:port>] [--json]",
-			"glade org list [--project <root>] [--json]",
-			"glade org suggest [--project <root>] [--json]",
-			"glade org status <alias> [--project <root>] [--json]",
-			"glade org start <alias> [--project <root>]",
-			"glade org auth <alias> [--project <root>] [--sf-config-dir <path>] [--print]",
-			"glade org token <alias> [--project <root>]",
+			"localforce org create <alias> [--project <root>] [--db <path>] [--addr <host:port>] [--json]",
+			"localforce org list [--project <root>] [--json]",
+			"localforce org suggest [--project <root>] [--json]",
+			"localforce org status <alias> [--project <root>] [--json]",
+			"localforce org start <alias> [--project <root>]",
+			"localforce org auth <alias> [--project <root>] [--sf-config-dir <path>] [--print]",
+			"localforce org token <alias> [--project <root>]",
 		},
 		Subcommands: []SubcommandHelp{
 			{Name: "create", Description: "Create a local org config and initialize its SQLite database."},
@@ -653,21 +653,21 @@ var commandReferences = []CommandHelp{
 			{Name: "--json", Description: "Write structured JSON output."},
 		},
 		Examples: []string{
-			"glade org create refinement-local",
-			"glade org create refinement-local --project /path/to/macrodata-apex",
-			"glade org create refinement-local --db .glade/orgs/refinement-local.sqlite --addr 127.0.0.1:17911",
-			"glade org start refinement-local --project .",
-			"glade org auth refinement-local --project .",
+			"localforce org create refinement-local",
+			"localforce org create refinement-local --project /path/to/macrodata-apex",
+			"localforce org create refinement-local --db .glade/orgs/refinement-local.sqlite --addr 127.0.0.1:17911",
+			"localforce org start refinement-local --project .",
+			"localforce org auth refinement-local --project .",
 		},
 	},
 	{
 		Name:        "playground",
 		Description: "Start the local Apex playground web UI.",
 		Usage: []string{
-			"glade playground [--addr <host:port>] [--workspace <id>] [--data-root <path>] [--project <root>] [--db <path>] [--open|--no-open]",
-			"glade playground --example <id> [--once|--open]",
-			"glade playground --list-examples [--project-ref <name=path>]",
-			"glade playground --wizard [--project <root>] [--examples]",
+			"localforce playground [--addr <host:port>] [--workspace <id>] [--data-root <path>] [--project <root>] [--db <path>] [--open|--no-open]",
+			"localforce playground --example <id> [--once|--open]",
+			"localforce playground --list-examples [--project-ref <name=path>]",
+			"localforce playground --wizard [--project <root>] [--examples]",
 		},
 		Flags: []FlagHelp{
 			{Name: "--trusted-proxy", Value: "<ip>", Description: "Trust this proxy IP for client addresses used in rate limiting."},
@@ -695,27 +695,27 @@ var commandReferences = []CommandHelp{
 			{Name: "--wizard", Description: "Print a ready playground command without serving."},
 		},
 		Examples: []string{
-			"glade playground --project . --open",
-			"glade playground --example deal-desk-discount-guard --once",
-			"glade playground --list-examples",
-			"glade playground --wizard --project . --examples",
+			"localforce playground --project . --open",
+			"localforce playground --example deal-desk-discount-guard --once",
+			"localforce playground --list-examples",
+			"localforce playground --wizard --project . --examples",
 		},
 	},
 	{
 		Name:        "db",
 		Description: "Seed, import, reset, export, inspect, query, and describe a persistent local database.",
 		Usage: []string{
-			"glade db ui [--project <root>] [--env <name>|--db <path>] [--port <port>|--addr <host:port>] [--no-open]",
-			"glade db --ui [--project <root>] [--env <name>|--db <path>] [--target-org <alias>] [--object <Object>]",
-			"glade db seed [--project <root>] [--env <name>|--db <path>] [--json] [--progress|--progress-json|--no-progress] <fixture.json>",
-			"glade db seed --wizard [--project <root>] [--env <name>|--db <path>] <fixture.json>",
-			"glade db import sf [--target-org <alias>] [--project <root>] [--env <name>|--db <path>] [--object <Object>|--query <soql>] [--fields Id,Name] [--limit <n>] [--json]",
-			"glade db import sf [--target-org <alias>] --list-objects [--category all|standard|custom] [--json]",
-			"glade db reset [--project <root>] [--env <name>|--db <path>] [--json]",
-			"glade db export [--project <root>] [--env <name>|--db <path>]",
-			"glade db inspect [--project <root>] [--env <name>|--db <path>] [--json]",
-			"glade db query [--project <root>] [--env <name>|--db <path>] --json [--limit <n>] [--query-all] <soql>",
-			"glade db describe [--project <root>] [--env <name>|--db <path>] --json [ObjectName]",
+			"localforce db ui [--project <root>] [--env <name>|--db <path>] [--port <port>|--addr <host:port>] [--no-open]",
+			"localforce db --ui [--project <root>] [--env <name>|--db <path>] [--target-org <alias>] [--object <Object>]",
+			"localforce db seed [--project <root>] [--env <name>|--db <path>] [--json] [--progress|--progress-json|--no-progress] <fixture.json>",
+			"localforce db seed --wizard [--project <root>] [--env <name>|--db <path>] <fixture.json>",
+			"localforce db import sf [--target-org <alias>] [--project <root>] [--env <name>|--db <path>] [--object <Object>|--query <soql>] [--fields Id,Name] [--limit <n>] [--json]",
+			"localforce db import sf [--target-org <alias>] --list-objects [--category all|standard|custom] [--json]",
+			"localforce db reset [--project <root>] [--env <name>|--db <path>] [--json]",
+			"localforce db export [--project <root>] [--env <name>|--db <path>]",
+			"localforce db inspect [--project <root>] [--env <name>|--db <path>] [--json]",
+			"localforce db query [--project <root>] [--env <name>|--db <path>] --json [--limit <n>] [--query-all] <soql>",
+			"localforce db describe [--project <root>] [--env <name>|--db <path>] --json [ObjectName]",
 		},
 		Subcommands: []SubcommandHelp{
 			{Name: "ui", Description: "Start the browser record manager for a project database."},
@@ -733,14 +733,14 @@ var commandReferences = []CommandHelp{
 			{Name: "--db", Value: "<path>", Description: "Explicit database path override."},
 			{Name: "--project", Value: "<root>", Description: "Project root for schema bootstrap."},
 			{Name: "--ui", Description: "Open the TUI on the data board."},
-			{Name: "--addr", Value: "<host:port>", Description: "Address for glade db ui. Defaults to 127.0.0.1:0. Network-reachable binds require GLADE_SERVER_PUBLIC=1."},
-			{Name: "--port", Value: "<port>", Description: "Port for glade db ui on 127.0.0.1."},
+			{Name: "--addr", Value: "<host:port>", Description: "Address for localforce db ui. Defaults to 127.0.0.1:0. Network-reachable binds require GLADE_SERVER_PUBLIC=1."},
+			{Name: "--port", Value: "<port>", Description: "Port for localforce db ui on 127.0.0.1."},
 			{Name: "--open", Description: "Open the browser record manager."},
-			{Name: "--no-open", Description: "Start glade db ui without opening a browser."},
-			{Name: "--ready-file", Value: "<path>", Description: "Write glade db ui readiness details as JSON."},
+			{Name: "--no-open", Description: "Start localforce db ui without opening a browser."},
+			{Name: "--ready-file", Value: "<path>", Description: "Write localforce db ui readiness details as JSON."},
 			{Name: "--json", Description: "Write structured JSON output."},
 			{Name: "--wizard", Description: "Print a seed and inspect command pair."},
-			{Name: "--limit", Value: "<n>", Description: "Limit glade db query rows or generated Salesforce import rows. Generated imports default to 25."},
+			{Name: "--limit", Value: "<n>", Description: "Limit localforce db query rows or generated Salesforce import rows. Generated imports default to 25."},
 			{Name: "--query-all", Description: "Include soft-deleted rows in supported local or Salesforce import queries."},
 			{Name: "--target-org", Aliases: []string{"-o"}, Value: "<alias>", Description: "Salesforce CLI target org for import."},
 			{Name: "--object", Value: "<Object>", Description: "Object to import. Can be repeated."},
@@ -753,33 +753,33 @@ var commandReferences = []CommandHelp{
 			{Name: "--no-progress", Aliases: []string{"--quiet"}, Description: "Disable progress."},
 		},
 		Examples: []string{
-			"glade db ui --project .",
-			"glade db inspect --project .",
-			"glade db seed --wizard --project . data/file-rows.json",
-			"glade db seed --project . --progress data/file-rows.json",
-			"glade db inspect --project . --env qa",
-			"glade db import sf --target-org devhub --project . --object Account --fields Id,Name --limit 25 --json",
-			"glade db import sf --target-org devhub --list-objects --category custom --json",
-			`glade db query --project . --json "SELECT Id, Name FROM FileRow__c"`,
-			"glade db describe --project . --json FileRow__c",
+			"localforce db ui --project .",
+			"localforce db inspect --project .",
+			"localforce db seed --wizard --project . data/file-rows.json",
+			"localforce db seed --project . --progress data/file-rows.json",
+			"localforce db inspect --project . --env qa",
+			"localforce db import sf --target-org devhub --project . --object Account --fields Id,Name --limit 25 --json",
+			"localforce db import sf --target-org devhub --list-objects --category custom --json",
+			`localforce db query --project . --json "SELECT Id, Name FROM FileRow__c"`,
+			"localforce db describe --project . --json FileRow__c",
 		},
 	},
 	{
 		Name:        "completion",
 		Description: "Generate shell completion scripts.",
-		Usage:       []string{"glade completion bash|zsh|fish"},
+		Usage:       []string{"localforce completion bash|zsh|fish"},
 		Subcommands: []SubcommandHelp{
 			{Name: "bash", Description: "Write a bash completion script."},
 			{Name: "zsh", Description: "Write a zsh completion script."},
 			{Name: "fish", Description: "Write a fish completion script."},
 		},
-		Examples: []string{"glade completion zsh > ~/.zsh/completions/_glade", "glade completion fish > ~/.config/fish/completions/glade.fish"},
+		Examples: []string{"localforce completion zsh > ~/.zsh/completions/_glade", "localforce completion fish > ~/.config/fish/completions/glade.fish"},
 	},
 	{
 		Name:        "help",
 		Description: "Print this help text.",
-		Usage:       []string{"glade help [command]"},
-		Examples:    []string{"glade help", "glade help test"},
+		Usage:       []string{"localforce help [command]"},
+		Examples:    []string{"localforce help", "localforce help test"},
 	},
 }
 
@@ -866,7 +866,7 @@ func CommandNames() []string {
 }
 
 func WriteHelp(w io.Writer) error {
-	if _, err := fmt.Fprintln(w, "Glade — local Apex runtime"); err != nil {
+	if _, err := fmt.Fprintln(w, "localforce — local Apex runtime"); err != nil {
 		return err
 	}
 	if _, err := fmt.Fprintln(w); err != nil {
@@ -875,7 +875,7 @@ func WriteHelp(w io.Writer) error {
 	if _, err := fmt.Fprintln(w, "Usage:"); err != nil {
 		return err
 	}
-	if _, err := fmt.Fprintln(w, "  glade <command> [flags]"); err != nil {
+	if _, err := fmt.Fprintln(w, "  localforce <command> [flags]"); err != nil {
 		return err
 	}
 	if _, err := fmt.Fprintln(w); err != nil {
@@ -894,11 +894,11 @@ func WriteHelp(w io.Writer) error {
 		return err
 	}
 	for _, command := range []string{
-		"glade doctor",
-		"glade check",
-		"glade test changed --since origin/main",
-		"glade tui --project .",
-		"glade playground --examples --open",
+		"localforce doctor",
+		"localforce check",
+		"localforce test changed --since origin/main",
+		"localforce tui --project .",
+		"localforce playground --examples --open",
 	} {
 		if _, err := fmt.Fprintln(w, "  "+command); err != nil {
 			return err
@@ -933,11 +933,11 @@ func WriteHelp(w io.Writer) error {
 		return err
 	}
 	for _, command := range []string{
-		"glade help workflows",
-		"glade help commands",
-		"glade examples",
-		"glade support",
-		"glade help exit-codes",
+		"localforce help workflows",
+		"localforce help commands",
+		"localforce examples",
+		"localforce support",
+		"localforce help exit-codes",
 	} {
 		if _, err := fmt.Fprintln(w, "  "+command); err != nil {
 			return err
@@ -947,7 +947,7 @@ func WriteHelp(w io.Writer) error {
 }
 
 func WriteCommandsHelp(w io.Writer) error {
-	if _, err := fmt.Fprintln(w, "Glade commands"); err != nil {
+	if _, err := fmt.Fprintln(w, "localforce commands"); err != nil {
 		return err
 	}
 	if _, err := fmt.Fprintln(w); err != nil {
@@ -972,23 +972,23 @@ func WriteWorkflowsHelp(w io.Writer) error {
 Workflows
 
 Local check loop:
-  glade doctor
-  glade check
-  glade test changed --since origin/main
+  localforce doctor
+  localforce check
+  localforce test changed --since origin/main
 
 Local execution:
-  glade exec --project . "System.debug('local');"
-  glade db inspect --db .glade/refinement-local.sqlite
+  localforce exec --project . "System.debug('local');"
+  localforce db inspect --db .glade/refinement-local.sqlite
 
 Debug logs:
-  glade exec --debug-log .glade/logs/latest.apexlog "System.debug('local');"
-  glade debug profile --log .glade/logs/latest.apexlog
-  glade debug explain --log .glade/logs/latest.apexlog --project .
-  glade debug editor --log .glade/logs/latest.apexlog --project . --json
+  localforce exec --debug-log .glade/logs/latest.apexlog "System.debug('local');"
+  localforce debug profile --log .glade/logs/latest.apexlog
+  localforce debug explain --log .glade/logs/latest.apexlog --project .
+  localforce debug editor --log .glade/logs/latest.apexlog --project . --json
 
 Browser workbench:
-  glade examples
-  glade playground --examples --open
+  localforce examples
+  localforce playground --examples --open
 `)
 	_, err := fmt.Fprintln(w, body)
 	return err
@@ -996,19 +996,19 @@ Browser workbench:
 
 func WriteSupportHelp(w io.Writer) error {
 	body := strings.TrimSpace(`
-Glade support
+localforce support
 
 Diagnostics:
-  glade doctor
-  glade check --json
-  glade test --json --no-progress
+  localforce doctor
+  localforce check --json
+  localforce test --json --no-progress
 
 Artifacts:
-  glade report show latest --json
-  glade debug profile --log <log>
+  localforce report show latest --json
+  localforce debug profile --log <log>
 
 Include:
-  glade version --json
+  localforce version --json
   sfdx-project.json
   glade.yml
 `)
@@ -1026,22 +1026,22 @@ func WriteErrorCodeHelp(w io.Writer, code string) error {
 		"GLADESEMA002": {
 			title: "unknown type",
 			why:   "Glade found an Apex type reference that is not present in local Apex, schema, or platform symbols.",
-			try:   []string{"glade schema load --project .", "glade check --project ."},
+			try:   []string{"localforce schema load --project .", "localforce check --project ."},
 		},
 		"GLADESCHEMA001": {
 			title: "metadata schema load failed",
 			why:   "Local metadata could not be parsed into the schema Glade uses for semantic checks.",
-			try:   []string{"glade schema load --project .", "glade check --project ."},
+			try:   []string{"localforce schema load --project .", "localforce check --project ."},
 		},
 		"GLADEPARSE000": {
 			title: "Apex parse failed",
 			why:   "Glade could not parse one of the Apex source files.",
-			try:   []string{"glade parse force-app/main/default/classes", "glade check --project ."},
+			try:   []string{"localforce parse force-app/main/default/classes", "localforce check --project ."},
 		},
 		"GLADECLI001": {
 			title: "unknown command",
 			why:   "The command name was not part of the Glade CLI surface or an installed plugin.",
-			try:   []string{"glade help", "glade help commands", "glade plugins list"},
+			try:   []string{"localforce help", "localforce help commands", "localforce plugins list"},
 		},
 	}
 	info, ok := explanations[code]
@@ -1084,7 +1084,7 @@ func WriteCommandHelp(w io.Writer, args []string) error {
 		return WriteHelp(w)
 	}
 	t := NewTheme(w)
-	if _, err := fmt.Fprintln(w, t.Bold("glade "+ref.Name)+" — "+ref.Description); err != nil {
+	if _, err := fmt.Fprintln(w, t.Bold("localforce "+ref.Name)+" — "+ref.Description); err != nil {
 		return err
 	}
 	if _, err := fmt.Fprintln(w); err != nil {
@@ -1144,9 +1144,9 @@ func WriteCommandHelp(w io.Writer, args []string) error {
 			return err
 		}
 		for _, line := range []string{
-			"bash: source <(glade completion bash)",
-			"zsh:  glade completion zsh > ~/.zsh/completions/_glade",
-			"fish: glade completion fish > ~/.config/fish/completions/glade.fish",
+			"bash: source <(localforce completion bash)",
+			"zsh:  localforce completion zsh > ~/.zsh/completions/_glade",
+			"fish: localforce completion fish > ~/.config/fish/completions/glade.fish",
 		} {
 			if _, err := fmt.Fprintln(w, "  "+line); err != nil {
 				return err
@@ -1207,12 +1207,12 @@ func WriteTestHelp(w io.Writer) error {
 Run local Apex tests.
 
 Usage:
-  glade test [--project <root>] [flags]
-  glade test changed [--project <root>] [--since <ref>] [--test-timeout <dur>] [--impact-json <path>|--daemon] [--json] [progress flags]
-  glade test failed [--project <root>] [flags]
-  glade test serve [--project <root>] [serve flags]
-  glade test daemon status|stop [--project <root>]
-  glade test clear-cache [--project <root>]
+  localforce test [--project <root>] [flags]
+  localforce test changed [--project <root>] [--since <ref>] [--test-timeout <dur>] [--impact-json <path>|--daemon] [--json] [progress flags]
+  localforce test failed [--project <root>] [flags]
+  localforce test serve [--project <root>] [serve flags]
+  localforce test daemon status|stop [--project <root>]
+  localforce test clear-cache [--project <root>]
 
 Cache control:
   clear-cache removes the project-local startup and semantic caches.
@@ -1261,7 +1261,7 @@ Common flags:
   --watch                   Watch source files and emit NDJSON events.
   --watch-once              Run one watch cycle and exit.
   --changed-since <ref>     Select tests affected since a git ref.
-  --since <ref>             Git ref for glade test changed (default HEAD).
+  --since <ref>             Git ref for localforce test changed (default HEAD).
   --debounce <dur>          Watch debounce interval (default 200ms).
   --watch-backend <mode>    Watch backend: auto, native, or poll.
   --parallel-methods        Run test methods in parallel (default).
@@ -1285,10 +1285,10 @@ Serve flags:
   Clients discover only the standard project socket; --socket does not change client discovery.
 
 Examples:
-  glade test --project . --class RefinementServiceTest
-  glade test --project . --class RefinementServiceTest --method createsAndLabelsFileRow
-  glade test --project . --class-file tests.txt
-  glade test --project . --shard-count 2 --shard-index 0
+  localforce test --project . --class RefinementServiceTest
+  localforce test --project . --class RefinementServiceTest --method createsAndLabelsFileRow
+  localforce test --project . --class-file tests.txt
+  localforce test --project . --shard-count 2 --shard-index 0
 `)
 	_, err := fmt.Fprintln(w, body)
 	return err

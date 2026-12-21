@@ -130,7 +130,7 @@ func TestAnalyzeQualifiedReceiverNativeControls(t *testing.T) {
 		// The capture deployed Flag__c with no field grant. Native anonymous
 		// compilation hides an ungranted custom field (custom_address_fields
 		// ASSIGNMENT-RUN.txt: unassigned "Variable does not exist", assigned
-		// compiles). glade exec passes the runtime's hidden-field answer
+		// compiles). localforce exec passes the runtime's hidden-field answer
 		// (vm.AnonymousPolicyHiddenFields) through WithoutAnonymousHiddenFields;
 		// here the capture's grant state is that answer: Flag__c is hidden.
 		hidden := map[string][]string(nil)

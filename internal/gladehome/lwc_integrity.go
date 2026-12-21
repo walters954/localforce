@@ -24,7 +24,7 @@ type lwcIntegrityError struct {
 }
 
 func (err *lwcIntegrityError) Error() string {
-	return fmt.Sprintf("LWC toolchain at %s %s. Run `glade toolchain install --from <matching-checkout>` or reinstall the matching Glade release. If you set GLADE_HOME or GLADE_ROOT, point it to the refreshed toolchain", err.root, err.reason)
+	return fmt.Sprintf("LWC toolchain at %s %s. Run `localforce toolchain install --from <matching-checkout>` or reinstall the matching Glade release. If you set GLADE_HOME or GLADE_ROOT, point it to the refreshed toolchain", err.root, err.reason)
 }
 
 func verifyInstalledLWC(root string) error {

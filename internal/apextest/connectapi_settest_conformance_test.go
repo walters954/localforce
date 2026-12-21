@@ -107,7 +107,7 @@ func TestConnectAPISetTestRegistrationMatchesNative(t *testing.T) {
 					}
 					have := got[class][method]
 					if !connectAPISetTestMessageMatches(have, want) {
-						t.Errorf("%s %s.%s\n  native: %s\n  glade:  %s", api, class, method, want, have)
+						t.Errorf("%s %s.%s\n  native: %s\n  localforce:  %s", api, class, method, want, have)
 					}
 				}
 			}

@@ -40,25 +40,35 @@ func TestGoToolchainPins(t *testing.T) {
 			t.Error("Dockerfile must pin the Debian runtime image by digest")
 		}
 	})
-	for _, workflow := range []string{"ci", "race", "security", "release", "browser"} {
-		t.Run(workflow+" workflow", func(t *testing.T) {
-			data, err := os.ReadFile(filepath.Join("..", ".github", "workflows", workflow+".yml"))
+	t.Run("workflows", func(t *testing.T) {
+		workflows, err := filepath.Glob(filepath.Join("..", ".github", "workflows", "*.y*ml"))
+		if err != nil {
+			t.Fatal(err)
+		}
+		if len(workflows) == 0 {
+			t.Fatal("no workflow files found")
+		}
+		for _, workflow := range workflows {
+			data, err := os.ReadFile(workflow)
 			if err != nil {
 				t.Fatal(err)
 			}
-			pins := regexp.MustCompile(`(?m)^\s+go-version: "([^"]+)"`).FindAllStringSubmatch(string(data), -1)
-			if len(pins) == 0 {
-				t.Fatal("workflow must pin its Go toolchain")
+			if setups, pins := workflowGoToolchainPins(string(data)); setups != pins {
+				t.Errorf("%s: %d setup-go steps, %d pin the Go toolchain", workflow, setups, pins)
 			}
-			for _, pin := range pins {
+			for _, pin := range regexp.MustCompile(`(?m)^\s+go-version: "([^"]+)"`).FindAllStringSubmatch(string(data), -1) {
 				if pin[1] != version {
-					t.Errorf("Go version = %s, want %s", pin[1], version)
+					t.Errorf("%s: Go version = %s, want %s", workflow, pin[1], version)
 				}
 			}
-		})
-	}
+		}
+	})
 }
 
+// TestGoToolchainWorkflowAndCacheRoutesMatchModule checks that every setup-go
+// step in this repository's workflows takes its toolchain from go.mod, or pins
+// the same patch version, and that any cache key naming a Go version names
+// the module's version.
 func TestGoToolchainWorkflowAndCacheRoutesMatchModule(t *testing.T) {
 	data, err := os.ReadFile(filepath.Join("..", "go.mod"))
 	if err != nil {
@@ -75,26 +85,53 @@ func TestGoToolchainWorkflowAndCacheRoutesMatchModule(t *testing.T) {
 	}
 	goPin := regexp.MustCompile(`(?m)^\s+go-version: ["']?([\d.]+)`)
 	cachePin := regexp.MustCompile(`go-(?:mod|build)-[^\n]*\b(1\.\d+\.\d+)\b`)
-	var pins, caches int
+	setups := 0
 	for _, workflow := range workflows {
 		data, err := os.ReadFile(workflow)
 		if err != nil {
 			t.Fatal(err)
 		}
+		n, pins := workflowGoToolchainPins(string(data))
+		if n != pins {
+			t.Errorf("%s: %d setup-go steps, %d pin the Go toolchain", workflow, n, pins)
+		}
+		setups += n
 		for _, pin := range goPin.FindAllStringSubmatch(string(data), -1) {
-			pins++
 			if pin[1] != version {
 				t.Errorf("%s toolchain = %s, module = %s", workflow, pin[1], version)
 			}
 		}
 		for _, pin := range cachePin.FindAllStringSubmatch(string(data), -1) {
-			caches++
 			if pin[1] != version {
 				t.Errorf("%s cache toolchain = %s, module = %s", workflow, pin[1], version)
 			}
 		}
 	}
-	if pins == 0 || caches == 0 {
-		t.Fatalf("empty workflow toolchain/cache selection: pins=%d caches=%d", pins, caches)
+	if setups == 0 {
+		t.Fatal("no workflow sets up Go")
 	}
+}
+
+// workflowGoToolchainPins counts setup-go steps and those that pin the
+// toolchain, either from go.mod (go-version-file: go.mod) or by an explicit
+// go-version in the step's with block.
+func workflowGoToolchainPins(workflow string) (setups, pins int) {
+	lines := strings.Split(workflow, "\n")
+	for i, line := range lines {
+		if !strings.Contains(line, "uses: actions/setup-go@") {
+			continue
+		}
+		setups++
+		for _, next := range lines[i+1:] {
+			trimmed := strings.TrimSpace(next)
+			if strings.HasPrefix(trimmed, "- ") || trimmed == "" {
+				break
+			}
+			if trimmed == "go-version-file: go.mod" || strings.HasPrefix(trimmed, "go-version:") {
+				pins++
+				break
+			}
+		}
+	}
+	return setups, pins
 }

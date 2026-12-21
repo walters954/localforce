@@ -50,7 +50,7 @@ func StandardCatalogStamp() string {
 }
 
 // EnsureStandardObjectSpread materializes the full standard schema catalog,
-// the starting point of every `glade test` org. Network and NetworkMember wait
+// the starting point of every `localforce test` org. Network and NetworkMember wait
 // for the Communities setting. Callers apply the project feature shape
 // afterward, which removes any object the declared features turn off.
 func EnsureStandardObjectSpread(org *OrgState) {
@@ -94,8 +94,8 @@ func standardSpreadIncludes(objectName string) bool {
 }
 
 // EnableLazyStandardSpread marks an org whose standard catalog objects are
-// added on first reference instead of at construction. `glade exec` uses it so
-// anonymous Apex sees the same standard objects as `glade test` without
+// added on first reference instead of at construction. `localforce exec` uses it so
+// anonymous Apex sees the same standard objects as `localforce test` without
 // building the whole spread for every call. The org's feature shape must
 // already be applied: each lazily added object takes the org's feature profile,
 // exactly as the eager spread does after ApplyProjectOrgShape.

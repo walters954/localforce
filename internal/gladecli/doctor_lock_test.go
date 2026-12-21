@@ -117,7 +117,7 @@ func TestDoctorPendingSourceRecoveryCommand(t *testing.T) {
 		if _, err := runDoctor(context.Background(), args, &out); err != nil {
 			t.Fatal(err)
 		}
-		if !strings.Contains(out.String(), "glade toolchain status") {
+		if !strings.Contains(out.String(), "localforce toolchain status") {
 			t.Fatalf("missing recovery command: %s", out.String())
 		}
 	}
@@ -129,7 +129,7 @@ func TestDoctorPendingSourceRecoveryCommand(t *testing.T) {
 	if _, err := runDoctor(context.Background(), []string{"--project", root, "--json"}, &after); err != nil {
 		t.Fatal(err)
 	}
-	if strings.Contains(after.String(), "recovery busy") || strings.Contains(after.String(), "glade toolchain status") {
+	if strings.Contains(after.String(), "recovery busy") || strings.Contains(after.String(), "localforce toolchain status") {
 		t.Fatalf("doctor still reports pending recovery: %s", after.String())
 	}
 }

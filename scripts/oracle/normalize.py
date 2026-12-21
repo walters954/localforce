@@ -4,7 +4,7 @@
 Two inputs are supported:
 
   salesforce  JSON from `sf apex run test --result-format json`
-  localforce  JSON from `glade test --json` (the localforce runtime)
+  localforce  JSON from `localforce test --json` (the localforce runtime)
 
 Both produce the same shape so they can be compared field by field. The
 output never contains org IDs, usernames, instance URLs, record IDs, or

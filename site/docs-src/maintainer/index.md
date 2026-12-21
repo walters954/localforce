@@ -37,7 +37,7 @@ Choose the focused validation for the changed surface before a broad release gat
    [issue chooser](https://github.com/glade-sh/glade/issues/new/choose).
 
 2. **Set up.** Install the Go version in `go.mod` and a C compiler. Build with
-   `CGO_ENABLED=1 go build -o ./bin/glade ./cmd/glade`.
+   `CGO_ENABLED=1 go build -o ./bin/glade ./cmd/localforce`.
 3. **Run one focused test.** Run the package you will change, for example
    `CGO_ENABLED=1 go test ./internal/playground -count=1`. Then run
    `CGO_ENABLED=1 go test ./internal/repoguard -count=1`. Site changes use

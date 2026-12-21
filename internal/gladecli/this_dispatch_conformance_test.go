@@ -198,7 +198,7 @@ func ownedThisDispatchRejection(t *testing.T, api string, capture ownedThisDispa
 		analysis := sema.AnalyzeAnonymousDeclarationsInContext(index, index)
 		got := ownedOverloadCompileObservation(t, analysis.Diagnostics, "GLADESEMA009", true)
 		for _, item := range analysis.Diagnostics {
-			if item.Severity == diagnostic.Error && stderr.String() != "glade: "+item.Code+": "+anonymousDiagnosticMessage(item)+"\n" {
+			if item.Severity == diagnostic.Error && stderr.String() != "localforce: "+item.Code+": "+anonymousDiagnosticMessage(item)+"\n" {
 				t.Fatalf("anonymous CLI differs from exact native declaration diagnostic: %q", stderr.String())
 			}
 		}

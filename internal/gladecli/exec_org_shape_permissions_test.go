@@ -13,7 +13,7 @@ import (
 	"testing"
 )
 
-// glade exec must apply the project org shape before it seeds platform data,
+// localforce exec must apply the project org shape before it seeds platform data,
 // as the test runner does, so shape-dependent administrator permissions are
 // seeded. The profile_permissions_system_administrator subscriber-query
 // anonymous row (API 68.0, Developer) records the native values.

@@ -20,7 +20,7 @@ func runReviewTriggerNative(t *testing.T, dir, caseName, mode string) {
 		t.Fatal(err)
 	}
 	binary := filepath.Join(t.TempDir(), "glade")
-	if out, err := exec.Command("go", "build", "-o", binary, "../../cmd/glade").CombinedOutput(); err != nil {
+	if out, err := exec.Command("go", "build", "-o", binary, "../../cmd/localforce").CombinedOutput(); err != nil {
 		t.Fatalf("build: %v: %s", err, out)
 	}
 	count := 0

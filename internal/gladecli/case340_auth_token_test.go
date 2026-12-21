@@ -127,7 +127,7 @@ func TestEnrolledOrgCapabilityAuthenticatesStatusAndLogin(t *testing.T) {
 		if err := runOrgAuth(t.Context(), []string{alias, "--project", root, "--print"}, &output, &output); err != nil {
 			t.Fatal(err)
 		}
-		if output.String() != shellCommand("glade", "org", "auth", alias, "--project", root, "--expect-instance-url", cfg.InstanceURL)+"\n" {
+		if output.String() != shellCommand("localforce", "org", "auth", alias, "--project", root, "--expect-instance-url", cfg.InstanceURL)+"\n" {
 			t.Fatalf("printed login did not use the enrolled org: %s", output.String())
 		}
 	})
@@ -331,7 +331,7 @@ func TestCase340OrgAuthPrintUsesIssuedToken(t *testing.T) {
 	if err := runOrgAuth(context.Background(), []string{"demo", "--project", root, "--print"}, &out, io.Discard); err != nil {
 		t.Fatal(err)
 	}
-	if !strings.Contains(out.String(), `(token=$(glade org token `) || !strings.Contains(out.String(), `--expect-instance-url http://127.0.0.1:1789) && SF_ACCESS_TOKEN='`+defaultOrgID+`!'"$token" sf `) {
+	if !strings.Contains(out.String(), `(token=$(localforce org token `) || !strings.Contains(out.String(), `--expect-instance-url http://127.0.0.1:1789) && SF_ACCESS_TOKEN='`+defaultOrgID+`!'"$token" sf `) {
 		t.Fatalf("printed command does not obtain an issued token: %s", out.String())
 	}
 }

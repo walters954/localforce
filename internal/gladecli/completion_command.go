@@ -10,12 +10,12 @@ import (
 )
 
 func runCompletion(args []string, w io.Writer) error {
-	args, err := parseJSONOnlyFlags("glade completion", args, w)
+	args, err := parseJSONOnlyFlags("localforce completion", args, w)
 	if err != nil {
 		return err
 	}
 	if len(args) != 1 {
-		return flagparse.UsageError("usage: glade completion bash|zsh|fish")
+		return flagparse.UsageError("usage: localforce completion bash|zsh|fish")
 	}
 	switch strings.ToLower(strings.TrimSpace(args[0])) {
 	case "bash":
@@ -32,8 +32,8 @@ func runCompletion(args []string, w io.Writer) error {
 func writeBashCompletion(w io.Writer) error {
 	refs := cliui.CommandReferences()
 	commands := strings.Join(cliui.CommandNames(), " ")
-	if _, err := fmt.Fprintln(w, `# bash completion for glade
-_glade_completion()
+	if _, err := fmt.Fprintln(w, `# bash completion for localforce
+_localforce_completion()
 {
   local cur cmd opts subcommands
   COMPREPLY=()
@@ -89,7 +89,7 @@ _glade_completion()
   fi
 }
 
-complete -F _glade_completion glade`); err != nil {
+complete -F _localforce_completion localforce`); err != nil {
 		return err
 	}
 	return nil
@@ -97,9 +97,9 @@ complete -F _glade_completion glade`); err != nil {
 
 func writeZshCompletion(w io.Writer) error {
 	refs := cliui.CommandReferences()
-	if _, err := fmt.Fprintln(w, `#compdef glade
+	if _, err := fmt.Fprintln(w, `#compdef localforce
 
-_glade() {
+_localforce() {
   local -a commands
   commands=(`); err != nil {
 		return err
@@ -112,7 +112,7 @@ _glade() {
 	if _, err := fmt.Fprintln(w, `  )
 
   if (( CURRENT == 2 )); then
-    _describe -t commands 'glade commands' commands
+    _describe -t commands 'localforce commands' commands
     return
   fi
 
@@ -146,7 +146,7 @@ _glade() {
 	if _, err := fmt.Fprintln(w, `  esac
 }
 
-_glade "$@"`); err != nil {
+_localforce "$@"`); err != nil {
 		return err
 	}
 	return nil
@@ -154,21 +154,21 @@ _glade "$@"`); err != nil {
 
 func writeFishCompletion(w io.Writer) error {
 	refs := cliui.CommandReferences()
-	if _, err := fmt.Fprintln(w, "# fish completion for glade"); err != nil {
+	if _, err := fmt.Fprintln(w, "# fish completion for localforce"); err != nil {
 		return err
 	}
-	if _, err := fmt.Fprintln(w, "complete -c glade -f"); err != nil {
+	if _, err := fmt.Fprintln(w, "complete -c localforce -f"); err != nil {
 		return err
 	}
 	for _, ref := range refs {
-		if _, err := fmt.Fprintf(w, "complete -c glade -n '__fish_use_subcommand' -a %s -d %s\n", fishQuote(ref.Name), fishQuote(strings.TrimSuffix(ref.Description, "."))); err != nil {
+		if _, err := fmt.Fprintf(w, "complete -c localforce -n '__fish_use_subcommand' -a %s -d %s\n", fishQuote(ref.Name), fishQuote(strings.TrimSuffix(ref.Description, "."))); err != nil {
 			return err
 		}
 	}
 	for _, ref := range refs {
 		subs := subcommandNames(ref)
 		if len(subs) > 0 {
-			if _, err := fmt.Fprintf(w, "complete -c glade -n '__fish_seen_subcommand_from %s' -a %s\n", ref.Name, fishQuote(strings.Join(subs, " "))); err != nil {
+			if _, err := fmt.Fprintf(w, "complete -c localforce -n '__fish_seen_subcommand_from %s' -a %s\n", ref.Name, fishQuote(strings.Join(subs, " "))); err != nil {
 				return err
 			}
 		}
@@ -182,7 +182,7 @@ func writeFishCompletion(w io.Writer) error {
 				if !strings.HasPrefix(name, "--") {
 					option = "-s " + strings.TrimPrefix(name, "-")
 				}
-				if _, err := fmt.Fprintf(w, "complete -c glade -n '__fish_seen_subcommand_from %s' %s%s -d %q\n", ref.Name, option, requiresValue, flag.Description); err != nil {
+				if _, err := fmt.Fprintf(w, "complete -c localforce -n '__fish_seen_subcommand_from %s' %s%s -d %q\n", ref.Name, option, requiresValue, flag.Description); err != nil {
 					return err
 				}
 			}

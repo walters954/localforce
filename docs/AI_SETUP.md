@@ -30,7 +30,7 @@ a C compiler, and CGO for normal builds and tests:
 ```bash
 go version
 go env CGO_ENABLED CC
-CGO_ENABLED=1 go build -o ./bin/glade ./cmd/glade
+CGO_ENABLED=1 go build -o ./bin/glade ./cmd/localforce
 ./bin/glade doctor --json
 ```
 

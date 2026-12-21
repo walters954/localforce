@@ -22,7 +22,7 @@ func TestWriteCheckResultPluralizesSummaryCounts(t *testing.T) {
 	if strings.Contains(got, "+") || strings.Contains(got, "╭") {
 		t.Fatalf("default check output used a decorative box:\n%s", got)
 	}
-	for _, want := range []string{"Glade check", "No diagnostics found", "Apex types   1", "Triggers     1", "Objects      1"} {
+	for _, want := range []string{"localforce check", "No diagnostics found", "Apex types   1", "Triggers     1", "Objects      1"} {
 		if !strings.Contains(got, want) {
 			t.Fatalf("check output missing %q:\n%s", want, got)
 		}
@@ -50,13 +50,13 @@ func TestWriteCheckResultRendersDiagnosticsWithTrySteps(t *testing.T) {
 	}
 	got := out.String()
 	for _, want := range []string{
-		"Glade check",
+		"localforce check",
 		"1 diagnostic found",
 		"force-app/main/default/classes/Hello.cls:7:5",
 		"error GLADESEMA002 unknown type MissingType",
 		"Try:",
-		"glade schema load --project .",
-		"glade check --project .",
+		"localforce schema load --project .",
+		"localforce check --project .",
 		"Summary:",
 		"exit code      1",
 	} {

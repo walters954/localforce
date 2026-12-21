@@ -108,7 +108,7 @@ func TestAccessDenialSourceVersions(t *testing.T) {
 					}
 					got := test.Problem.Type + ": " + test.Problem.NativeResultMessage()
 					if got != want[test.MethodName] {
-						t.Errorf("%s\nnative: %q\n glade: %q", test.MethodName, want[test.MethodName], got)
+						t.Errorf("%s\nnative: %q\n localforce: %q", test.MethodName, want[test.MethodName], got)
 					}
 				}
 			})

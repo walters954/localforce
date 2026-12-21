@@ -248,7 +248,7 @@ func TestAPI68LWCBaseComponentNative(t *testing.T) {
 		var want any
 		_ = json.Unmarshal(native[key], &want)
 		if !api68LWCContains(got, want) {
-			t.Errorf("%s does not match native\n  native: %s\n  glade:  %s", item, native[key], observed[item])
+			t.Errorf("%s does not match native\n  native: %s\n  localforce:  %s", item, native[key], observed[item])
 		}
 	}
 }

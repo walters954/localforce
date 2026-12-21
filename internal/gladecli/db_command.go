@@ -41,7 +41,7 @@ import (
 	sqlite3 "modernc.org/sqlite/lib"
 )
 
-const dbUsage = "usage: glade db ui|seed|reset|export|inspect|query|describe|import [--project <root>] [--env <name>|--db <path>] [--json] [fixture.json]"
+const dbUsage = "usage: localforce db ui|seed|reset|export|inspect|query|describe|import [--project <root>] [--env <name>|--db <path>] [--json] [fixture.json]"
 
 func runDB(ctx context.Context, args []string, w io.Writer, progressW io.Writer) error {
 	if err := ctx.Err(); err != nil {
@@ -169,10 +169,10 @@ func runDB(ctx context.Context, args []string, w io.Writer, progressW io.Writer)
 		}
 	}
 	if command != "query" && command != "import" && (limitSet || queryAll) {
-		return usageErrorf("glade db %s does not accept --limit or --query-all", command)
+		return usageErrorf("localforce db %s does not accept --limit or --query-all", command)
 	}
 	if command != "import" && (targetOrg != "" || len(importObjects) > 0 || len(importFields) > 0 || importQuery != "" || importCategory != "all" || listObjects) {
-		return usageErrorf("glade db %s does not accept Salesforce import flags", command)
+		return usageErrorf("localforce db %s does not accept Salesforce import flags", command)
 	}
 	if wizard {
 		return writeDBWizard(w, command, resolveDBPath(dbPath, root, envName), root, jsonOut, positionals)
@@ -218,15 +218,15 @@ func runDB(ctx context.Context, args []string, w io.Writer, progressW io.Writer)
 	switch command {
 	case "query":
 		if !jsonOut {
-			return flagparse.UsageError("usage: glade db query [--project <root>] [--env <name>|--db <path>] --json [--limit <n>] [--query-all] <soql>")
+			return flagparse.UsageError("usage: localforce db query [--project <root>] [--env <name>|--db <path>] --json [--limit <n>] [--query-all] <soql>")
 		}
 		if len(positionals) != 1 {
-			return flagparse.UsageError("usage: glade db query [--project <root>] [--env <name>|--db <path>] --json [--limit <n>] [--query-all] <soql>")
+			return flagparse.UsageError("usage: localforce db query [--project <root>] [--env <name>|--db <path>] --json [--limit <n>] [--query-all] <soql>")
 		}
 		return writeDBQueryJSON(w, org, positionals[0], limit, limitSet, queryAll)
 	case "describe":
 		if !jsonOut {
-			return flagparse.UsageError("usage: glade db describe [--project <root>] [--env <name>|--db <path>] --json [ObjectName]")
+			return flagparse.UsageError("usage: localforce db describe [--project <root>] [--env <name>|--db <path>] --json [ObjectName]")
 		}
 		if len(positionals) > 1 {
 			return usageErrorf("unexpected argument %q", positionals[1])
@@ -238,7 +238,7 @@ func runDB(ctx context.Context, args []string, w io.Writer, progressW io.Writer)
 		return writeDBDescribeJSON(w, org, objectName)
 	case "seed":
 		if len(positionals) != 1 {
-			return flagparse.UsageError("usage: glade db seed [--project <root>] [--env <name>|--db <path>] <fixture.json>")
+			return flagparse.UsageError("usage: localforce db seed [--project <root>] [--env <name>|--db <path>] <fixture.json>")
 		}
 		renderer.Render(cliui.Event{Kind: cliui.EventPhaseStart, Phase: "db seed", Label: "Opening fixture"})
 		file, err := os.Open(positionals[0])
@@ -493,7 +493,7 @@ func writeDBUIReadyFile(path, addr, dbPath, root, envName, credentialsFile strin
 }
 
 func printDBUIStartupSummary(w io.Writer, url, addr, dbPath, root string) {
-	fmt.Fprintln(w, "Glade db ui")
+	fmt.Fprintln(w, "localforce db ui")
 	fmt.Fprintf(w, "URL: %s\n", url)
 	fmt.Fprintf(w, "addr: %s\n", addr)
 	fmt.Fprintf(w, "project: %s\n", root)
@@ -538,7 +538,7 @@ type dbImportOptions struct {
 
 func runDBImport(ctx context.Context, w io.Writer, progressW io.Writer, progressMode cliui.ProgressMode, dbPath, root string, jsonOut bool, opts dbImportOptions) error {
 	if len(opts.Positionals) != 1 || opts.Positionals[0] != "sf" {
-		return flagparse.UsageError("usage: glade db import sf [--target-org <alias>] [--db <path>] [--object <Object>] [--fields Id,Name] [--limit <n>] [--json]")
+		return flagparse.UsageError("usage: localforce db import sf [--target-org <alias>] [--db <path>] [--object <Object>] [--fields Id,Name] [--limit <n>] [--json]")
 	}
 	if opts.ListObjects {
 		objects, err := orgimport.ListObjects(ctx, orgimport.CommandRunner{}, orgimport.ListObjectsOptions{TargetOrg: opts.TargetOrg, Category: opts.Category})
@@ -563,7 +563,7 @@ func runDBImport(ctx context.Context, w io.Writer, progressW io.Writer, progress
 		return nil
 	}
 	if dbPath == "" {
-		return flagparse.UsageError("glade db import sf requires --db <path>")
+		return flagparse.UsageError("localforce db import sf requires --db <path>")
 	}
 	renderer := cliui.NewRenderer(cliui.RendererOptions{
 		Stderr: progressW,
@@ -621,17 +621,17 @@ func writeDBWizard(w io.Writer, command, dbPath, root string, jsonOut bool, posi
 		if len(positionals) > 0 {
 			fixture = positionals[0]
 		}
-		args := []string{"glade", "db", "seed", "--db", dbPath, "--project", root, "--progress"}
+		args := []string{"localforce", "db", "seed", "--db", dbPath, "--project", root, "--progress"}
 		if jsonOut {
 			args = append(args, "--json")
 		}
 		args = append(args, fixture)
 		fmt.Fprintln(w, "DB seed wizard")
 		fmt.Fprintf(w, "  %s\n", shellCommand(args...))
-		fmt.Fprintf(w, "  %s\n", shellCommand("glade", "db", "inspect", "--db", dbPath, "--project", root))
+		fmt.Fprintf(w, "  %s\n", shellCommand("localforce", "db", "inspect", "--db", dbPath, "--project", root))
 		return nil
 	default:
-		return flagparse.UsageError("usage: glade db seed --wizard [--project <root>] [--env <name>|--db <path>] <fixture.json>")
+		return flagparse.UsageError("usage: localforce db seed --wizard [--project <root>] [--env <name>|--db <path>] <fixture.json>")
 	}
 }
 
@@ -2207,7 +2207,7 @@ func destructiveSchemaRefreshError(dbPath, root string, dropped map[string]int) 
 	for _, name := range names {
 		fmt.Fprintf(&b, "  %s: %d\n", name, dropped[name])
 	}
-	fmt.Fprintf(&b, "Export a backup first: %s > exported-fixture.json", shellCommand("glade", "db", "export", "--db", filepath.ToSlash(dbPath), "--project", shellPathArg(root)))
+	fmt.Fprintf(&b, "Export a backup first: %s > exported-fixture.json", shellCommand("localforce", "db", "export", "--db", filepath.ToSlash(dbPath), "--project", shellPathArg(root)))
 	return destructiveSchemaRefresh{message: strings.TrimSpace(b.String())}
 }
 
@@ -2222,7 +2222,7 @@ func dbProjectMismatchError(dbPath, root string, stored storage.ProjectBinding) 
 	if stored.ProjectRoot != "" {
 		detail = "\nDatabase project: " + filepath.ToSlash(stored.ProjectRoot)
 	}
-	return fmt.Errorf("database belongs to a different Glade project schema: %s%s\nUse this project's database with: glade db inspect --project %s", filepath.ToSlash(dbPath), detail, shellPathArg(root))
+	return fmt.Errorf("database belongs to a different Glade project schema: %s%s\nUse this project's database with: localforce db inspect --project %s", filepath.ToSlash(dbPath), detail, shellPathArg(root))
 }
 
 func sameCleanPath(left, right string) bool {
@@ -2256,10 +2256,10 @@ func orgStateFromIndex(root string, p project.Project, index typesys.Index) (sto
 }
 
 // orgStateFromIndexWithSpread optionally gives the org the standard object
-// spread that `glade test` uses. The spread is lazy: catalog objects are added
+// spread that `localforce test` uses. The spread is lazy: catalog objects are added
 // on first reference with the feature shape applied below, which also turns
 // off objects the project's features exclude. Building the whole catalog here
-// cost `glade exec` about 70% more instructions on a minimal project.
+// cost `localforce exec` about 70% more instructions on a minimal project.
 //
 // The standard objects the lean org installs anyway (platform fixtures, project
 // metadata, flows) start from the catalog, as they did in the eager spread, so
@@ -2388,7 +2388,7 @@ func writeDBInspect(w io.Writer, path string, org storage.OrgState, jsonOut bool
 		enc.SetIndent("", "  ")
 		return enc.Encode(summary)
 	}
-	fmt.Fprintln(w, "Glade db inspect")
+	fmt.Fprintln(w, "localforce db inspect")
 	fmt.Fprintln(w)
 	fmt.Fprintf(w, "Database: %s\n", filepath.ToSlash(path))
 	fmt.Fprintf(w, "db: %s\n", path)
@@ -2416,11 +2416,11 @@ func writeDBInspect(w io.Writer, path string, org storage.OrgState, jsonOut bool
 		fmt.Fprintf(w, "%s: %d\n", object, count)
 	}
 	if omitted := budget.OmittedCount(len(objects)); omitted > 0 {
-		fmt.Fprintf(w, "... %d more objects omitted. Use `glade db inspect --db %s --project . --json` for complete output.\n", omitted, filepath.ToSlash(path))
+		fmt.Fprintf(w, "... %d more objects omitted. Use `localforce db inspect --db %s --project . --json` for complete output.\n", omitted, filepath.ToSlash(path))
 	}
 	fmt.Fprintln(w)
 	fmt.Fprintln(w, "Next:")
-	fmt.Fprintf(w, "  glade db export --db %s > exported-fixture.json\n", filepath.ToSlash(path))
+	fmt.Fprintf(w, "  localforce db export --db %s > exported-fixture.json\n", filepath.ToSlash(path))
 	return nil
 }
 

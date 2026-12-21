@@ -84,7 +84,7 @@ func TestDataWeaveGeneratedNamespaceBinding(t *testing.T) {
 	_, err = machine.Execute(program)
 	var runtimeErr *RuntimeError
 	if !errors.As(err, &runtimeErr) || runtimeErr.Type != "UnsupportedFeature" ||
-		!strings.Contains(err.Error(), "glade toolchain install dataweave --engine-from") {
+		!strings.Contains(err.Error(), "localforce toolchain install dataweave --engine-from") {
 		t.Fatalf("generated script did not reach the declaring provider's resource: %v", err)
 	}
 }

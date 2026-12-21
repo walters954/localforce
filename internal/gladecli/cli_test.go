@@ -92,7 +92,7 @@ func TestRunVersion(t *testing.T) {
 	if code != 0 {
 		t.Fatalf("exit code = %d, want 0; stderr=%q", code, stderr.String())
 	}
-	if got := stdout.String(); got != "glade "+Version+"\n" {
+	if got := stdout.String(); got != "localforce "+Version+"\n" {
 		t.Fatalf("stdout = %q", got)
 	}
 }
@@ -113,7 +113,7 @@ func TestRunVersionFlagReportsBuildIdentity(t *testing.T) {
 			}
 		}
 	}
-	want := fmt.Sprintf("glade %s commit=%s semanticABI=%s platformABI=%s\n", Version, commit, sema.SemanticABI, sema.PlatformABI)
+	want := fmt.Sprintf("localforce %s commit=%s semanticABI=%s platformABI=%s\n", Version, commit, sema.SemanticABI, sema.PlatformABI)
 	if got := stdout.String(); got != want {
 		t.Fatalf("stdout = %q, want %q", got, want)
 	}
@@ -353,7 +353,7 @@ func TestRunUpdateHelp(t *testing.T) {
 	if code != 0 {
 		t.Fatalf("code = %d stderr=%s", code, stderr.String())
 	}
-	if !strings.Contains(stdout.String(), "glade update") {
+	if !strings.Contains(stdout.String(), "localforce update") {
 		t.Fatalf("help omitted update usage:\n%s", stdout.String())
 	}
 	if !strings.Contains(stdout.String(), "GLADE_UPDATE_ALLOW_SHELL=1") {
@@ -476,7 +476,7 @@ func TestRunDoctorReportsParser(t *testing.T) {
 		t.Fatalf("exit code = %d, want 0; stderr=%q", code, stderr.String())
 	}
 	out := stdout.String()
-	for _, want := range []string{"Glade doctor", "Project", "LWC tools", "Parser", "Apex default", "checked window: " + strings.Join(apexversion.SupportedSourceAPIVersions, ", "), "Salesforce", "not contacted", "Next:", "glade check --project", "glade test --project"} {
+	for _, want := range []string{"localforce doctor", "Project", "LWC tools", "Parser", "Apex default", "checked window: " + strings.Join(apexversion.SupportedSourceAPIVersions, ", "), "Salesforce", "not contacted", "Next:", "localforce check --project", "localforce test --project"} {
 		if !strings.Contains(out, want) {
 			t.Fatalf("doctor output missing %q:\n%s", want, out)
 		}
@@ -569,7 +569,7 @@ func TestRunDoctorJSONExitCodeMatchesSetupStatus(t *testing.T) {
 	if got.ProjectOK || !strings.Contains(got.ProjectStatus, "no Salesforce DX project found") || got.SourceAPIVersion != "" {
 		t.Fatalf("doctor JSON reported incorrect project details: %#v", got)
 	}
-	if len(got.Recovery) < 2 || !strings.Contains(strings.Join(got.Recovery, "\n"), "glade init --project") || !strings.Contains(strings.Join(got.Recovery, "\n"), "glade doctor --project") {
+	if len(got.Recovery) < 2 || !strings.Contains(strings.Join(got.Recovery, "\n"), "localforce init --project") || !strings.Contains(strings.Join(got.Recovery, "\n"), "localforce doctor --project") {
 		t.Fatalf("doctor JSON missing recovery commands: %#v", got)
 	}
 	if strings.Contains(strings.Join(got.Advisories, "\n"), "Apex check and test are available") {
@@ -592,7 +592,7 @@ func TestRunDoctorQuotesRecoveryProjectPathWithoutTrimming(t *testing.T) {
 	if !strings.HasSuffix(wantArg, " '") {
 		t.Fatalf("quoted project argument lost its trailing space: %q", wantArg)
 	}
-	for _, command := range []string{"glade init --project " + wantArg, "glade doctor --project " + wantArg} {
+	for _, command := range []string{"localforce init --project " + wantArg, "localforce doctor --project " + wantArg} {
 		if !strings.Contains(stdout.String(), command) {
 			t.Fatalf("doctor output missing safe command %q:\n%s", command, stdout.String())
 		}
@@ -713,7 +713,7 @@ func TestRunDoctorMalformedConfigReturnsStructuredJSON(t *testing.T) {
 	if got.Status != "failed" || got.ConfigOK || !strings.Contains(got.ConfigStatus, "unsupported config key") {
 		t.Fatalf("unexpected config failure JSON: %#v", got)
 	}
-	if !strings.Contains(strings.Join(got.Recovery, "\n"), "glade config validate --project") {
+	if !strings.Contains(strings.Join(got.Recovery, "\n"), "localforce config validate --project") {
 		t.Fatalf("missing config recovery: %#v", got.Recovery)
 	}
 }
@@ -825,7 +825,7 @@ func TestRunDoctorReportsProjectLocalDataSchemaRefresh(t *testing.T) {
 		t.Fatalf("doctor should keep Apex ready when only local data is stale: code=%d stderr=%q stdout=%q", code, stderr.String(), stdout.String())
 	}
 	got := stdout.String()
-	for _, want := range []string{"Local data", "schema changed", "Advisory:", "Apex check and test are available", "glade db inspect --project", "Ready."} {
+	for _, want := range []string{"Local data", "schema changed", "Advisory:", "Apex check and test are available", "localforce db inspect --project", "Ready."} {
 		if !strings.Contains(got, want) {
 			t.Fatalf("doctor output missing %q:\n%s", want, got)
 		}
@@ -1084,7 +1084,7 @@ func TestRunInitAliasesConfigInit(t *testing.T) {
 	if !strings.Contains(got, "  packageDirs: [force-app]") || !strings.Contains(got, "  defaultNamespace: aliasns") {
 		t.Fatalf("glade.yml =\n%s", got)
 	}
-	for _, want := range []string{"next:", "glade config validate --project", "glade doctor --project"} {
+	for _, want := range []string{"next:", "localforce config validate --project", "localforce doctor --project"} {
 		if !strings.Contains(stdout.String(), want) {
 			t.Fatalf("stdout missing %q: %q", want, stdout.String())
 		}
@@ -1759,14 +1759,14 @@ func TestPluginsAvailableDefaultRegistryPreviewError(t *testing.T) {
 		t.Fatalf("available exit=%d stdout=%q stderr=%q", code, stdout.String(), stderr.String())
 	}
 	got := stderr.String()
-	if strings.HasPrefix(got, `glade: Get "https://plugins.glade.sh/index.json"`) {
+	if strings.HasPrefix(got, `localforce: Get "https://plugins.glade.sh/index.json"`) {
 		t.Fatalf("default registry error leads with raw transport detail: %q", got)
 	}
 	for _, want := range []string{
 		"default plugin registry is in preview",
 		"GLADE_PLUGIN_REGISTRY_URL",
 		"direct archive",
-		"glade plugins link",
+		"localforce plugins link",
 		`detail: Get "https://plugins.glade.sh/index.json": dial tcp: lookup plugins.glade.sh: no such host`,
 	} {
 		if !strings.Contains(got, want) {
@@ -1795,7 +1795,7 @@ func TestPluginsInstallDefaultRegistryPreviewError(t *testing.T) {
 		"default plugin registry is in preview",
 		"GLADE_PLUGIN_REGISTRY_URL",
 		"direct archive",
-		"glade plugins link",
+		"localforce plugins link",
 		`detail: Get "https://plugins.glade.sh/index.json": dial tcp: lookup plugins.glade.sh: no such host`,
 	} {
 		if !strings.Contains(got, want) {
@@ -1839,7 +1839,7 @@ func TestPluginsAvailableRejectsArguments(t *testing.T) {
 	if code != 1 {
 		t.Fatalf("available exit=%d stdout=%s stderr=%s", code, stdout.String(), stderr.String())
 	}
-	if !strings.Contains(stderr.String(), "usage: glade plugins available") {
+	if !strings.Contains(stderr.String(), "usage: localforce plugins available") {
 		t.Fatalf("stderr missing usage:\n%s", stderr.String())
 	}
 }
@@ -1874,10 +1874,10 @@ func TestPluginsHelpShowsAvailable(t *testing.T) {
 	for _, want := range []string{
 		"available",
 		"List plugins available to install.",
-		"glade plugins install <plugin-name-or-archive> [--registry <url>] [--sha256 <hash>] [--yes]",
-		"glade plugins list [--json]",
-		"glade plugins link --exec <plugin-executable>",
-		"glade plugins lock [--include-linked]",
+		"localforce plugins install <plugin-name-or-archive> [--registry <url>] [--sha256 <hash>] [--yes]",
+		"localforce plugins list [--json]",
+		"localforce plugins link --exec <plugin-executable>",
+		"localforce plugins lock [--include-linked]",
 		"--progress-json",
 	} {
 		if !strings.Contains(stdout.String(), want) {
@@ -1891,7 +1891,7 @@ func TestPluginsHelpShowsAvailable(t *testing.T) {
 	if code != 0 {
 		t.Fatalf("help plugins exit=%d stderr=%s", code, stderr.String())
 	}
-	if !strings.Contains(stdout.String(), "glade plugins install <plugin-name-or-archive> [--registry <url>] [--sha256 <hash>] [--yes]") {
+	if !strings.Contains(stdout.String(), "localforce plugins install <plugin-name-or-archive> [--registry <url>] [--sha256 <hash>] [--yes]") {
 		t.Fatalf("help plugins does not match detailed plugin help:\n%s", stdout.String())
 	}
 }
@@ -1903,7 +1903,7 @@ func TestRunTUIValidateNoUI(t *testing.T) {
 		t.Fatalf("tui exit=%d stderr=%s", code, stderr.String())
 	}
 	for _, want := range []string{
-		"Glade TUI",
+		"localforce TUI",
 		"project: .",
 		"view: tests",
 	} {
@@ -1920,7 +1920,7 @@ func TestRunTestUIAliasValidateNoUI(t *testing.T) {
 		t.Fatalf("test ui exit=%d stderr=%s", code, stderr.String())
 	}
 	for _, want := range []string{
-		"Glade TUI",
+		"localforce TUI",
 		"project: .",
 		"view: tests",
 	} {
@@ -1938,7 +1938,7 @@ func TestRunDBUIAliasValidateNoUI(t *testing.T) {
 		t.Fatalf("db ui exit=%d stderr=%s", code, stderr.String())
 	}
 	for _, want := range []string{
-		"Glade TUI",
+		"localforce TUI",
 		"project: .",
 		"db: " + dbPath,
 		"view: data",
@@ -1973,7 +1973,7 @@ func TestRunDBUsageMentionsImport(t *testing.T) {
 	if code != 2 {
 		t.Fatalf("exit code = %d, want 2", code)
 	}
-	if !strings.Contains(stderr.String(), "usage: glade db ui|seed|reset|export|inspect|query|describe|import") {
+	if !strings.Contains(stderr.String(), "usage: localforce db ui|seed|reset|export|inspect|query|describe|import") {
 		t.Fatalf("stderr = %q", stderr.String())
 	}
 }
@@ -2209,7 +2209,7 @@ func TestRunCommandHelp(t *testing.T) {
 		{
 			name: "test flag help",
 			args: []string{"test", "--help"},
-			want: []string{"Usage:", "glade test", "glade test serve", "clear-cache", "startup and semantic caches", "--no-cache", "Bypass startup and semantic caches", "--connect", "--daemon", "--debounce", "--watch-backend", "--gc-aggressive", "--cpu-profile", "--mem-profile", "--perf-json"},
+			want: []string{"Usage:", "localforce test", "localforce test serve", "clear-cache", "startup and semantic caches", "--no-cache", "Bypass startup and semantic caches", "--connect", "--daemon", "--debounce", "--watch-backend", "--gc-aggressive", "--cpu-profile", "--mem-profile", "--perf-json"},
 		},
 		{
 			name: "test serve help",
@@ -2219,88 +2219,88 @@ func TestRunCommandHelp(t *testing.T) {
 		{
 			name: "parse flag help",
 			args: []string{"parse", "--help"},
-			want: []string{"Usage:", "glade parse <paths...>", "--json", "Examples:"},
+			want: []string{"Usage:", "localforce parse <paths...>", "--json", "Examples:"},
 		},
 		{
 			name: "help check",
 			args: []string{"help", "check"},
-			want: []string{"Usage:", "glade check", "--project <root>", "--no-cache", "Bypass semantic disk and memory caching", "--progress-json", "--cpu-profile", "--mem-profile", "--perf-json", "Examples:"},
+			want: []string{"Usage:", "localforce check", "--project <root>", "--no-cache", "Bypass semantic disk and memory caching", "--progress-json", "--cpu-profile", "--mem-profile", "--perf-json", "Examples:"},
 		},
 		{
 			name: "schema subcommand help",
 			args: []string{"schema", "load", "--help"},
-			want: []string{"Usage:", "glade schema load", "--project <root>", "--progress"},
+			want: []string{"Usage:", "localforce schema load", "--project <root>", "--progress"},
 		},
 		{
 			name: "schema parent help",
 			args: []string{"help", "schema"},
-			want: []string{"Usage:", "glade schema load", "glade schema import describe", "import describe"},
+			want: []string{"Usage:", "localforce schema load", "localforce schema import describe", "import describe"},
 		},
 		{
 			name: "completion help",
 			args: []string{"help", "completion"},
-			want: []string{"Usage:", "glade completion bash|zsh|fish", "Install:", "source <(glade completion bash)", "Examples:"},
+			want: []string{"Usage:", "localforce completion bash|zsh|fish", "Install:", "source <(localforce completion bash)", "Examples:"},
 		},
 		{
 			name: "config help",
 			args: []string{"help", "config"},
-			want: []string{"Usage:", "glade config show", "validate", "init", "--package-dir <path>", "--feature <name>"},
+			want: []string{"Usage:", "localforce config show", "validate", "init", "--package-dir <path>", "--feature <name>"},
 		},
 		{
 			name: "toolchain help",
 			args: []string{"help", "toolchain"},
-			want: []string{"Usage:", "glade toolchain status [--json]", "--json", "Notes:", "GLADE_HOME", "XDG_DATA_HOME", "glade toolchain install --from path/to/glade"},
+			want: []string{"Usage:", "localforce toolchain status [--json]", "--json", "Notes:", "GLADE_HOME", "XDG_DATA_HOME", "localforce toolchain install --from path/to/glade"},
 		},
 		{
 			name: "init help",
 			args: []string{"init", "--help"},
-			want: []string{"Usage:", "glade init", "--force", "--namespace <name>", "--package-dir <path>"},
+			want: []string{"Usage:", "localforce init", "--force", "--namespace <name>", "--package-dir <path>"},
 		},
 		{
 			name: "playground help",
 			args: []string{"playground", "--help"},
-			want: []string{"Usage:", "glade playground", "--list-examples", "--example <id>", "--no-db", "--reset-on-start", "GLADE_SERVER_PUBLIC=1"},
+			want: []string{"Usage:", "localforce playground", "--list-examples", "--example <id>", "--no-db", "--reset-on-start", "GLADE_SERVER_PUBLIC=1"},
 		},
 		{
 			name: "server help",
 			args: []string{"help", "server"},
-			want: []string{"Usage:", "glade server", "--addr <host:port>", "GLADE_SERVER_PUBLIC=1"},
+			want: []string{"Usage:", "localforce server", "--addr <host:port>", "GLADE_SERVER_PUBLIC=1"},
 		},
 		{
 			name:    "org help",
 			args:    []string{"help", "org"},
-			want:    []string{"Usage:", "glade org create", "glade org list", "glade org status", "glade org auth", "glade org create refinement-local", "--db .glade/orgs/refinement-local.sqlite", "--addr 127.0.0.1:17911", "GLADE_SERVER_PUBLIC=1"},
-			notWant: []string{"glade org create refinement-local --project . --db .glade/orgs/refinement-local.sqlite --addr 127.0.0.1:17911"},
+			want:    []string{"Usage:", "localforce org create", "localforce org list", "localforce org status", "localforce org auth", "localforce org create refinement-local", "--db .glade/orgs/refinement-local.sqlite", "--addr 127.0.0.1:17911", "GLADE_SERVER_PUBLIC=1"},
+			notWant: []string{"localforce org create refinement-local --project . --db .glade/orgs/refinement-local.sqlite --addr 127.0.0.1:17911"},
 		},
 		{
 			name: "help test",
 			args: []string{"help", "test"},
-			want: []string{"Usage:", "glade test", "glade test serve", "clear-cache", "--no-cache", "--connect", "--daemon", "--ui"},
+			want: []string{"Usage:", "localforce test", "localforce test serve", "clear-cache", "--no-cache", "--connect", "--daemon", "--ui"},
 		},
 		{
 			name: "help tui",
 			args: []string{"help", "tui"},
-			want: []string{"Usage:", "glade tui [--project <root>] [--env <name>|--db <path>] [--view <project|tests|data|plugins>] [--target-org <alias>] [--object <Object>]", "--env <name>", "--target-org <alias>", "--object <Object>", "--no-ui", "glade tui --project . --view tests", "glade tui --project . --view data"},
+			want: []string{"Usage:", "localforce tui [--project <root>] [--env <name>|--db <path>] [--view <project|tests|data|plugins>] [--target-org <alias>] [--object <Object>]", "--env <name>", "--target-org <alias>", "--object <Object>", "--no-ui", "localforce tui --project . --view tests", "localforce tui --project . --view data"},
 		},
 		{
 			name: "help dev",
 			args: []string{"help", "dev"},
-			want: []string{"Usage:", "glade dev vf [--project <root>] [--port <port>|--addr <host:port>] [--ready-file <path>]", "glade dev lwc [--project <root>] [--db <path>] [--port <port>|--addr <host:port>] [--ready-file <path>]", "Preview features:", "Visualforce local rendering", "LWC local shell", "Subcommands:", "vf", "lwc"},
+			want: []string{"Usage:", "localforce dev vf [--project <root>] [--port <port>|--addr <host:port>] [--ready-file <path>]", "localforce dev lwc [--project <root>] [--db <path>] [--port <port>|--addr <host:port>] [--ready-file <path>]", "Preview features:", "Visualforce local rendering", "LWC local shell", "Subcommands:", "vf", "lwc"},
 		},
 		{
 			name: "help db",
 			args: []string{"help", "db"},
-			want: []string{"Usage:", "glade db --ui [--project <root>] [--env <name>|--db <path>]", "glade db import sf [--target-org <alias>] [--project <root>] [--env <name>|--db <path>]", "glade db import sf [--target-org <alias>] --list-objects", "glade db query [--project <root>] [--env <name>|--db <path>] --json [--limit <n>] [--query-all] <soql>", "glade db describe [--project <root>] [--env <name>|--db <path>] --json [ObjectName]", "--env <name>", "--db <path>", "--target-org <alias>", "--object <Object>", "--fields <list>", "--limit <n>", "--query-all", "--ui", "GLADE_SERVER_PUBLIC=1", "glade db inspect --project .", "glade db import sf --target-org devhub --project . --object Account", "glade db query --project . --json \"SELECT Id, Name FROM FileRow__c\""},
+			want: []string{"Usage:", "localforce db --ui [--project <root>] [--env <name>|--db <path>]", "localforce db import sf [--target-org <alias>] [--project <root>] [--env <name>|--db <path>]", "localforce db import sf [--target-org <alias>] --list-objects", "localforce db query [--project <root>] [--env <name>|--db <path>] --json [--limit <n>] [--query-all] <soql>", "localforce db describe [--project <root>] [--env <name>|--db <path>] --json [ObjectName]", "--env <name>", "--db <path>", "--target-org <alias>", "--object <Object>", "--fields <list>", "--limit <n>", "--query-all", "--ui", "GLADE_SERVER_PUBLIC=1", "localforce db inspect --project .", "localforce db import sf --target-org devhub --project . --object Account", "localforce db query --project . --json \"SELECT Id, Name FROM FileRow__c\""},
 		},
 		{
 			name: "help profile",
 			args: []string{"help", "profile"},
-			want: []string{"Usage:", "glade profile analyze <trace.json> [--json] [--format text|markdown|pprof]", "--format <mode>", "pprof"},
+			want: []string{"Usage:", "localforce profile analyze <trace.json> [--json] [--format text|markdown|pprof]", "--format <mode>", "pprof"},
 		},
 		{
 			name: "help package",
 			args: []string{"help", "package"},
-			want: []string{"Usage:", "glade package capture --target-org <alias>", "capture", "@glade/orgpackage", "glade package capture --target-org packaging"},
+			want: []string{"Usage:", "localforce package capture --target-org <alias>", "capture", "@glade/orgpackage", "localforce package capture --target-org packaging"},
 		},
 		{
 			name: "help exit codes",
@@ -2342,32 +2342,32 @@ func TestUsageErrorsMatchHelpSurface(t *testing.T) {
 		{
 			name: "parse",
 			args: []string{"parse"},
-			want: []string{"usage: glade parse <paths...> [--json] [--progress|--progress-json|--no-progress]"},
+			want: []string{"usage: localforce parse <paths...> [--json] [--progress|--progress-json|--no-progress]"},
 		},
 		{
 			name: "inspect",
 			args: []string{"inspect"},
-			want: []string{"usage: glade inspect symbols [--project <root>] [--kind <kind>] [--full-paths] [--json]"},
+			want: []string{"usage: localforce inspect symbols [--project <root>] [--kind <kind>] [--full-paths] [--json]"},
 		},
 		{
 			name: "schema",
 			args: []string{"schema"},
-			want: []string{"glade schema load [--project <root>] [--json] [--progress|--progress-json|--no-progress]", "--project-cache <root>"},
+			want: []string{"localforce schema load [--project <root>] [--json] [--progress|--progress-json|--no-progress]", "--project-cache <root>"},
 		},
 		{
 			name: "exec",
 			args: []string{"exec"},
-			want: []string{"usage: glade exec [--project <root>] [--db <path>] [--dry-run] [--json] [--trace <path>] [--debug-log <path>] [--limit-mode <mode>]"},
+			want: []string{"usage: localforce exec [--project <root>] [--db <path>] [--dry-run] [--json] [--trace <path>] [--debug-log <path>] [--limit-mode <mode>]"},
 		},
 		{
 			name: "profile",
 			args: []string{"profile", "analyze"},
-			want: []string{"usage: glade profile analyze <trace.json> [--json] [--format text|markdown|pprof]"},
+			want: []string{"usage: localforce profile analyze <trace.json> [--json] [--format text|markdown|pprof]"},
 		},
 		{
 			name: "package",
 			args: []string{"package"},
-			want: []string{"usage: glade package build|info|validate|diff|capture ..."},
+			want: []string{"usage: localforce package build|info|validate|diff|capture ..."},
 		},
 	}
 	for _, tt := range tests {
@@ -2395,21 +2395,21 @@ func TestRunTopLevelHelpIsWorkflowDoorway(t *testing.T) {
 	}
 	got := stdout.String()
 	for _, want := range []string{
-		"Glade — local Apex runtime",
+		"localforce — local Apex runtime",
 		"--help, -h",
 		"--version",
 		"--json, -j",
 		"--sibling-dependencies",
 		"Start here:",
-		"glade doctor",
-		"glade check",
-		"glade test changed --since origin/main",
-		"glade tui --project .",
+		"localforce doctor",
+		"localforce check",
+		"localforce test changed --since origin/main",
+		"localforce tui --project .",
 		"Workflows:",
 		"More:",
-		"glade help workflows",
-		"glade examples",
-		"glade support",
+		"localforce help workflows",
+		"localforce examples",
+		"localforce support",
 	} {
 		if !strings.Contains(got, want) {
 			t.Fatalf("top-level help missing %q:\n%s", want, got)
@@ -2429,27 +2429,27 @@ func TestRunDiscoveryCommands(t *testing.T) {
 		{
 			name: "examples",
 			args: []string{"examples"},
-			want: []string{"Built-in examples", "refinement-service", "Try:", "glade playground --example refinement-service --open"},
+			want: []string{"Built-in examples", "refinement-service", "Try:", "localforce playground --example refinement-service --open"},
 		},
 		{
 			name: "example show",
 			args: []string{"examples", "show", "refinement-service"},
-			want: []string{"refinement-service", "Refinement Service", "Try:", "glade playground --example refinement-service --open"},
+			want: []string{"refinement-service", "Refinement Service", "Try:", "localforce playground --example refinement-service --open"},
 		},
 		{
 			name: "explain",
 			args: []string{"explain", "GLADESEMA002"},
-			want: []string{"GLADESEMA002", "unknown type", "Try:", "glade schema load --project ."},
+			want: []string{"GLADESEMA002", "unknown type", "Try:", "localforce schema load --project ."},
 		},
 		{
 			name: "support",
 			args: []string{"support"},
-			want: []string{"Glade support", "Diagnostics", "glade doctor", "glade check --json"},
+			want: []string{"localforce support", "Diagnostics", "localforce doctor", "localforce check --json"},
 		},
 		{
 			name: "workflows help",
 			args: []string{"help", "workflows"},
-			want: []string{"Workflows", "Local check loop", "glade test changed --since origin/main", ".glade/logs/latest.apexlog"},
+			want: []string{"Workflows", "Local check loop", "localforce test changed --since origin/main", ".glade/logs/latest.apexlog"},
 		},
 	}
 	for _, tt := range tests {
@@ -2476,8 +2476,8 @@ func TestRunCompletionBash(t *testing.T) {
 	}
 	got := stdout.String()
 	for _, want := range []string{
-		"_glade_completion",
-		"complete -F _glade_completion glade",
+		"_localforce_completion",
+		"complete -F _localforce_completion localforce",
 		"version update doctor toolchain config init parse inspect schema refactor check exec",
 		"--project",
 		"--class",
@@ -2505,7 +2505,7 @@ func TestRunCompletionFish(t *testing.T) {
 	}
 	got := stdout.String()
 	for _, want := range []string{
-		"complete -c glade",
+		"complete -c localforce",
 		"-a 'test'",
 		"-l project",
 		"-l class",
@@ -2925,7 +2925,7 @@ func TestRunDevStatus(t *testing.T) {
 	}
 	got := stdout.String()
 	for _, want := range []string{
-		"Glade dev",
+		"localforce dev",
 		"Local feedback loop",
 		"Project       " + filepath.Base(root),
 		"Package dirs  1",
@@ -2934,7 +2934,7 @@ func TestRunDevStatus(t *testing.T) {
 		"Metadata      loaded",
 		"On change:",
 		"Next:",
-		"glade dev test --project " + root,
+		"localforce dev test --project " + root,
 	} {
 		if !strings.Contains(got, want) {
 			t.Fatalf("stdout missing %q:\n%s", want, got)
@@ -2982,7 +2982,7 @@ func TestRunDevWatchOnceUsesHumanOutput(t *testing.T) {
 		t.Fatalf("exit code = %d, want 0; stderr=%q stdout=%q", code, stderr.String(), stdout.String())
 	}
 	got := stdout.String()
-	for _, want := range []string{"Glade dev", "Watching project for Apex changes.", "On change:", "Press Ctrl-C to stop.", "1 passed", "Report: "} {
+	for _, want := range []string{"localforce dev", "Watching project for Apex changes.", "On change:", "Press Ctrl-C to stop.", "1 passed", "Report: "} {
 		if !strings.Contains(got, want) {
 			t.Fatalf("stdout missing %q:\n%s", want, got)
 		}
@@ -3020,7 +3020,7 @@ func TestRunReportCommands(t *testing.T) {
 	if got := showOut.String(); !strings.Contains(got, "1 passed") {
 		t.Fatalf("report show output = %q", got)
 	}
-	if got := showOut.String(); !strings.Contains(got, "Glade report") || !strings.Contains(got, "Artifacts:") || !strings.Contains(got, "glade report export latest") {
+	if got := showOut.String(); !strings.Contains(got, "localforce report") || !strings.Contains(got, "Artifacts:") || !strings.Contains(got, "localforce report export latest") {
 		t.Fatalf("report show output missing report shell:\n%s", got)
 	}
 
@@ -3355,7 +3355,7 @@ func TestRunPackageCaptureBridgeGuidesWhenPluginMissing(t *testing.T) {
 	if code == 0 {
 		t.Fatalf("expected missing plugin failure stdout=%q stderr=%q", stdout.String(), stderr.String())
 	}
-	if !strings.Contains(stderr.String(), "glade plugins install @glade/orgpackage") || !strings.Contains(stderr.String(), "glade orgpackage capture") {
+	if !strings.Contains(stderr.String(), "localforce plugins install @glade/orgpackage") || !strings.Contains(stderr.String(), "localforce orgpackage capture") {
 		t.Fatalf("stderr = %q", stderr.String())
 	}
 }
@@ -3774,7 +3774,7 @@ func TestInspectPerformanceMovedToPlugin(t *testing.T) {
 		t.Fatal("inspect performance unexpectedly succeeded without plugin")
 	}
 	if !strings.Contains(stderr.String(), "performance scans are provided by the performance plugin") ||
-		!strings.Contains(stderr.String(), "glade plugins install @glade/performance") {
+		!strings.Contains(stderr.String(), "localforce plugins install @glade/performance") {
 		t.Fatalf("stderr missing plugin guidance:\n%s", stderr.String())
 	}
 }
@@ -3810,7 +3810,7 @@ func TestRunSchemaLoad(t *testing.T) {
 		t.Fatalf("exit code = %d, want 0; stderr=%q", code, stderr.String())
 	}
 	got := stdout.String()
-	for _, want := range []string{"Glade schema load", "Loaded local metadata", "Objects   1", "Fields", "Next:", "glade check"} {
+	for _, want := range []string{"localforce schema load", "Loaded local metadata", "Objects   1", "Fields", "Next:", "localforce check"} {
 		if !strings.Contains(got, want) {
 			t.Fatalf("schema load output missing %q:\n%s", want, got)
 		}
@@ -3834,7 +3834,7 @@ func TestRunSchemaLoadCapsObjectList(t *testing.T) {
 	if strings.Contains(got, "Thing81__c") {
 		t.Fatalf("schema output included object past budget:\n%s", got)
 	}
-	if !strings.Contains(got, "... 2 more objects omitted. Use `glade schema load --project . --json` for complete output.") {
+	if !strings.Contains(got, "... 2 more objects omitted. Use `localforce schema load --project . --json` for complete output.") {
 		t.Fatalf("schema output missing omitted-count line:\n%s", got)
 	}
 }
@@ -4290,7 +4290,7 @@ func TestRunCheckUnknownType(t *testing.T) {
 		t.Fatalf("exit code = %d, want 1; stderr=%q stdout=%q", code, stderr.String(), stdout.String())
 	}
 	got := stdout.String()
-	for _, want := range []string{"Glade check", "diagnostic found", "GLADESEMA002", "Try:", "glade schema load --project ."} {
+	for _, want := range []string{"localforce check", "diagnostic found", "GLADESEMA002", "Try:", "localforce schema load --project ."} {
 		if !strings.Contains(got, want) {
 			t.Fatalf("check output missing %q:\n%s", want, got)
 		}
@@ -4399,7 +4399,7 @@ func TestRunDebugProfileText(t *testing.T) {
 		t.Fatalf("exit code = %d, want 0; stderr=%q stdout=%q", code, stderr.String(), stdout.String())
 	}
 	got := stdout.String()
-	for _, want := range []string{"Glade debug profile", "Events:", "Runtime:", "SOQL queries", "DML statements", "Hot events:", "Next:", "glade debug explain --log"} {
+	for _, want := range []string{"localforce debug profile", "Events:", "Runtime:", "SOQL queries", "DML statements", "Hot events:", "Next:", "localforce debug explain --log"} {
 		if !strings.Contains(got, want) {
 			t.Fatalf("profile stdout missing %q:\n%s", want, got)
 		}
@@ -4507,7 +4507,7 @@ func TestRunDebugEditorTextSummary(t *testing.T) {
 	if code != 0 {
 		t.Fatalf("exit code = %d, want 0; stderr=%q stdout=%q", code, stderr.String(), stdout.String())
 	}
-	for _, want := range []string{"Glade debug editor", "Entries:", "Folds:", "Links:", "Variables:", "Diagnostics:", "Next:"} {
+	for _, want := range []string{"localforce debug editor", "Entries:", "Folds:", "Links:", "Variables:", "Diagnostics:", "Next:"} {
 		if !strings.Contains(stdout.String(), want) {
 			t.Fatalf("editor text missing %q:\n%s", want, stdout.String())
 		}
@@ -5296,7 +5296,7 @@ func TestRunExec(t *testing.T) {
 		t.Fatalf("exit code = %d, want 0; stderr=%q", code, stderr.String())
 	}
 	got := stdout.String()
-	for _, want := range []string{"Glade exec", "Anonymous Apex executed", "USER_DEBUG x=2", "Limits:", "SOQL queries", "Log:", ".glade/logs/exec-", ".apexlog", "Next:", "glade debug profile --log"} {
+	for _, want := range []string{"localforce exec", "Anonymous Apex executed", "USER_DEBUG x=2", "Limits:", "SOQL queries", "Log:", ".glade/logs/exec-", ".apexlog", "Next:", "localforce debug profile --log"} {
 		if !strings.Contains(got, want) {
 			t.Fatalf("exec output missing %q:\n%s", want, got)
 		}
@@ -5904,7 +5904,7 @@ func TestRunExecDebugLogFile(t *testing.T) {
 			t.Fatalf("debug log missing %q; got:\n%s", want, text)
 		}
 	}
-	if !strings.Contains(stdout.String(), "Glade exec") || !strings.Contains(stdout.String(), "Log:") {
+	if !strings.Contains(stdout.String(), "localforce exec") || !strings.Contains(stdout.String(), "Log:") {
 		t.Fatalf("debug log file stdout should summarize artifact:\n%s", stdout.String())
 	}
 }
@@ -5934,7 +5934,7 @@ func TestRunExecDebugLogStdout(t *testing.T) {
 	if !strings.Contains(stdout.String(), "|EXECUTION_STARTED") || !strings.Contains(stdout.String(), "to stdout") {
 		t.Fatalf("expected debug log on stdout, got:\n%s", stdout.String())
 	}
-	if strings.Contains(stdout.String(), "Glade exec") {
+	if strings.Contains(stdout.String(), "localforce exec") {
 		t.Fatalf("--debug-log - should not append human summary:\n%s", stdout.String())
 	}
 }
@@ -5949,7 +5949,7 @@ func TestRunExecDebugLogRawMode(t *testing.T) {
 	if !strings.Contains(got, "|EXECUTION_STARTED") || !strings.Contains(got, "raw mode") {
 		t.Fatalf("expected raw debug log on stdout, got:\n%s", got)
 	}
-	if strings.Contains(got, "Glade exec") {
+	if strings.Contains(got, "localforce exec") {
 		t.Fatalf("raw mode should not append human summary:\n%s", got)
 	}
 }
@@ -5975,7 +5975,7 @@ func TestRunPlaygroundOnce(t *testing.T) {
 	if code != 0 {
 		t.Fatalf("exit code = %d, want 0; stderr=%q stdout=%q", code, stderr.String(), stdout.String())
 	}
-	if !strings.Contains(stdout.String(), "Prepared managed workspace") || strings.Contains(stdout.String(), "URL") || strings.Contains(stdout.String(), "Started local browser workbench") || strings.Contains(stdout.String(), "glade playground:") {
+	if !strings.Contains(stdout.String(), "Prepared managed workspace") || strings.Contains(stdout.String(), "URL") || strings.Contains(stdout.String(), "Started local browser workbench") || strings.Contains(stdout.String(), "localforce playground:") {
 		t.Fatalf("stdout = %q", stdout.String())
 	}
 }
@@ -6020,7 +6020,7 @@ func TestRunPlaygroundListExamples(t *testing.T) {
 			t.Fatalf("list output missing %q:\n%s", want, out)
 		}
 	}
-	if strings.Contains(out, "glade playground:") {
+	if strings.Contains(out, "localforce playground:") {
 		t.Fatalf("list-examples should not start the server:\n%s", out)
 	}
 }
@@ -6343,7 +6343,7 @@ func TestRunPlaygroundWizardPrintsCommand(t *testing.T) {
 		t.Fatalf("exit code = %d, want 0; stderr=%q stdout=%q", code, stderr.String(), stdout.String())
 	}
 	out := stdout.String()
-	for _, want := range []string{"GLADE_SERVER_PUBLIC=1", "glade playground", "--data-root", root, "--examples", "--example", "refinement-service", "--no-db", "--reset-on-start", "--public", "--open", "?example=refinement-service"} {
+	for _, want := range []string{"GLADE_SERVER_PUBLIC=1", "localforce playground", "--data-root", root, "--examples", "--example", "refinement-service", "--no-db", "--reset-on-start", "--public", "--open", "?example=refinement-service"} {
 		if !strings.Contains(out, want) {
 			t.Fatalf("wizard output missing %q:\n%s", want, out)
 		}
@@ -6447,7 +6447,7 @@ private class SampleTest {
 		t.Fatalf("test JSON suggestions = %#v", got["suggestions"])
 	}
 	for _, suggestion := range suggestions {
-		if suggestion == "glade test failed" {
+		if suggestion == "localforce test failed" {
 			t.Fatalf("test JSON suggested last-failed rerun after passing run: %#v", suggestions)
 		}
 	}
@@ -6553,7 +6553,7 @@ func TestRunDevTestProgressWritesToStderr(t *testing.T) {
 	if code != 0 {
 		t.Fatalf("exit code = %d, want 0; stderr=%q stdout=%q", code, stderr.String(), stdout.String())
 	}
-	if !strings.Contains(stdout.String(), "Glade test") {
+	if !strings.Contains(stdout.String(), "localforce test") {
 		t.Fatalf("stdout missing test summary:\n%s", stdout.String())
 	}
 	if !strings.Contains(stderr.String(), "test ·") {
@@ -7000,7 +7000,7 @@ func TestRunTestChangedAliasUsesHead(t *testing.T) {
 	if code != 0 {
 		t.Fatalf("exit code = %d, want 0; stderr=%q", code, stderr.String())
 	}
-	for _, want := range []string{"glade test changed", "--since <ref>", "--last-failed"} {
+	for _, want := range []string{"localforce test changed", "--since <ref>", "--last-failed"} {
 		if !strings.Contains(stdout.String(), want) {
 			t.Fatalf("help missing %q:\n%s", want, stdout.String())
 		}
@@ -7036,10 +7036,10 @@ func TestRunTestWizardPrintsDailyLoopCommands(t *testing.T) {
 		"Test wizard",
 		"daemon: stopped",
 		"cache:",
-		"glade test changed --project",
-		"glade test --project",
+		"localforce test changed --project",
+		"localforce test --project",
 		"--last-failed",
-		"glade test serve --project",
+		"localforce test serve --project",
 	} {
 		if !strings.Contains(stdout.String(), want) {
 			t.Fatalf("wizard missing %q:\n%s", want, stdout.String())
@@ -7097,7 +7097,7 @@ private class CacheHintTest {
 	}
 	for _, want := range []string{
 		"startup cache: fresh",
-		"one-shot cache: bypassed for parallel methods with more than one worker; the startup cache will not be read or written for this run. Use glade test serve --project " + root,
+		"one-shot cache: bypassed for parallel methods with more than one worker; the startup cache will not be read or written for this run. Use localforce test serve --project " + root,
 	} {
 		if !strings.Contains(stderr.String(), want) {
 			t.Fatalf("stderr missing %q:\n%s", want, stderr.String())
@@ -7417,7 +7417,7 @@ func TestRunDBRejectsDatabaseFromDifferentProjectSchema(t *testing.T) {
 		t.Fatalf("second inspect unexpectedly succeeded stdout=%q", stdout.String())
 	}
 	got := stderr.String()
-	for _, want := range []string{"database belongs to a different Glade project schema", filepath.ToSlash(dbPath), "glade db inspect --project"} {
+	for _, want := range []string{"database belongs to a different Glade project schema", filepath.ToSlash(dbPath), "localforce db inspect --project"} {
 		if !strings.Contains(got, want) {
 			t.Fatalf("stderr missing %q:\n%s", want, got)
 		}
@@ -7493,7 +7493,7 @@ func TestRunDBRejectsSchemaRefreshThatWouldDropRecords(t *testing.T) {
 		t.Fatalf("inspect unexpectedly refreshed destructive schema change; stdout=%q", stdout.String())
 	}
 	got := stderr.String()
-	for _, want := range []string{"schema refresh would drop local records", "Widget__c: 1", filepath.ToSlash(dbPath), "glade db export"} {
+	for _, want := range []string{"schema refresh would drop local records", "Widget__c: 1", filepath.ToSlash(dbPath), "localforce db export"} {
 		if !strings.Contains(got, want) {
 			t.Fatalf("stderr missing %q:\n%s", want, got)
 		}
@@ -7852,7 +7852,7 @@ func TestRunDBSeedWizardAndProgress(t *testing.T) {
 	if code != 0 {
 		t.Fatalf("wizard exit code = %d, want 0; stderr=%q stdout=%q", code, stderr.String(), stdout.String())
 	}
-	for _, want := range []string{"glade db seed", "--db", dbPath, "--project", dir, fixturePath, "--progress"} {
+	for _, want := range []string{"localforce db seed", "--db", dbPath, "--project", dir, fixturePath, "--progress"} {
 		if !strings.Contains(stdout.String(), want) {
 			t.Fatalf("wizard output missing %q:\n%s", want, stdout.String())
 		}

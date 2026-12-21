@@ -631,7 +631,7 @@ export function buildDevServerBinary(t) {
   const dir = fs.mkdtempSync(path.join(os.tmpdir(), "glade-browser-binary-"));
   const binary = path.join(dir, process.platform === "win32" ? "glade.exe" : "glade");
   try {
-    const build = spawnSync("go", ["build", "-o", binary, "./cmd/glade"], {
+    const build = spawnSync("go", ["build", "-o", binary, "./cmd/localforce"], {
       cwd: repoRoot,
       encoding: "utf8",
     });

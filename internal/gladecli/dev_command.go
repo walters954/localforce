@@ -61,11 +61,11 @@ func printDevHelp(w io.Writer) {
 Use the human-focused local development cockpit.
 
 Usage:
-  glade dev [--project <root>]
-  glade dev test [--project <root>] [--class <pattern>|--test <pattern>|--changed|--failed] [--out <runs-dir>]
-  glade dev watch [--project <root>] [--out <runs-dir>]
-  glade dev vf [--project <root>] [--port <port>|--addr <host:port>] [--ready-file <path>]
-  glade dev lwc [--project <root>] [--db <path>] [--port <port>|--addr <host:port>] [--ready-file <path>]
+  localforce dev [--project <root>]
+  localforce dev test [--project <root>] [--class <pattern>|--test <pattern>|--changed|--failed] [--out <runs-dir>]
+  localforce dev watch [--project <root>] [--out <runs-dir>]
+  localforce dev vf [--project <root>] [--port <port>|--addr <host:port>] [--ready-file <path>]
+  localforce dev lwc [--project <root>] [--db <path>] [--port <port>|--addr <host:port>] [--ready-file <path>]
 
 Test selectors:
   --class and --test use case-insensitive substring matching on the full Class.method test name;
@@ -113,7 +113,7 @@ func runDevStatus(args []string, w io.Writer) error {
 			break
 		}
 	}
-	fmt.Fprintln(w, "Glade dev")
+	fmt.Fprintln(w, "localforce dev")
 	fmt.Fprintln(w)
 	fmt.Fprintln(w, "Local feedback loop")
 	fmt.Fprintln(w)
@@ -128,8 +128,8 @@ func runDevStatus(args []string, w io.Writer) error {
 	fmt.Fprint(w, "  rerun last failures\n")
 	fmt.Fprint(w, "  write artifacts to .glade/runs\n")
 	fmt.Fprint(w, "\nNext:\n")
-	fmt.Fprintf(w, "  glade dev test --project %s\n", shellPathArg(root))
-	fmt.Fprintf(w, "  glade dev watch --project %s\n", shellPathArg(root))
+	fmt.Fprintf(w, "  localforce dev test --project %s\n", shellPathArg(root))
+	fmt.Fprintf(w, "  localforce dev watch --project %s\n", shellPathArg(root))
 	return nil
 }
 
@@ -406,7 +406,7 @@ func runDevWatch(ctx context.Context, root, outRoot string, once bool, opts apex
 	if err != nil {
 		return testreport.Run{}, err
 	}
-	fmt.Fprintln(w, "Glade dev")
+	fmt.Fprintln(w, "localforce dev")
 	fmt.Fprintln(w)
 	fmt.Fprintln(w, "Watching project for Apex changes.")
 	fmt.Fprintln(w)
@@ -442,7 +442,7 @@ func watchDisplayRoot(root string) string {
 
 func runReport(ctx context.Context, args []string, w io.Writer, progressW io.Writer) error {
 	if len(args) == 0 || isHelpArg(args[0]) {
-		return flagparse.UsageError("usage: glade report assess|cruft|refactor-proof|list|show latest|export latest|clean")
+		return flagparse.UsageError("usage: localforce report assess|cruft|refactor-proof|list|show latest|export latest|clean")
 	}
 	switch args[0] {
 	case "assess", "cruft", "refactor-proof":
@@ -455,7 +455,7 @@ func runReport(ctx context.Context, args []string, w io.Writer, progressW io.Wri
 		return runReportList(runsDir, w)
 	case "show":
 		if len(args) < 2 || args[1] != "latest" {
-			return flagparse.UsageError("usage: glade report show latest [--runs-dir <path>] [--json]")
+			return flagparse.UsageError("usage: localforce report show latest [--runs-dir <path>] [--json]")
 		}
 		runsDir, jsonOut, err := parseReportShowArgs(args[2:], w)
 		if err != nil {
@@ -464,7 +464,7 @@ func runReport(ctx context.Context, args []string, w io.Writer, progressW io.Wri
 		return runReportShowLatest(runsDir, jsonOut, w)
 	case "github":
 		if len(args) < 2 || args[1] != "latest" {
-			return flagparse.UsageError("usage: glade report github latest [--runs-dir <path>]")
+			return flagparse.UsageError("usage: localforce report github latest [--runs-dir <path>]")
 		}
 		runsDir, err := parseReportRunsDirArgs(args[2:], w)
 		if err != nil {
@@ -473,7 +473,7 @@ func runReport(ctx context.Context, args []string, w io.Writer, progressW io.Wri
 		return runReportGitHubLatest(runsDir, w)
 	case "export":
 		if len(args) < 2 || args[1] != "latest" {
-			return flagparse.UsageError("usage: glade report export latest --output <path> [--format zip|html] [--runs-dir <path>]")
+			return flagparse.UsageError("usage: localforce report export latest --output <path> [--format zip|html] [--runs-dir <path>]")
 		}
 		runsDir, output, format, err := parseReportExportArgs(args[2:], w)
 		if err != nil {
@@ -655,7 +655,7 @@ func runReportShowLatest(runsDir string, jsonOut bool, w io.Writer) error {
 	if !summary.OK() || summary.Unsupported > 0 {
 		status = "failed"
 	}
-	fmt.Fprintln(w, "Glade report")
+	fmt.Fprintln(w, "localforce report")
 	fmt.Fprintln(w)
 	fmt.Fprintf(w, "Run:     %s\n", filepath.ToSlash(latest.RunDir))
 	fmt.Fprintf(w, "Status:  %s\n", status)
@@ -674,7 +674,7 @@ func runReportShowLatest(runsDir string, jsonOut bool, w io.Writer) error {
 	}
 	fmt.Fprintln(w)
 	fmt.Fprintln(w, "Open:")
-	fmt.Fprintln(w, "  glade report export latest --format html --output glade-report.html")
+	fmt.Fprintln(w, "  localforce report export latest --format html --output glade-report.html")
 	return nil
 }
 
@@ -878,12 +878,12 @@ var savedConsoleProblem = regexp.MustCompile(`(?m)^\r?\n  ([^ \t\r\n]+)\r?\n  `)
 // introduces Artifacts. Only one blank line separates its Report and Next.
 const savedApexFrame = `(?:(?:Class|Trigger)\.[^:\r\n]+|AnonymousBlock)(?:: line [0-9]+, column [0-9]+)?|External entry point|\(System Code\)`
 
-var savedConsoleHeader = regexp.MustCompile(`^Glade test\r?\n\r?\n[0-9]+ selected, [0-9]+ passed, [0-9]+ failed\r?\n`)
+var savedConsoleHeader = regexp.MustCompile(`^(?:localforce|Glade) test\r?\n\r?\n[0-9]+ selected, [0-9]+ passed, [0-9]+ failed\r?\n`)
 
 var savedConsoleFooter = regexp.MustCompile(
 	`(?:\r?\n(?:\r?\n  (?:` + savedApexFrame + `))+(?:\r?\n\r?\n  [^\r\n]+:[0-9]+)?)?(?:\r?\n)*` +
 		`(?:(?:\r?\n){3}Artifacts:\r?\n  Report  ([^\r\n]+)\r?\nReport: ([^\r\n]+))?` +
-		`(\r?\n\r?\nNext:)(?:\r?\n  glade test (?:--watch|failed))+\r?\n?$`)
+		`(\r?\n\r?\nNext:)(?:\r?\n  (?:localforce|glade) test (?:--watch|failed))+\r?\n?$`)
 
 func recoverMarkdownReport(data []byte) []byte {
 	problem := savedConsoleProblem.FindSubmatchIndex(data)

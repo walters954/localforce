@@ -38,7 +38,7 @@ func (a App) View() string {
 	if a.TargetOrg != "" {
 		meta = append(meta, styles.meta.Render("org="+a.TargetOrg))
 	}
-	fmt.Fprintf(&b, "%s  %s\n", styles.header.Render("Glade TUI"), strings.Join(meta, "  "))
+	fmt.Fprintf(&b, "%s  %s\n", styles.header.Render("localforce TUI"), strings.Join(meta, "  "))
 	b.WriteString(a.renderTabs(styles))
 	b.WriteString("\n\n")
 	b.WriteString(styles.section.Render("Actions"))
@@ -96,7 +96,7 @@ func (a App) renderRunning(styles viewStyles) string {
 	if a.RunningAction == nil {
 		return ""
 	}
-	command := formatCommand(append([]string{"glade"}, a.RunningArgs...))
+	command := formatCommand(append([]string{"localforce"}, a.RunningArgs...))
 	lines := []string{
 		"\n" + styles.section.Render("Running"),
 		"  " + styles.progress.Render(command),
@@ -112,7 +112,7 @@ func (a App) renderSelected(styles viewStyles) string {
 	ctx := a.actionContext()
 	lines := []string{
 		"\n" + styles.section.Render("Selected"),
-		"Command: " + styles.dim.Render(formatCommand(append([]string{"glade"}, action.Args(ctx)...))),
+		"Command: " + styles.dim.Render(formatCommand(append([]string{"localforce"}, action.Args(ctx)...))),
 	}
 	for _, detail := range action.DetailLines(ctx) {
 		if strings.TrimSpace(detail.Value) == "" {
@@ -145,7 +145,7 @@ func (a App) renderLastResult(styles viewStyles) string {
 	if a.LastResult == nil {
 		return ""
 	}
-	command := formatCommand(append([]string{"glade"}, a.LastResult.Args...))
+	command := formatCommand(append([]string{"localforce"}, a.LastResult.Args...))
 	result := "ok"
 	resultStyle := styles.success
 	if a.LastResult.ExitCode != 0 {

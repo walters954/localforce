@@ -25,7 +25,7 @@ func execCount(root, object string) error {
 	return runExec(context.Background(), []string{"--project", root, "--json", "Integer n = [SELECT COUNT() FROM " + object + "];"}, io.Discard)
 }
 
-// glade exec builds the same standard org spread as glade test, so platform
+// localforce exec builds the same standard org spread as localforce test, so platform
 // objects that every edition carries are not "not supported" in anonymous Apex.
 func TestRunExecProjectOrgHasStandardSpread(t *testing.T) {
 	root := execStandardOrgProject(t, "")

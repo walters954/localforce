@@ -52,7 +52,7 @@ func TestDMLFieldAccessTestResultNativeConformance(t *testing.T) {
 	// Keep the CLI command's raw run alongside its JSON output.
 	run, err := runTest(context.Background(), args, &stdout, &stderr)
 	if err != nil {
-		t.Fatalf("glade test --json: %v; stderr=%q stdout=%q", err, stderr.String(), stdout.String())
+		t.Fatalf("localforce test --json: %v; stderr=%q stdout=%q", err, stderr.String(), stdout.String())
 	}
 	var got struct {
 		Tests []testreport.Case `json:"tests"`

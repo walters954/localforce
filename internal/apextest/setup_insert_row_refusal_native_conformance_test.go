@@ -110,7 +110,7 @@ func TestSetupInsertRowRefusalNativeConformance(t *testing.T) {
 		}
 		// NATIVE partial list insert with setup rows setup_insert_row_refusal/org.tsv:<line> <route> <api>
 		if route == "anonymous" {
-			// internal/gladecli runs the anonymous rows through glade exec.
+			// internal/gladecli runs the anonymous rows through localforce exec.
 			continue
 		}
 		t.Run(id+"/"+api, func(t *testing.T) {

@@ -13,7 +13,7 @@ import (
 // the recalculation the next transaction observes.
 // testdata/conformance/criteria_sharing/grant_observations.tsv named-control rows 62.0 and 67.0.
 //
-// The anonymous checkpoint rows replay through glade exec against a persistent
+// The anonymous checkpoint rows replay through localforce exec against a persistent
 // database in internal/gladecli/criteria_sharing_native_test.go.
 func TestCriteriaSharingNamedTestNeverGrantsNative(t *testing.T) {
 	const base = "testdata/conformance"

@@ -151,7 +151,7 @@ func (idx RegistryIndex) NotFoundErrorForRef(ref PluginRef, goos, goarch string)
 	if len(platforms) > 0 {
 		return fmt.Errorf("plugin %q has no asset for %s/%s; available platforms: %s", ref.Name, goos, goarch, strings.Join(platforms, ", "))
 	}
-	return fmt.Errorf("plugin %q was not found in registry; run `glade plugins search %s`", ref.Name, ref.ManifestName())
+	return fmt.Errorf("plugin %q was not found in registry; run `localforce plugins search %s`", ref.Name, ref.ManifestName())
 }
 
 func (s Store) InstallFromRegistry(ctx context.Context, name string) (InstalledPlugin, error) {

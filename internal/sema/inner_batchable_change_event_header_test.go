@@ -43,7 +43,7 @@ func TestInnerBatchableChangeEventHeaderNativeConformance(t *testing.T) {
 			case "anonymous":
 				source := readInnerBatchableFixture(t, filepath.Join(dir, "anon", name+".apex"))
 				if declaration, body, ok := strings.Cut(source, "\nSystem.debug"); ok && strings.HasPrefix(declaration, "public class ") {
-					// glade exec moves an anonymous class declaration into a
+					// localforce exec moves an anonymous class declaration into a
 					// transient file and checks it as an inner type.
 					root := t.TempDir()
 					path := filepath.Join(root, "GladeAnonymous0.cls")

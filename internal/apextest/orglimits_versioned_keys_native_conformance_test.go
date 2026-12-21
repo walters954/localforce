@@ -35,9 +35,9 @@ func TestOrgLimitsVersionedKeysNativeConformance(t *testing.T) {
 		t.Fatalf("incomplete native matrix: %d", len(rows)-1)
 	}
 	binary := filepath.Join(t.TempDir(), "glade")
-	cmd := exec.Command("go", "build", "-o", binary, "../../cmd/glade")
+	cmd := exec.Command("go", "build", "-o", binary, "../../cmd/localforce")
 	if out, err := cmd.CombinedOutput(); err != nil {
-		t.Fatalf("build glade: %v: %s", err, out)
+		t.Fatalf("build localforce: %v: %s", err, out)
 	}
 	projected := 0
 	for _, line := range rows[1:] {
@@ -134,7 +134,7 @@ func TestOrgLimitsVersionedKeysNativeConformance(t *testing.T) {
 					t.Fatalf("expected exec to exit with code 1, got %v", err)
 				}
 				wantMessage := want.Type + ": " + want.Exception
-				if got, wantLine := stderr.String(), "glade: "+wantMessage+"\n"; got != wantLine {
+				if got, wantLine := stderr.String(), "localforce: "+wantMessage+"\n"; got != wantLine {
 					t.Errorf("stderr = %q, want %q", got, wantLine)
 				}
 				var envelope struct {

@@ -9,7 +9,7 @@ From the repository root, run the following commands. The generator creates an i
 ```sh
 probe=internal/apextest/testdata/approval_lookup
 out=$(mktemp -d)
-go build -o "$out/glade" ./cmd/glade
+go build -o "$out/glade" ./cmd/localforce
 python3 -B "$probe/project.py" "$out/projects"
 python3 -B "$probe/observe.py" "$out/glade" "$out/projects"
 ```

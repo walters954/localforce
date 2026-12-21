@@ -104,15 +104,15 @@ func TestConnectApiNativeConformance(t *testing.T) {
 				case "row":
 					_, outcome, found := strings.Cut(message, "ROW|")
 					if !found || strings.TrimSpace(outcome) != row.Native {
-						t.Errorf("%s %s (%s)\n native: %s\n  glade: %s %s", api, row.ID, row.Origin, row.Native, c.Status, message)
+						t.Errorf("%s %s (%s)\n native: %s\n  localforce: %s %s", api, row.ID, row.Origin, row.Native, c.Status, message)
 					}
 				case "assert":
 					if c.Status != testreport.StatusFail || !strings.Contains(message, "Assertion Failed: "+row.Native) || strings.Contains(message, "ROW|") {
-						t.Errorf("%s %s (%s)\n native: AssertException %s\n  glade: %s %s", api, row.ID, row.Origin, row.Native, c.Status, message)
+						t.Errorf("%s %s (%s)\n native: AssertException %s\n  localforce: %s %s", api, row.ID, row.Origin, row.Native, c.Status, message)
 					}
 				case "compile":
 					if c.Status != testreport.StatusCompileError {
-						t.Errorf("%s %s (%s)\n native: compile error %s\n  glade: %s %s", api, row.ID, row.Origin, row.Native, c.Status, message)
+						t.Errorf("%s %s (%s)\n native: compile error %s\n  localforce: %s %s", api, row.ID, row.Origin, row.Native, c.Status, message)
 					} else if strings.HasPrefix(row.Native, "Method not added until version ") && strings.HasSuffix(row.Native, ".<init>()") {
 						exclusion := exclusions[class]
 						if exclusion.Message != row.Native && !slices.ContainsFunc(exclusion.Problems, func(problem testreport.CompileProblem) bool {

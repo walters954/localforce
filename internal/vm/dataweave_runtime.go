@@ -125,7 +125,7 @@ func (vm *VM) executeDataWeaveSource(receiver, inputs Value) (Value, error) {
 	}
 	runtime, err := gladehome.DataWeaveRuntime()
 	if err != nil {
-		message := "DataWeave toolchain could not be verified. Run glade toolchain status dataweave for details"
+		message := "DataWeave toolchain could not be verified. Run localforce toolchain status dataweave for details"
 		if errors.Is(err, gladehome.ErrDataWeaveToolchainMissing) {
 			message = gladehome.ErrDataWeaveToolchainMissing.Error()
 		}
@@ -195,8 +195,8 @@ func dataWeaveExecutionError(err error) error {
 	default:
 		return err
 	}
-	return dataWeaveToolchainError(message+". Run glade toolchain status dataweave for details. "+
-		"To reinstall, run glade toolchain install dataweave", err)
+	return dataWeaveToolchainError(message+". Run localforce toolchain status dataweave for details. "+
+		"To reinstall, run localforce toolchain install dataweave", err)
 }
 
 func dataWeaveToolchainError(message string, cause error) error {

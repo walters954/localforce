@@ -197,7 +197,7 @@ func runServerForOrg(ctx context.Context, args []string, w io.Writer, progressW 
 	renderer.Render(cliui.Event{Kind: cliui.EventPhaseEnd, Phase: "server", Label: "Starting listener", Current: 3, Total: 3})
 	renderer.Finish(cliui.Result{OK: true, Label: "server ready"})
 	url := server.URL(actualAddr)
-	fmt.Fprintln(w, "Glade server")
+	fmt.Fprintln(w, "localforce server")
 	fmt.Fprintln(w)
 	fmt.Fprintln(w, "Local Salesforce-shaped REST API started")
 	fmt.Fprintln(w)
@@ -503,7 +503,7 @@ func runPlayground(ctx context.Context, args []string, w io.Writer, progressW io
 		}
 	}
 	if once {
-		fmt.Fprintln(w, "Glade playground")
+		fmt.Fprintln(w, "localforce playground")
 		fmt.Fprintln(w)
 		if exampleID != "" {
 			fmt.Fprintln(w, "Prepared demo project")
@@ -555,7 +555,7 @@ func runPlayground(ctx context.Context, args []string, w io.Writer, progressW io
 	}
 	defer owner.close()
 	url := playgroundURL(actualAddr, exampleID)
-	fmt.Fprintln(w, "Glade playground")
+	fmt.Fprintln(w, "localforce playground")
 	fmt.Fprintln(w)
 	fmt.Fprintln(w, "Started local browser workbench")
 	fmt.Fprintln(w)
@@ -692,7 +692,7 @@ type playgroundWizardOptions struct {
 }
 
 func writePlaygroundWizard(w io.Writer, opts playgroundWizardOptions) error {
-	args := []string{"glade", "playground"}
+	args := []string{"localforce", "playground"}
 	if opts.public {
 		args = append(args, "--public")
 	} else if opts.addrProvided {
@@ -795,7 +795,7 @@ func writePlaygroundExamplesList(w io.Writer, refs []playground.ProjectReference
 }
 
 func runExamples(args []string, w io.Writer) error {
-	parsed, err := flagparse.New("glade examples").
+	parsed, err := flagparse.New("localforce examples").
 		String("tag", "").
 		Bool("json", "j").
 		AllowPositionals(true).
@@ -812,22 +812,22 @@ func runExamples(args []string, w io.Writer) error {
 	switch args[0] {
 	case "show":
 		if len(args) != 2 {
-			return flagparse.UsageError("usage: glade examples show <id>")
+			return flagparse.UsageError("usage: localforce examples show <id>")
 		}
 		return writeExampleShow(w, args[1])
 	case "run":
 		if len(args) != 2 {
-			return flagparse.UsageError("usage: glade examples run <id>")
+			return flagparse.UsageError("usage: localforce examples run <id>")
 		}
 		if !playgroundExampleExists(args[1]) {
 			return fmt.Errorf("unknown example %q", args[1])
 		}
 		fmt.Fprintln(w, "Example run")
 		fmt.Fprintln(w)
-		fmt.Fprintf(w, "Run:\n  glade playground --example %s --open\n", args[1])
+		fmt.Fprintf(w, "Run:\n  localforce playground --example %s --open\n", args[1])
 		return nil
 	default:
-		return flagparse.UsageError("usage: glade examples [--tag <tag>] | glade examples show <id> | glade examples run <id>")
+		return flagparse.UsageError("usage: localforce examples [--tag <tag>] | localforce examples show <id> | localforce examples run <id>")
 	}
 }
 
@@ -843,8 +843,8 @@ func writeExamplesList(w io.Writer, tag string) error {
 	}
 	fmt.Fprintln(w)
 	fmt.Fprintln(w, "Try:")
-	fmt.Fprintln(w, "  glade playground --example refinement-service --open")
-	fmt.Fprintln(w, "  glade examples show refinement-service")
+	fmt.Fprintln(w, "  localforce playground --example refinement-service --open")
+	fmt.Fprintln(w, "  localforce examples show refinement-service")
 	return nil
 }
 
@@ -862,8 +862,8 @@ func writeExampleShow(w io.Writer, id string) error {
 		fmt.Fprintf(w, "Tags:  %s\n", strings.Join(example.Tags, ", "))
 		fmt.Fprintln(w)
 		fmt.Fprintln(w, "Try:")
-		fmt.Fprintf(w, "  glade playground --example %s --open\n", example.ID)
-		fmt.Fprintf(w, "  glade examples run %s\n", example.ID)
+		fmt.Fprintf(w, "  localforce playground --example %s --open\n", example.ID)
+		fmt.Fprintf(w, "  localforce examples run %s\n", example.ID)
 		return nil
 	}
 	return fmt.Errorf("unknown example %q", id)

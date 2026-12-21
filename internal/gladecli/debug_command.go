@@ -26,7 +26,7 @@ func runDebug(ctx context.Context, args []string, w io.Writer, progressW io.Writ
 		return canceled
 	}
 	if len(args) == 0 {
-		return flagparse.UsageError("usage: glade debug parse|profile|explain|editor|repro|replay --log <path> [--json]")
+		return flagparse.UsageError("usage: localforce debug parse|profile|explain|editor|repro|replay --log <path> [--json]")
 	}
 
 	// No operand can precede the subcommand, so a JSON option written there
@@ -58,7 +58,7 @@ func runDebug(ctx context.Context, args []string, w io.Writer, progressW io.Writ
 	case "replay":
 		return runDebugReplay(ctx, subcommandArgs, w, renderer)
 	default:
-		return flagparse.UsageError("usage: glade debug parse|profile|explain|editor|repro|replay --log <path> [--json]")
+		return flagparse.UsageError("usage: localforce debug parse|profile|explain|editor|repro|replay --log <path> [--json]")
 	}
 }
 
@@ -167,7 +167,7 @@ func runDebugProfile(ctx context.Context, args []string, w io.Writer, renderer c
 			Summary:  map[string]any{"events": report.Events, "limits": report.Limits},
 			Data:     report,
 			Suggestions: []string{
-				"glade debug explain --log " + logPath + " --project .",
+				"localforce debug explain --log " + logPath + " --project .",
 			},
 		})
 	}
@@ -257,7 +257,7 @@ func runDebugEditor(ctx context.Context, args []string, w io.Writer, renderer cl
 	if jsonOut {
 		return writeIndentedJSON(w, analysis)
 	}
-	_, err = fmt.Fprintf(w, "Glade debug editor\nLog: %s\nEntries: %d\nFolds: %d\nLinks: %d\nVariables: %d\nDiagnostics: %d\nNext:\n  Open this file in VS Code with language Apex Log.\n",
+	_, err = fmt.Fprintf(w, "localforce debug editor\nLog: %s\nEntries: %d\nFolds: %d\nLinks: %d\nVariables: %d\nDiagnostics: %d\nNext:\n  Open this file in VS Code with language Apex Log.\n",
 		logPath,
 		len(analysis.Entries),
 		len(analysis.Folds),

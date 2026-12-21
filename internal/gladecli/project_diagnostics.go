@@ -146,7 +146,7 @@ func withDataWeaveToolchainWarning(result sema.Result, p project.Project) sema.R
 		Severity: diagnostic.Warning,
 		Code:     "GLADEDATAWEAVE002",
 		File:     file,
-		Message:  "This project contains DataWeave scripts and the optional DataWeave toolchain is unavailable. To run them, use glade toolchain install dataweave. See glade toolchain status dataweave for details.",
+		Message:  "This project contains DataWeave scripts and the optional DataWeave toolchain is unavailable. To run them, use localforce toolchain install dataweave. See localforce toolchain status dataweave for details.",
 	})
 	result.Summary.Diagnostics++
 	return result

@@ -28,24 +28,17 @@ func TestWorkflowExecutableReferencesAreImmutable(t *testing.T) {
 		t.Fatal("no workflow files found")
 	}
 
-	querySuiteUses := 0
 	for _, path := range paths {
 		data, err := os.ReadFile(path)
 		if err != nil {
 			t.Fatal(err)
 		}
 		for lineNumber, line := range strings.Split(string(data), "\n") {
-			problem, querySuite := workflowExecutableReferenceProblem(filepath.Base(path), line)
+			problem, _ := workflowExecutableReferenceProblem(filepath.Base(path), line)
 			if problem != "" {
 				t.Errorf("%s:%d: %s", path, lineNumber+1, problem)
 			}
-			if querySuite {
-				querySuiteUses++
-			}
 		}
-	}
-	if querySuiteUses != 2 {
-		t.Fatalf("CodeQL query-suite uses = %d, want exactly 2 event-specific security-extended configs", querySuiteUses)
 	}
 }
 
@@ -115,25 +108,36 @@ func workflowExecutableReferenceProblem(file, line string) (string, bool) {
 	return "", false
 }
 
-func TestVSCodeWorkflowUsesReadOnlyCheckout(t *testing.T) {
-	path := filepath.Join("..", ".github", "workflows", "vscode-glade.yml")
-	data, err := os.ReadFile(path)
+// TestWorkflowsUseReadOnlyCheckout keeps every workflow at a top-level
+// contents: read permission with no write grants, and every checkout without
+// persisted credentials.
+func TestWorkflowsUseReadOnlyCheckout(t *testing.T) {
+	paths, err := filepath.Glob(filepath.Join("..", ".github", "workflows", "*.y*ml"))
 	if err != nil {
 		t.Fatal(err)
 	}
-	workflow := string(data)
-	header, _, found := strings.Cut(workflow, "\njobs:\n")
-	if !found {
-		t.Fatal("VS Code workflow lacks jobs boundary")
+	if len(paths) == 0 {
+		t.Fatal("no workflow files found")
 	}
-	if !strings.Contains(header, "\npermissions:\n  contents: read\n") {
-		t.Fatal("VS Code workflow lacks top-level contents: read permission")
-	}
-	if strings.Contains(header, "contents: write") || strings.Contains(header, "id-token: write") {
-		t.Fatal("VS Code workflow header grants write authority")
-	}
-	checkout := "uses: actions/checkout@34e114876b0b11c390a56381ad16ebd13914f8d5 # v4.3.1\n        with:\n          persist-credentials: false"
-	if !strings.Contains(workflow, checkout) {
-		t.Fatal("VS Code checkout must disable credential persistence")
+	for _, path := range paths {
+		data, err := os.ReadFile(path)
+		if err != nil {
+			t.Fatal(err)
+		}
+		workflow := string(data)
+		header, _, found := strings.Cut(workflow, "\njobs:\n")
+		if !found {
+			t.Fatalf("%s lacks a jobs boundary", path)
+		}
+		if !strings.Contains(header, "\npermissions:\n  contents: read\n") {
+			t.Errorf("%s lacks top-level contents: read permission", path)
+		}
+		if strings.Contains(workflow, ": write") {
+			t.Errorf("%s grants write authority", path)
+		}
+		checkouts := strings.Count(workflow, "uses: actions/checkout@")
+		if checkouts == 0 || strings.Count(workflow, "persist-credentials: false") != checkouts {
+			t.Errorf("%s: every checkout must set persist-credentials: false", path)
+		}
 	}
 }

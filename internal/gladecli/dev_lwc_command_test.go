@@ -48,7 +48,7 @@ func TestRunDevLWCHelpUsesLWCHelp(t *testing.T) {
 	for _, want := range []string{
 		"Start a local LWC preview development shell",
 		"Preview feature:",
-		"glade dev lwc [--project <root>] [--db <path>] [--context <name>] [--open]",
+		"localforce dev lwc [--project <root>] [--db <path>] [--context <name>] [--open]",
 		"--db .glade/envs/lwc-preview.sqlite",
 		"--target component|record-page|app-page|home-page|tab|url-addressable|record-action|global-action|utility-bar|flow-screen|flow-action",
 		"--action Update_Status",

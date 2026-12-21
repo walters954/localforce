@@ -246,7 +246,7 @@ func TestRunTestRejectsMissingExactMethodSelectorConsole(t *testing.T) {
 		t.Fatalf("exit=%d stdout=%s stderr=%s", code, stdout.String(), stderr.String())
 	}
 	for _, want := range []string{
-		"Glade test",
+		"localforce test",
 		"no test method matched",
 		`--class "AccountServiceTest" --method "noSuch"`,
 	} {

@@ -8,7 +8,7 @@ import (
 )
 
 func TestWriteJSON(t *testing.T) {
-	report := NewReport("glade report assess --project .", ProjectSummary{Root: ".", ApexClasses: 1})
+	report := NewReport("localforce report assess --project .", ProjectSummary{Root: ".", ApexClasses: 1})
 	var buf bytes.Buffer
 	if err := WriteJSON(&buf, report); err != nil {
 		t.Fatalf("WriteJSON: %v", err)
@@ -26,7 +26,7 @@ func TestWriteJSON(t *testing.T) {
 }
 
 func TestWriteMarkdownIncludesEvidence(t *testing.T) {
-	report := NewReport("glade report cruft --project .", ProjectSummary{Root: ".", ApexClasses: 1})
+	report := NewReport("localforce report cruft --project .", ProjectSummary{Root: ".", ApexClasses: 1})
 	report.Findings = []Finding{{
 		ID:             "ENT-CRUFT-001",
 		Category:       CategoryCruft,
@@ -50,7 +50,7 @@ func TestWriteMarkdownIncludesEvidence(t *testing.T) {
 }
 
 func TestWriteMarkdownIncludesTraceSummary(t *testing.T) {
-	report := NewReport("glade report refactor-proof --project .", ProjectSummary{Root: "."})
+	report := NewReport("localforce report refactor-proof --project .", ProjectSummary{Root: "."})
 	report.Trace = &TraceSummary{Events: 3, SOQLStatements: 1, DMLOperations: 1, AsyncEvents: 1, Callouts: 0}
 	var buf bytes.Buffer
 	if err := WriteMarkdown(&buf, report); err != nil {
@@ -62,7 +62,7 @@ func TestWriteMarkdownIncludesTraceSummary(t *testing.T) {
 }
 
 func TestWriteHTMLEscapesFindingText(t *testing.T) {
-	report := NewReport("glade report assess --project .", ProjectSummary{Root: "."})
+	report := NewReport("localforce report assess --project .", ProjectSummary{Root: "."})
 	report.Findings = []Finding{{
 		ID:             "ENT-RISK-HTML",
 		Category:       CategoryArchitecture,
@@ -87,7 +87,7 @@ func TestWriteHTMLEscapesFindingText(t *testing.T) {
 }
 
 func TestWriteHTMLIncludesTraceSummary(t *testing.T) {
-	report := NewReport("glade report refactor-proof --project .", ProjectSummary{Root: "."})
+	report := NewReport("localforce report refactor-proof --project .", ProjectSummary{Root: "."})
 	report.Trace = &TraceSummary{Events: 4, SOQLStatements: 2}
 	var buf bytes.Buffer
 	if err := WriteHTML(&buf, report); err != nil {

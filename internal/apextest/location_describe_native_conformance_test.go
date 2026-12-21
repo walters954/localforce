@@ -75,7 +75,7 @@ func TestLocationDescribeNativeProject(t *testing.T) {
 				}
 				machine := fixture.machine()
 				machine.SetSOAPExecuteAnonymous(true)
-				machine.SetAssumeDeployedPermissionSets(true) // glade exec
+				machine.SetAssumeDeployedPermissionSets(true) // localforce exec
 				for _, pass := range []string{"1", "2"} {
 					sample, ok := samples[[3]string{api, grant, pass}]
 					if !ok {

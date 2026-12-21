@@ -44,7 +44,7 @@ type refactorRenameEditSummary struct {
 
 func runRefactor(args []string, w io.Writer, progressW io.Writer) error {
 	if len(args) == 0 {
-		return flagparse.UsageError("usage: glade refactor rename --project <root> --symbol <name> --to <name> [--dry-run|--write] [--json]")
+		return flagparse.UsageError("usage: localforce refactor rename --project <root> --symbol <name> --to <name> [--dry-run|--write] [--json]")
 	}
 	switch args[0] {
 	case "rename":
@@ -100,7 +100,7 @@ func runRefactorRename(args []string, w io.Writer, progressW io.Writer) error {
 }
 
 func parseRefactorRenameFlags(args []string) (refactorRenameFlags, error) {
-	parsed, err := flagparse.New("glade refactor rename").
+	parsed, err := flagparse.New("localforce refactor rename").
 		String("project", "p").
 		String("symbol", "").
 		String("file", "").
@@ -144,7 +144,7 @@ func parseRefactorRenameFlags(args []string) (refactorRenameFlags, error) {
 		flags.root = parsed.String("project")
 	}
 	if parsed.Bool("dry-run") && parsed.Bool("write") {
-		return refactorRenameFlags{}, flagparse.UsageError("glade refactor rename accepts only one of --dry-run or --write")
+		return refactorRenameFlags{}, flagparse.UsageError("localforce refactor rename accepts only one of --dry-run or --write")
 	}
 	if parsed.Bool("dry-run") {
 		flags.dryRun = true
@@ -152,13 +152,13 @@ func parseRefactorRenameFlags(args []string) (refactorRenameFlags, error) {
 	hasSymbol := flags.symbol != ""
 	hasLocation := flags.file != "" || flags.line != 0 || flags.column != 0
 	if hasSymbol == hasLocation {
-		return refactorRenameFlags{}, flagparse.UsageError("usage: glade refactor rename --project <root> --symbol <name> --to <name> [--dry-run|--write] [--json] | --file <path> --line <n> --column <n> --to <name> [--dry-run|--write] [--json]")
+		return refactorRenameFlags{}, flagparse.UsageError("usage: localforce refactor rename --project <root> --symbol <name> --to <name> [--dry-run|--write] [--json] | --file <path> --line <n> --column <n> --to <name> [--dry-run|--write] [--json]")
 	}
 	if hasLocation && (flags.file == "" || flags.line <= 0 || flags.column <= 0) {
-		return refactorRenameFlags{}, flagparse.UsageError("usage: glade refactor rename --file <path> --line <n> --column <n> --to <name> [--project <root>] [--dry-run|--write] [--json]")
+		return refactorRenameFlags{}, flagparse.UsageError("usage: localforce refactor rename --file <path> --line <n> --column <n> --to <name> [--project <root>] [--dry-run|--write] [--json]")
 	}
 	if flags.to == "" {
-		return refactorRenameFlags{}, flagparse.UsageError("glade refactor rename requires --to <name>")
+		return refactorRenameFlags{}, flagparse.UsageError("localforce refactor rename requires --to <name>")
 	}
 	return flags, nil
 }

@@ -144,7 +144,7 @@ func writeCoverageNativeProject(t *testing.T, api string, capture coverageNative
 	return root
 }
 
-// runCoverageCLI runs glade test locally and returns the JSON envelope's run,
+// runCoverageCLI runs localforce test locally and returns the JSON envelope's run,
 // the raw stdout and the exit code.
 func runCoverageCLI(t *testing.T, root string, args ...string) (testreport.Run, string, int) {
 	t.Helper()
@@ -157,7 +157,7 @@ func runCoverageCLI(t *testing.T, root string, args ...string) (testreport.Run, 
 		Data     testreport.Run     `json:"data"`
 	}
 	if err := json.Unmarshal(stdout.Bytes(), &envelope); err != nil {
-		t.Fatalf("glade %s: decode JSON: %v\nstdout=%s\nstderr=%s", strings.Join(all, " "), err, stdout.String(), stderr.String())
+		t.Fatalf("localforce %s: decode JSON: %v\nstdout=%s\nstderr=%s", strings.Join(all, " "), err, stdout.String(), stderr.String())
 	}
 	if envelope.ExitCode != exit {
 		t.Fatalf("envelope exit=%d process exit=%d", envelope.ExitCode, exit)
@@ -214,11 +214,11 @@ func parseCoverageRunClasses(t *testing.T, row coverageNativeRow, list string) [
 	return out
 }
 
-// NATIVE glade test --code-coverage replays the captured coverage timeline,
+// NATIVE localforce test --code-coverage replays the captured coverage timeline,
 // test_runner_coverage/org.tsv agg, per, org and run rows, API 62.0 and 67.0:
 // per-test covered and uncovered lines (solo runs), aggregates that only
 // grow, per-test rows replaced per test class, ApexOrgWideCoverage floored,
-// the sf run summary rounded half up and weighted by lines. glade test
+// the sf run summary rounded half up and weighted by lines. localforce test
 // reports one run against a fresh org; the replay feeds its per-test rows
 // into apexcov.Store in the native step order.
 func TestCodeCoverageNativeConformance(t *testing.T) {
@@ -422,7 +422,7 @@ func TestCodeCoverageNativeConformance(t *testing.T) {
 	}
 }
 
-// NATIVE a fresh-org run's own summary: glade test --code-coverage for the
+// NATIVE a fresh-org run's own summary: localforce test --code-coverage for the
 // first coverage step of each capture and for each whole-class run matches
 // the sf run summary, test_runner_coverage/org.tsv run rows cv1a-leftBranch,
 // cv1a-all, cv1b-all, cv1c-one, cv1c-all, API 62.0 and 67.0. Org-wide is
@@ -559,7 +559,7 @@ const coverageSuiteDir = "../apextest/testdata/native_conformance/test_runner_co
 
 // The native capture in test_runner_coverage_suite/org.tsv records per-test
 // carry-over and trigger rows from two synchronous runs of the 14-method
-// CovSuiteTest at each API. glade test --code-coverage --json reports every
+// CovSuiteTest at each API. localforce test --code-coverage --json reports every
 // native per-test row (115 per run) and every aggregate row with the same
 // covered and uncovered lines.
 func TestCodeCoverageSuiteNative(t *testing.T) {

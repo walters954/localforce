@@ -126,7 +126,7 @@ func TestInstalledLWCToolchainIntegrity(t *testing.T) {
 						if err != nil || root != share {
 							t.Fatalf("resolved = %q, %v; want %q", root, err, share)
 						}
-					} else if err == nil || !strings.Contains(err.Error(), "glade toolchain install") {
+					} else if err == nil || !strings.Contains(err.Error(), "localforce toolchain install") {
 						t.Fatalf("resolved = %q, %v; want installation instructions", root, err)
 					}
 				})
@@ -136,7 +136,7 @@ func TestInstalledLWCToolchainIntegrity(t *testing.T) {
 				func() (string, bool, string) { return ToolchainStatusBounded(context.Background()) },
 			} {
 				path, ok, detail := status()
-				if path != share || ok != wantOK || !ok && !strings.Contains(detail, "glade toolchain install") {
+				if path != share || ok != wantOK || !ok && !strings.Contains(detail, "localforce toolchain install") {
 					t.Errorf("status = %q, %v, %q", path, ok, detail)
 				}
 			}

@@ -19,7 +19,7 @@ import (
 	"github.com/glade-sh/glade/internal/dataweave"
 )
 
-const dataWeaveInstallGuidance = "Run glade toolchain install dataweave --engine-from <executable-or-directory> with a trusted glade-dataweave helper."
+const dataWeaveInstallGuidance = "Run localforce toolchain install dataweave --engine-from <executable-or-directory> with a trusted glade-dataweave helper."
 
 // ErrDataWeaveToolchainMissing indicates that the selected Glade home has no DataWeave installation.
 var ErrDataWeaveToolchainMissing = errors.New("DataWeave toolchain is missing. " + dataWeaveInstallGuidance)
