@@ -34,6 +34,14 @@ func compileGateLoadDependencyProject(root string, diagnostics []diagnostic.Diag
 func (g *compileGate) attributeDependencyDiagnostics(units compileGateUnits, diagnostics []diagnostic.Diagnostic, sources *sourceCache) (map[string][]diagnostic.Diagnostic, bool) {
 	var attributed, handled, unmatched []diagnostic.Diagnostic
 	for _, diag := range diagnostics {
+		if diag.Severity == diagnostic.Error && compileGateApexIndependentMetadataError(diag) {
+			// The rejected component is absent from the org; Apex still
+			// compiles and unrelated tests run. Report it once as a project
+			// error and do not gate any class on it.
+			unmatched = append(unmatched, diag)
+			handled = append(handled, diag)
+			continue
+		}
 		if diag.Severity == diagnostic.Error && diag.Code == "GLADESEMA003" && diag.SchemaObject != "" {
 			start := len(attributed)
 			for _, file := range units.order {
@@ -97,6 +105,13 @@ func (g *compileGate) attributeDependencyDiagnostics(units compileGateUnits, dia
 	return byFile, ok
 }
 
+// compileGateApexIndependentMetadataError reports a metadata deploy error
+// that no Apex compile unit depends on: an invalid muting permission set
+// reference fails only the permission set or group that names it.
+func compileGateApexIndependentMetadataError(diag diagnostic.Diagnostic) bool {
+	return diag.Code == "GLADEPERMMUTE001"
+}
+
 func (g *compileGate) withoutScopedDependencyErrors(diagnostics []diagnostic.Diagnostic) []diagnostic.Diagnostic {
 	if g == nil || len(g.dependencyErrors) == 0 {
 		return diagnostics
@@ -104,7 +119,7 @@ func (g *compileGate) withoutScopedDependencyErrors(diagnostics []diagnostic.Dia
 	out := make([]diagnostic.Diagnostic, 0, len(diagnostics))
 	for _, diag := range diagnostics {
 		handled := false
-		if diag.File == "" || diag.Code == "GLADESEMA003" && diag.SchemaObject != "" {
+		if diag.File == "" || diag.Code == "GLADESEMA003" && diag.SchemaObject != "" || compileGateApexIndependentMetadataError(diag) {
 			for _, prior := range g.dependencyErrors {
 				if diag.Code == prior.Code && diag.Message == prior.Message && diag.Severity == prior.Severity && diag.File == prior.File && diag.SchemaObject == prior.SchemaObject {
 					handled = true

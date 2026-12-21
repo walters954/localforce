@@ -2,6 +2,21 @@
 
 ## Unreleased
 
+### Fixes
+
+- Record-triggered Flow decisions read `$Record` parent paths through any
+  number of lookups, up to 10, such as `$Record.Account.Owner.Profile.Name`.
+  An empty lookup at any hop reads as null, and a polymorphic `Owner` follows
+  the stored record's own object. A parent path that ends in a lookup field
+  answers `IsNull`. These decisions used to fail the save with "unsupported
+  criteria" or take the default outcome.
+- Record-triggered Flow decisions read running-user fields such as
+  `$User.FirstName` and `$User.Profile.Name` from the running user's User
+  record, including a `System.runAs` user.
+- A parent re-saved by a roll-up summary runs its record-triggered flows with
+  the parent as it was before the roll-up as `$Record__Prior`, so `Is Changed`
+  and `$Record__Prior` decisions no longer fail the child save.
+
 <a name="v043"></a>
 
 ## v0.4.3 - 2026-12-15

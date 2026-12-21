@@ -9,6 +9,7 @@ import (
 	"errors"
 	"fmt"
 	"maps"
+	"net/url"
 	"path/filepath"
 	"regexp"
 	"sort"
@@ -974,6 +975,11 @@ func recordTypePicklistDefaults(values []recordTypePicklistXML) map[string]strin
 			name := strings.TrimSpace(value.FullName)
 			if name == "" {
 				continue
+			}
+			// Record type files percent-encode value names ("N/A" is
+			// "N%2FA"). A name that is not a valid escape is kept as written.
+			if decoded, err := url.PathUnescape(name); err == nil {
+				name = decoded
 			}
 			defaults[field] = name
 			break

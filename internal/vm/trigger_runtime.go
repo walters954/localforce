@@ -331,6 +331,26 @@ func (vm *VM) hasTriggerForDML(timing, op string, records []storage.Record) bool
 	}
 	return false
 }
+
+// withSummaryParentPriors runs a roll-up parent's save automation with the
+// parents as they were before the roll-up added to the engine's prior records.
+// The engine belongs to the child statement, so its prior records describe the
+// children; the parent's flows read the same prior record its update triggers
+// receive as Trigger.old. The child statement's prior records are restored.
+func withSummaryParentPriors(engine *dml.Engine, before []storage.Record, run func() error) error {
+	saved := engine.PriorRecords
+	merged := make(map[storage.ID]storage.Record, len(saved)+len(before))
+	for id, record := range saved {
+		merged[id] = record
+	}
+	for id, record := range dmlPriorRecordsByID(before) {
+		merged[id] = record
+	}
+	engine.PriorRecords = merged
+	defer func() { engine.PriorRecords = saved }()
+	return run()
+}
+
 func (vm *VM) runSummaryUpdateTriggers(engine *dml.Engine, allOrNone bool, rollback vmDMLRollbackPoint, result *Result, summaryParent, summaryKey string, children []storage.Record, childResults []dml.Result) ([]dml.Result, error) {
 	if engine == nil {
 		return nil, nil
@@ -400,7 +420,9 @@ func (vm *VM) runSummaryUpdateTriggers(engine *dml.Engine, allOrNone bool, rollb
 				return fail(dmlExceptionFromTriggerError("update", err))
 			}
 			// fail restores the outer checkpoint, so automation does not.
-			if err := vm.applyDeferredAutomation(0, engine, triggerRecords, before, allOrNone, vmDMLRollbackPoint{}, result); err != nil {
+			if err := withSummaryParentPriors(engine, before, func() error {
+				return vm.applyDeferredAutomation(0, engine, triggerRecords, before, allOrNone, vmDMLRollbackPoint{}, result)
+			}); err != nil {
 				return fail(err)
 			}
 			continue
@@ -467,7 +489,9 @@ func (vm *VM) runSummaryUpdateTriggers(engine *dml.Engine, allOrNone bool, rollb
 			}
 			// The caller releases the parent checkpoint before restoring the
 			// outer DML checkpoint on any failed attempt, including a retry.
-			if err := vm.applyDeferredAutomation(0, engine, valid, validBefore, allOrNone, vmDMLRollbackPoint{}, result); err != nil {
+			if err := withSummaryParentPriors(engine, validBefore, func() error {
+				return vm.applyDeferredAutomation(0, engine, valid, validBefore, allOrNone, vmDMLRollbackPoint{}, result)
+			}); err != nil {
 				return nil, false, err
 			}
 			return survivors, failed, nil

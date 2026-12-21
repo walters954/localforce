@@ -4198,8 +4198,11 @@ func currencyISOCode(value Value) string {
 	return "USD"
 }
 
+// formatLocalThreadingToken returns a Lightning Email Threading token,
+// "thread::<opaque>::". Salesforce's opaque part encodes the org and record;
+// the local token carries the record Id so getRecordIdFromEmail can read it.
 func formatLocalThreadingToken(id string) string {
-	return "ref:_00Dlocal._" + id + ":ref"
+	return "thread::" + id + "::"
 }
 
 func idText(value Value) string {
@@ -4257,7 +4260,8 @@ func recordIDFromThreadID(text string) Value {
 	for _, token := range strings.FieldsFunc(text, func(r rune) bool {
 		return r <= ' ' || r == '<' || r == '>' || r == '"' || r == '\'' || r == '[' || r == ']' || r == '(' || r == ')'
 	}) {
-		if !strings.Contains(strings.ToLower(token), "ref:") {
+		lower := strings.ToLower(token)
+		if !strings.Contains(lower, "ref:") && !strings.Contains(lower, "thread::") {
 			continue
 		}
 		if id := idFromThreadingToken(token); id != "" {

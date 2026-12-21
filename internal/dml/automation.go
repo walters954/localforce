@@ -2951,7 +2951,7 @@ func (e *Engine) evaluateFlowFrameBranch(branch storage.FlowBranch, source stora
 		// A relationship-path left value reads the same through every comparison
 		// operator (native API 62.0 and 67.0: EqualTo, NotEqualTo and IsNull).
 		if flowDecisionRelationshipOperator(item.Operation) {
-			if value, ok := e.flowRefsDecisionRelationshipValue(item.Field, source, definition, frame); ok {
+			if value, ok := e.flowRefsDecisionRelationshipValue(item.Field, item.Operation, source, definition, frame); ok {
 				matches, supported := evaluateFlowValueCriteria(value, item)
 				if !supported || !matches {
 					return matches, supported
@@ -4922,7 +4922,7 @@ func (e *Engine) evaluateFlowBranchWithProfileAfterCreate(branch storage.FlowBra
 			}
 		}
 		if flowDecisionRelationshipOperator(item.Operation) && strings.Contains(item.Field, ".") {
-			if value, ok := e.flowRefsDecisionRelationshipValue(item.Field, record, definition, nil); ok {
+			if value, ok := e.flowRefsDecisionRelationshipValue(item.Field, item.Operation, record, definition, nil); ok {
 				matches, supported := evaluateFlowValueCriteria(value, item)
 				if !supported || !matches {
 					return matches, supported

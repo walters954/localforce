@@ -127,55 +127,76 @@ func SuggestOrgSetup(root string) []OrgSetupSuggestion {
 	files := map[string][]string{}
 	permSets := map[string]bool{}
 	var permSetFiles []string
-	_ = filepath.WalkDir(root, func(path string, d fs.DirEntry, err error) error {
-		if err != nil {
-			return nil
-		}
-		name := d.Name()
-		if d.IsDir() {
-			if path != root && suggestSkipDirs[name] {
-				return filepath.SkipDir
+	// Scan the declared package directories when the project loads. Walking
+	// the whole root also reads unrelated trees such as data exports or
+	// tooling, which can be gigabytes in a real project.
+	scanRoots := []string{root}
+	if loadErr == nil && len(loaded.PackageDirectories) > 0 {
+		scanRoots = scanRoots[:0]
+		for _, dir := range loaded.PackageDirectories {
+			p := dir.Path
+			if !filepath.IsAbs(p) {
+				p = filepath.Join(root, p)
 			}
-			return nil
-		}
-		if strings.HasSuffix(name, ".permissionset-meta.xml") {
-			permSets[strings.TrimSuffix(name, ".permissionset-meta.xml")] = true
-		}
-		if !suggestScannable(name) {
-			return nil
-		}
-		info, err := d.Info()
-		if err != nil || info.Size() > suggestMaxFileBytes {
-			return nil
-		}
-		data, err := os.ReadFile(path)
-		if err != nil {
-			return nil
-		}
-		text := string(data)
-		if ext := strings.ToLower(filepath.Ext(name)); ext == ".cls" || ext == ".trigger" {
-			text = stripApexComments(text)
-		}
-		rel, relErr := filepath.Rel(root, path)
-		if relErr != nil {
-			rel = path
-		}
-		rel = filepath.ToSlash(rel)
-		scan := setupEvidenceScan{raw: text, metadata: strings.HasSuffix(name, ".xml")}
-		for _, rule := range featureEvidenceRules {
-			if anyDeclared(declared, rule.covered) {
-				continue
-			}
-			rule.customPersonFields = customPersonFields
-			if scan.matches(rule) {
-				files[rule.feature] = append(files[rule.feature], rel)
+			if info, err := os.Stat(p); err == nil && info.IsDir() {
+				scanRoots = append(scanRoots, p)
 			}
 		}
-		if strings.HasSuffix(name, ".cls") && strings.Contains(text, "PermissionSetAssignment") {
-			permSetFiles = append(permSetFiles, rel+"\x00"+text)
+		if len(scanRoots) == 0 {
+			scanRoots = []string{root}
 		}
-		return nil
-	})
+	}
+	for _, scanRoot := range scanRoots {
+		_ = filepath.WalkDir(scanRoot, func(path string, d fs.DirEntry, err error) error {
+			if err != nil {
+				return nil
+			}
+			name := d.Name()
+			if d.IsDir() {
+				if path != root && suggestSkipDirs[name] {
+					return filepath.SkipDir
+				}
+				return nil
+			}
+			if strings.HasSuffix(name, ".permissionset-meta.xml") {
+				permSets[strings.TrimSuffix(name, ".permissionset-meta.xml")] = true
+			}
+			if !suggestScannable(name) {
+				return nil
+			}
+			info, err := d.Info()
+			if err != nil || info.Size() > suggestMaxFileBytes {
+				return nil
+			}
+			data, err := os.ReadFile(path)
+			if err != nil {
+				return nil
+			}
+			text := string(data)
+			if ext := strings.ToLower(filepath.Ext(name)); ext == ".cls" || ext == ".trigger" {
+				text = stripApexComments(text)
+			}
+			rel, relErr := filepath.Rel(root, path)
+			if relErr != nil {
+				rel = path
+			}
+			rel = filepath.ToSlash(rel)
+			scan := setupEvidenceScan{raw: text, metadata: strings.HasSuffix(name, ".xml")}
+			for _, rule := range featureEvidenceRules {
+				if anyDeclared(declared, rule.covered) {
+					continue
+				}
+				rule.customPersonFields = customPersonFields
+				if scan.matches(rule) {
+					files[rule.feature] = append(files[rule.feature], rel)
+				}
+			}
+			if strings.HasSuffix(name, ".cls") && strings.Contains(text, "PermissionSetAssignment") {
+				permSetFiles = append(permSetFiles, rel+"\x00"+text)
+			}
+			return nil
+		})
+	}
 
 	var out []OrgSetupSuggestion
 	var newFeatures []string
